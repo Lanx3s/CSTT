@@ -7,9 +7,9 @@ import {sb} from '../lib/supabase.js';
 import {uploadImage} from '../lib/auth.js';
 import {parseMaps,mapsToText,parseVeto,vetoToText,parsePool} from '../lib/data.js';
 import {Md} from '../components/Md.js';
-import {DEF_MAPS} from './schema.js';
 
-export const mapNames=D=>[...new Set([...(D.maps||[]).map(m=>m.name),...DEF_MAPS])].filter(Boolean);
+/* только карты, добавленные в админке («Карты (картинки)» / «Карты для сравнения»); дубли по написанию (Dust2 / Dust 2) схлопываются */
+export const mapNames=D=>{const seen=new Set(),k=n=>String(n||'').toLowerCase().replace(/^de[_ ]/,'').replace(/[^a-z0-9]/g,'');return (D.maps||[]).slice().sort((a,b)=>((a.ord||999)-(b.ord||999))||(a.id-b.id)).map(m=>m.name).filter(n=>n&&!seen.has(k(n))&&seen.add(k(n)))};
 
 /* ---- выбор карт мап-пула ---- */
 export const MapSel=({v,set,D})=>{

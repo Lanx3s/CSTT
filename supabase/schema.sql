@@ -259,16 +259,7 @@ alter table maps add column if not exists cmp int default 1;
 alter table maps add column if not exists ord int default 0;
 alter table tournaments add column if not exists reg int default 1;
 
-/* общий список карт (10 штук для сравнения команд) */
-do $$ declare n text; i int:=0; begin
-  foreach n in array array['Dust2','Mirage','Inferno','Nuke','Ancient','Anubis','Cache','Train','Overpass','Vertigo'] loop
-    i:=i+1;
-    if not exists (select 1 from public.maps where regexp_replace(lower(name),'^de_|[^a-z0-9]','','g')=lower(n)) then
-      insert into public.maps(name,active,cmp,ord) values(n,1,1,i);
-    else
-      update public.maps set ord=i where regexp_replace(lower(name),'^de_|[^a-z0-9]','','g')=lower(n) and coalesce(ord,0)=0;
-    end if;
-  end loop; end $$;
+/* карты добавляются только в админке; встроенных карт нет */
 
 /* ---------- проверка текста (те же правила есть в браузере: src/lib/validate.js) ---------- */
 create or replace function public.cstt_norm(t text) returns text language sql immutable as $$

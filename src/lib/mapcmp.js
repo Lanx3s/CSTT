@@ -6,7 +6,7 @@ export const mapKey=n=>String(n||'').toLowerCase().replace(/^de[_ ]/,'').replace
 /* общий список карт: порядок и включение задаются в админке («Карты для сравнения»). all=true — вернуть и выключенные */
 export const cmpMaps=(list=MAPS,all=false)=>{
   const seen=new Set(),out=[];
-  [...list].sort((a,b)=>((a.ord||999)-(b.ord||999))||(a.id-b.id)).forEach(m=>{const k=mapKey(m.name);if(!k||seen.has(k))return;seen.add(k);if(all||(m.cmp!==false&&m.active!==false))out.push(m)});
+  [...list].sort((a,b)=>((a.ord||999)-(b.ord||999))||(a.id-b.id)).forEach(m=>{const k=mapKey(m.name);if(!all){if(!k||seen.has(k))return;seen.add(k)}if(all||(m.cmp!==false&&m.active!==false))out.push(m)});
   return out};
 
 /* статистика одной команды: по каждой карте — сыграно, выиграно, выборы (pick) и баны; + сколько матчей содержали данные о пиках/банах */

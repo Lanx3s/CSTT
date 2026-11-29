@@ -79,9 +79,8 @@ export const load=d=>{
   TT=(d.tteams||[]).filter(x=>_T.has(x.team)).map(x=>({id:x.id,tour:x.tour,team:x.team,grp:x.grp||'',seed:num(x.seed),note:x.note||''}));
   PH=(d.phist||[]).map(x=>({id:x.id,player:ref(x.player),team:_T.has(x.team)?x.team:null,dates:x.dates||'',ord:num(x.ord),tro:(x.tro||'').split(/[\s,;]+/).filter(Boolean).map(Number),hide:x.hide==1||x.hide==='1'})).sort((a,b)=>a.ord-b.ord||a.id-b.id);
   MAPS=(d.maps||[]).map(x=>({id:x.id,name:x.name||'',img:x.img,col:x.col||'',active:x.active!==0&&x.active!=='0',cmp:x.cmp!==0&&x.cmp!=='0',ord:num(x.ord)}));
-  {const DEF=['Dust2','Mirage','Inferno','Nuke','Ancient','Anubis','Cache','Train','Overpass','Vertigo'],nz=s=>(s||'').toLowerCase().replace(/^de[_ ]/,'').replace(/[^a-z0-9]/g,'');
-   if(!MAPS.length)MAPS=DEF.map((n,i)=>({id:-1-i,name:n,img:null,col:'',active:true,cmp:true,ord:i+1}));
-   else if(!MAPS.some(x=>nz(x.name)==='cache'))MAPS.push({id:-99,name:'Cache',img:null,col:'',active:true,cmp:true,ord:7})}
+  /* Встроенных карт нет: список карт — только то, что добавлено в админке. Заглушка нужна лишь в демо-режиме без Supabase. */
+  if(!sb&&!MAPS.length)MAPS=['Ancient','Anubis','Cache','Dust2','Inferno','Mirage','Nuke','Overpass'].map((n,i)=>({id:-1-i,name:n,img:null,col:'',active:true,cmp:true,ord:i+1}));
   /* Swiss: команды сами попадают в матчи следующего раунда по своему рекорду (W-L), пары по посеву: сильнейший — слабейший */
   const SWQ=new Map();
   {const BKR=/^\d+-\d+$/,rank=new Map(TEAMS.map(x=>[x.id,x.pts]));

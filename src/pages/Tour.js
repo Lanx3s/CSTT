@@ -7,11 +7,12 @@ import {Box,Rows,Row,TeamLogo,TeamLink,Bm,Empty,Tabs,Rt,Flag,MapTile,Chip,TourLo
 import {Bracket} from '../components/Brackets.js';
 import {Md} from '../components/Md.js';
 import {Winner} from '../components/Winner.js';
+import {mapKey} from '../lib/mapcmp.js';
 import {TeamsAttending} from '../components/Extra.js';
 
 const medal=i=>['trophy','medal','medal'][i]||null;
 const MapPool=({o,full})=>{
-  const S=mapStats(o.id),names=o.pool.length?o.pool:[...MAPS.filter(m=>m.active).map(m=>m.name)];
+  const S=mapStats(o.id),names=(o.pool.length?o.pool:[...MAPS.filter(m=>m.active).map(m=>m.name)]).filter((n,i,a)=>a.findIndex(x=>mapKey(x)===mapKey(n))===i);
   const extra=Object.keys(S).filter(k=>!names.some(n=>n.toLowerCase()===k.toLowerCase()));
   if(!names.length&&!extra.length)return html`<${Empty} text=${t('none')} icon="🗺"/>`;
   const card=n=>{const s=S[n]||Object.values(S).find(x=>x.name.toLowerCase()===n.toLowerCase())||{played:0,picked:0,banned:0,rounds:0};
