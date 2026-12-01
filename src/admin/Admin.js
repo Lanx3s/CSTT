@@ -8,9 +8,11 @@ import {MapSel,MapsEd,VetoEd,PrizeEd,MdEd,PlSel,CcSel,PalSel,TroSel} from './edi
 import {genSingle,genDouble,genSwiss,genGroups,genGsl} from './gen.js';
 import {Plate} from '../components/common.js';
 import {TeamApps,TourRegs,MapCmp} from './Apps.js';
+import {SupportAdmin} from './Support.js';
+import {useSupportBadge} from '../lib/support.js';
 
-const ORDER=['tapps','tregs','bracket','part','tournaments','matches','pstats','teams','players','phist','profiles','titles','trophies','news','mapcmp','maps','site'];
-const TITLE={bracket:'Сетки турниров',part:'Участники турниров',tapps:'Заявки команд',tregs:'Заявки на турниры',mapcmp:'Карты для сравнения'};
+const ORDER=['support','tapps','tregs','bracket','part','tournaments','matches','pstats','teams','players','phist','profiles','titles','trophies','news','mapcmp','maps','site'];
+const TITLE={bracket:'Сетки турниров',part:'Участники турниров',support:'Поддержка',tapps:'Заявки команд',tregs:'Заявки на турниры',mapcmp:'Карты для сравнения'};
 const WIDE=['trsel','pal','plsel','area','md','mapsel','mapsed','vetoed','prized','h','img','imgs'];
 
 /* ---------- универсальное поле ---------- */
@@ -141,7 +143,7 @@ const Home=({D,go})=>html`<div><h1>Обзор</h1><div class="cnts">${ORDER.filt
 <p class="hint">Как начать: 1) Команды → 2) Игроки → 3) Карты (картинки) → 4) Турнир (мап-пул, цвет, баннер) → 5) Участники → 6) «Сетки турниров» → генератор → 7) Матчи: карты, вето и статистика → 8) Титулы и Новости. Внешний вид сайта — в «Настройках сайта» (изменения видны сразу).</p></div>`;
 
 export const Admin=()=>{
-  const au=useAuth(),[D,sD]=useState(null),[tab,st]=useState('home'),[init,si]=useState(null),[msg,sg]=useState(null),[err,se]=useState('');
+  const au=useAuth(),supN=useSupportBadge(au),[D,sD]=useState(null),[tab,st]=useState(()=>{const m=(location.hash||'').match(/^#\/admin\/(\w+)/);return m?m[1]:'home'}),[init,si]=useState(null),[msg,sg]=useState(null),[err,se]=useState('');
   const reload=()=>fetchAll().then(d=>{ctx.D=d;load(d);sD(d);se('')}).catch(e=>se(e.message));
   const note=(m,bad)=>{sg([m,bad]);setTimeout(()=>sg(null),4000)};
   const go=(k,row)=>{si(row||null);st(k)};
@@ -156,7 +158,7 @@ export const Admin=()=>{
   if(!D)return box('Загрузка…');
   ctx.D=D;
   const tabs=[['home','Обзор'],...ORDER.map(k=>[k,S[k]?S[k].t:TITLE[k]]),['bk','Резервная копия']];
-  return html`<div class="adm"><div class="app"><div class="sb"><h2>CSTT Админ</h2>${tabs.map(([k,l])=>html`<button key=${k} class=${tab===k?'on':''} onClick=${()=>go(k)}>${l}</button>`)}<a href="#/">← На сайт</a></div>
+  return html`<div class="adm"><div class="app"><div class="sb"><h2>CSTT Админ</h2>${tabs.map(([k,l])=>html`<button key=${k} class=${tab===k?'on':''} onClick=${()=>go(k)}>${l}${k==='support'&&supN>0&&html`<em class="sb-bd">${supN}</em>`}</button>`)}<a href="#/">← На сайт</a></div>
 <div class="mn">${msg&&html`<div class="msg" style=${msg[1]?{background:'#c62828'}:{}}>${msg[0]}</div>`}
 ${MISSING.length>0&&html`<div class="warn">В базе нет таблиц: ${MISSING.join(', ')}. Откройте Supabase → SQL Editor и выполните обновлённый файл supabase/schema.sql (его можно запускать повторно).</div>`}
-${tab==='home'?html`<${Home} D=${D} go=${go}/>`:tab==='bracket'?html`<${BracketEd} D=${D} reload=${reload} note=${note} open=${m=>go('matches',{...m})}/>`:tab==='part'?html`<${PartEd} D=${D} reload=${reload} note=${note}/>`:tab==='tapps'?html`<${TeamApps} D=${D} reload=${reload} note=${note}/>`:tab==='tregs'?html`<${TourRegs} D=${D} reload=${reload} note=${note}/>`:tab==='mapcmp'?html`<${MapCmp} D=${D} reload=${reload} note=${note}/>`:tab==='bk'?html`<div><h1>Резервная копия</h1><p class="hint">Скачайте все данные одним JSON-файлом. Supabase также делает собственные копии базы (Database → Backups в панели Supabase).</p><button class="b" onClick=${exp}>Скачать копию</button></div>`:html`<${Crud} key=${tab+(init?init.id:'')} c=${tab} D=${D} reload=${reload} note=${note} init=${init}/>`}</div></div></div>`};
+${tab==='home'?html`<${Home} D=${D} go=${go}/>`:tab==='bracket'?html`<${BracketEd} D=${D} reload=${reload} note=${note} open=${m=>go('matches',{...m})}/>`:tab==='part'?html`<${PartEd} D=${D} reload=${reload} note=${note}/>`:tab==='support'?html`<${SupportAdmin} note=${note}/>`:tab==='tapps'?html`<${TeamApps} D=${D} reload=${reload} note=${note}/>`:tab==='tregs'?html`<${TourRegs} D=${D} reload=${reload} note=${note}/>`:tab==='mapcmp'?html`<${MapCmp} D=${D} reload=${reload} note=${note}/>`:tab==='bk'?html`<div><h1>Резервная копия</h1><p class="hint">Скачайте все данные одним JSON-файлом. Supabase также делает собственные копии базы (Database → Backups в панели Supabase).</p><button class="b" onClick=${exp}>Скачать копию</button></div>`:html`<${Crud} key=${tab+(init?init.id:'')} c=${tab} D=${D} reload=${reload} note=${note} init=${init}/>`}</div></div></div>`};

@@ -11,7 +11,7 @@ const PII=/(@[a-z0-9_.]+|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|https?:\/\/|www\.
 export const hasPii=t=>PII.test(String(t||''));
 
 export const ROLES=['IGL','AWPer','Entry','Support','Lurker','Rifler','Anchor'];
-export const LIM={logoMB:5,photoMB:5,minPx:200,maxPx:6000,types:['image/png','image/jpeg','image/webp'],about:600,subs:3};
+export const LIM={logoMB:5,photoMB:5,minPx:200,maxPx:6000,types:['image/png','image/webp'],about:600,subs:3};
 
 const RU=(ru,en)=>ru; /* сообщения на русском; сайт двуязычный, но форма заявок — для СНГ-комьюнити */
 
@@ -30,17 +30,55 @@ export const V={
   age:v=>{v=String(v==null?'':v).trim();if(!v)return '';return /^\d{1,2}$/.test(v)&&+v>=10&&+v<=60?'':'Возраст — от 10 до 60'},
 };
 
-/* ---- файл-картинка: формат, размер, габариты (без пережатия: файл уходит в хранилище как есть) ---- */
+/* ---- файл-картинка: формат, размер, габариты и ПРОЗРАЧНЫЙ ФОН (изображения в заявке должны быть без фона). Файл уходит в хранилище как есть, без пережатия ---- */
+const NOBG='Фон не прозрачный: нужен PNG или WebP без фона (вырезанный логотип или игрок).';
+/* анализ альфа-канала в уменьшенной копии: прозрачные углы и доля прозрачных пикселей */
+export const analyzeAlpha=im=>{
+  const k=Math.min(1,320/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(8,Math.round(im.naturalWidth*k)),h=Math.max(8,Math.round(im.naturalHeight*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data;let tr=0;for(let i=3;i<d.length;i+=4)if(d[i]<16)tr++;
+  const bk=Math.max(3,Math.round(Math.min(w,h)*.04)),corner=(cx,cy)=>{let a=0,n=0;for(let y=0;y<bk;y++)for(let x=0;x<bk;x++){a+=d[((cy+y)*w+cx+x)*4+3];n++}return a/n};
+  const tc=[corner(0,0),corner(w-bk,0),corner(0,h-bk),corner(w-bk,h-bk)].filter(a=>a<24).length,frac=tr/(w*h);
+  return {frac,corners:tc,ok:tc>=2&&frac>=.01}};
 export const checkImage=(file,mb=5)=>new Promise(res=>{
   if(!file)return res({ok:false,err:'Файл не выбран'});
-  if(!LIM.types.includes(file.type))return res({ok:false,err:'Формат: только PNG, JPEG или WebP'});
   if(file.size>mb*1048576)return res({ok:false,err:'Файл больше '+mb+' МБ'});
+  if(file.type==='image/jpeg')return res({ok:false,bg:true,err:'JPEG не поддерживает прозрачность. Загрузите PNG или WebP без фона — или уберите фон автоматически.'});
+  if(!LIM.types.includes(file.type))return res({ok:false,err:'Формат: только PNG или WebP с прозрачным фоном'});
   const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight;
     if(w<LIM.minPx||h<LIM.minPx){URL.revokeObjectURL(u);return res({ok:false,err:'Слишком маленькая картинка: минимум '+LIM.minPx+'×'+LIM.minPx+' px (у вас '+w+'×'+h+')'})}
     if(w>LIM.maxPx||h>LIM.maxPx){URL.revokeObjectURL(u);return res({ok:false,err:'Слишком большая картинка: максимум '+LIM.maxPx+' px'})}
+    let a;try{a=analyzeAlpha(im)}catch(e){a={ok:true}}
+    if(!a.ok){URL.revokeObjectURL(u);return res({ok:false,bg:true,err:NOBG+' Или уберите фон автоматически (если он однотонный).'})}
     res({ok:true,url:u,w,h})};
   im.onerror=()=>{URL.revokeObjectURL(u);res({ok:false,err:'Не удалось прочитать картинку — файл повреждён'})};
+  im.src=u});
+/* автоматическое удаление однотонного фона: заливка от краёв по цвету фона, мягкая кромка; результат — PNG без потери качества */
+export const removeBg=file=>new Promise(res=>{
+  const u=URL.createObjectURL(file),im=new Image();
+  im.onerror=()=>{URL.revokeObjectURL(u);res({ok:false,err:'Не удалось прочитать картинку'})};
+  im.onload=()=>{try{
+    const k=Math.min(1,4096/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+    const id=g.getImageData(0,0,w,h),d=id.data,N=w*h;
+    /* цвет фона = самый частый цвет по рамке */
+    const hist=new Map(),px=(x,y)=>{const i=(y*w+x)*4;if(d[i+3]<200)return;const key=(d[i]>>4)<<8|(d[i+1]>>4)<<4|(d[i+2]>>4),o=hist.get(key)||[0,0,0,0];o[0]++;o[1]+=d[i];o[2]+=d[i+1];o[3]+=d[i+2];hist.set(key,o)};
+    for(let x=0;x<w;x++){px(x,0);px(x,h-1)}for(let y=0;y<h;y++){px(0,y);px(w-1,y)}
+    let best=null,tot=0;hist.forEach(o=>{tot+=o[0];if(!best||o[0]>best[0])best=o});
+    if(!best||best[0]/tot<.6)return res({ok:false,err:'Фон не однотонный — автоматически убрать его нельзя. Загрузите готовый PNG/WebP без фона (например, через remove.bg).'});
+    const br=best[1]/best[0],bg=best[2]/best[0],bb=best[3]/best[0],T=34,T2=T*T,S2=(T*1.9)*(T*1.9);
+    const dist=i=>{const a=d[i*4]-br,b=d[i*4+1]-bg,c2=d[i*4+2]-bb;return a*a+b*b+c2*c2};
+    const vis=new Uint8Array(N),st=new Int32Array(N);let sp=0;
+    const tryp=i=>{if(!vis[i]&&(d[i*4+3]<10||dist(i)<=T2)){vis[i]=1;st[sp++]=i}};
+    for(let x=0;x<w;x++){tryp(x);tryp((h-1)*w+x)}for(let y=0;y<h;y++){tryp(y*w);tryp(y*w+w-1)}
+    while(sp){const i=st[--sp],x=i%w,y=(i/w)|0;d[i*4+3]=0;if(x>0)tryp(i-1);if(x<w-1)tryp(i+1);if(y>0)tryp(i-w);if(y<h-1)tryp(i+w)}
+    /* мягкая кромка: пиксели рядом с фоном, чуть отличающиеся от него, становятся полупрозрачными */
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(vis[i])continue;
+      if((x>0&&vis[i-1])||(x<w-1&&vis[i+1])||(y>0&&vis[i-w])||(y<h-1&&vis[i+w])){const dd=dist(i);if(dd<=S2){const a=Math.max(0,Math.min(1,(Math.sqrt(dd)-T)/(T*.9)));d[i*4+3]=Math.min(d[i*4+3],Math.round(255*a))}}}
+    g.putImageData(id,0,0);
+    c.toBlob(b=>{if(!b)return res({ok:false,err:'Не удалось сохранить результат'});const nm=(file.name||'image').replace(/\.[^.]+$/,'')+'-nobg.png';res({ok:true,file:new File([b],nm,{type:'image/png'}),scaled:k<1})},'image/png');
+  }catch(e){res({ok:false,err:'Не удалось обработать картинку'})}};
   im.src=u});
 
 /* ---- вся заявка ---- */

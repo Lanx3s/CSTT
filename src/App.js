@@ -26,12 +26,14 @@ import {Forum} from './pages/Forum.js';
 import {TeamApply} from './pages/TeamApply.js';
 import {PlayerStats} from './pages/PlayerStats.js';
 import {Reset} from './pages/Reset.js';
+import {Support} from './pages/Support.js';
+import {useSupportBadge} from './lib/support.js';
 import {TourReg} from './pages/TourReg.js';
 import {GrandFinal,Socials} from './components/Extra.js';
 import {Admin} from './admin/Admin.js';
 
 const parse=()=>location.hash.replace(/^#\/?/,'').split('/');
-const ROUTES={'':Home,news:News,matches:Matches,match:Match,tournaments:Tours,tournament:Tour,rankings:Rank,teams:Teams,team:Team,players:Players,player:Player,stats:Stats,search:Search,forum:Forum,apply:TeamApply,pcard:PlayerStats,reset:Reset,tourreg:TourReg,login:Login,profile:Profile,user:User,users:Users};
+const ROUTES={'':Home,news:News,matches:Matches,match:Match,tournaments:Tours,tournament:Tour,rankings:Rank,teams:Teams,team:Team,players:Players,player:Player,stats:Stats,search:Search,forum:Forum,apply:TeamApply,pcard:PlayerStats,reset:Reset,support:Support,tourreg:TourReg,login:Login,profile:Profile,user:User,users:Users};
 
 const Ticker=()=>{
   const live=MS.filter(m=>m.st==='live'),up=MS.filter(m=>m.st==='up').sort(byTime).slice(0,8),fin=MS.filter(m=>m.st==='fin').sort(byRecent).slice(0,6);
@@ -41,7 +43,7 @@ const Ticker=()=>{
 const ToTop=()=>{const [v,sv]=useState(false);useEffect(()=>{const h=()=>sv(scrollY>700);addEventListener('scroll',h,{passive:true});return()=>removeEventListener('scroll',h)},[]);return v?html`<button class="totop" title="Наверх" onClick=${()=>scrollTo({top:0,behavior:'smooth'})}>↑</button>`:null};
 
 export const App=()=>{
-  const au=useAuth(),[,f]=useState(0),[r,sr]=useState(parse());
+  const au=useAuth(),[,f]=useState(0),[r,sr]=useState(parse()),supN=useSupportBadge(au);
   useEffect(()=>{const h=()=>{sr(parse());scrollTo(0,0)};addEventListener('hashchange',h);return()=>removeEventListener('hashchange',h)},[]);
   useEffect(()=>{document.title=(SITE.nm||'CSTT')+' — Counter-Strike 2'},[]);
   /* высота шапки для мобильной версии (шапка там зафиксирована, контент сдвигается на её высоту) */
@@ -55,10 +57,11 @@ ${DEMO&&html`<div class="annbar demo">${t('demo')}</div>`}
 <header class="top"><div class="wrap hin"><a class="logo" href="#/"><img src=${SITE.logo||LOGO} alt=""/><b>${SITE.nm||'CSTT'}</b></a>
 <nav class="hnav">${NAV.filter(([k])=>!hide.includes(k)).map(([k,h])=>html`<a key=${k} href=${'#/'+h} class=${r[0]===h||(h==='tournaments'&&r[0]==='tournament')||(h==='matches'&&r[0]==='match')||(h==='teams'&&r[0]==='team')||(h==='players'&&r[0]==='player')?'on':''}>${t(k)}</a>`)}</nav>
 <div class="tools"><${SearchBox}/>
+<a class=${'sup-ic'+(supN>0?' has':'')} href=${au.admin?'#/admin/support':'#/support'} title=${lang==='ru'?'Поддержка':'Support'} aria-label=${lang==='ru'?'Поддержка':'Support'}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.2" fill="currentColor"/><circle cx="12" cy="11" r="1.2" fill="currentColor"/><circle cx="16" cy="11" r="1.2" fill="currentColor"/></svg>${supN>0&&html`<b>${supN>9?'9+':supN}</b>`}</a>
 <div class="lang"><button class=${lang==='ru'?'on':''} onClick=${()=>setL('ru')}>RU</button><button class=${lang==='en'?'on':''} onClick=${()=>setL('en')}>EN</button></div>
 ${au.user?html`<a class="usr" href="#/profile">${au.profile&&au.profile.avatar?html`<img src=${au.profile.avatar} alt=""/>`:html`<i>${((au.profile&&au.profile.nick)||'?')[0]}</i>`}<span>${(au.profile&&au.profile.nick)||''}</span></a>`:html`<a class="btn" href="#/login">${t('signin')}</a>`}</div></div></header>
 ${SITE.s_strip!=='0'&&html`<${Ticker}/>`}
 <main class="wrap"><div class="pg" key=${r.join('/')}><${P} id=${r[1]} q=${r[1]} tab=${r[2]}/></div></main>
 <footer><div class="wrap"><div class="fl0"><img src=${SITE.logo||LOGO} alt=""/><b>${SITE.nm||'CSTT'}</b></div>${SITE.about&&html`<p class="fa">${SITE.about}</p>`}
-<${Socials}/><div class="fl">${SITE.email&&html`<a href=${'mailto:'+SITE.email}>${SITE.email}</a>`}</div>
+<${Socials}/><div class="fl"><a href="#/support">${lang==='ru'?'Поддержка':'Support'}</a>${SITE.email&&html`<a href=${'mailto:'+SITE.email}>${SITE.email}</a>`}</div>
 <div class="mu">${SITE.ft||'© 2026 CSTT · Counter-Strike 2'}</div></div></footer><${ToTop}/></div>`};

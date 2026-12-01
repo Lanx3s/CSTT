@@ -45,3 +45,14 @@
   .wnr-tm h2{font-size:26px}.wnr-ch{gap:6px}.wnr-c{font-size:12px;padding:6px 10px}
   .wnr-mvp{width:100%;box-sizing:border-box}
 }
+@media(max-width:760px){
+  .sup-ic{width:44px;height:44px}
+  /* чат: список и переписка — по очереди, как в мессенджере */
+  .sup{grid-template-columns:1fr;height:calc(100vh - var(--hh,92px) - 150px);min-height:480px;max-height:none}
+  .sup-l{border-right:0}.sup-c{display:none}
+  .sup.sup-v-chat .sup-l,.sup.sup-v-new .sup-l{display:none}.sup.sup-v-chat .sup-c,.sup.sup-v-new .sup-c{display:flex}
+  .sup-back{display:block}.sup-b{max-width:88%}
+  .sup-row textarea{font-size:16px}.sup-send{width:48px;height:48px}
+  .sup .ap-f input,.sup .ap-f select,.sup .ap-f textarea,.sup-q{font-size:16px}
+  .sup-hd{padding:10px 12px}.sup-ctl{width:100%}
+}
