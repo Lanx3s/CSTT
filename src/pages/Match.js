@@ -1,12 +1,14 @@
+import {useState} from 'react';
 import {Comments} from '../components/Comments.js';
 import {html,F} from '../lib/html.js';
-import {MS,PS,TR,team,tour,player,SITE} from '../lib/data.js';
+import {MS,PS,PM,TR,team,tour,player,SITE} from '../lib/data.js';
+import {mapRating,roundsOf} from '../lib/agg.js';
 import {t,L} from '../lib/i18n.js';
 import {Compare} from '../components/Fx.js';
 import {Lineups,MatchInfo} from '../components/Extra.js';
 import {MapCompare} from '../components/MapCompare.js';
 import {winner,h2h,byRecent,byTime,f2} from '../lib/calc.js';
-import {Box,Empty,TeamLogo,Flag,Bm,Rt,mapBg,flagSrc,MapTile,TourLogo,Chip,Row,PlayerPic} from '../components/common.js';
+import {Box,Empty,TeamLogo,Flag,Bm,Rt,mapBg,flagSrc,MapTile,TourLogo,Chip,Row,PlayerPic,Tabs} from '../components/common.js';
 
 const Side=({id,right,sc,cl})=>{const T=team(id),inner=html`<${F}><span class="mt-lg"><${TeamLogo} x=${T} s=${92}/></span><b class="nm" title=${T.name}>${T.name}</b>${sc!=null?html`<b class=${'hx-sc '+(cl||'')}>${sc}</b>`:null}<span class="sb">${T.rank?'#'+T.rank:''}</span><//>`;
   return T.tbd?html`<div class=${'mteam '+(right?'r':'')}>${inner}</div>`:html`<a class=${'mteam '+(right?'r':'')} href=${'#/team/'+T.id}>${inner}</a>`};
@@ -26,11 +28,19 @@ const Veto=({m})=>{
   const nm=v=>v.t==='d'?t('decider'):team(v.t==='a'?m.a:m.b).tag;
   return html`<${Box} h=${t('vetoT')}><div class="vt">${m.veto.map((v,i)=>html`<div class=${'vc '+v.k} key=${i} style=${mapBg(v.m,.15)}><span class="vn">${i+1}</span><span class="vk">${v.k==='ban'?'BAN':v.k==='pick'?'PICK':t('decider').toUpperCase()}</span><b class="vm">${v.m}</b><span class="vw">${v.t==='d'?html`<i class="mu">—</i>`:html`<${TeamLogo} x=${team(v.t==='a'?m.a:m.b)} s=${18}/>`}<span>${nm(v)}</span></span></div>`)}</div><//>`};
 
+/* Статистика игроков матча: итог считается автоматически из статистики по картам (если она внесена), есть вкладки «Все карты» и по каждой карте */
 const Stats=({m})=>{
-  const rows=PS.filter(x=>x.m===m.id).map(x=>({...x,pl:player(x.p)})).filter(x=>x.pl);
+  const [tab,st]=useState(0),ru=L==='ru'||true;
+  const pm=PM.filter(x=>x.match===m.id),withMaps=[...new Set(pm.map(x=>x.map))].sort((a,b)=>a-b);
+  const cur=withMaps.includes(tab)?tab:0;
+  const all=PS.filter(x=>x.m===m.id).map(x=>({...x,pl:player(x.p)})).filter(x=>x.pl);
+  const rows=cur===0?all:pm.filter(x=>x.map===cur).map(x=>({p:x.player,k:x.k,d:x.d,a:x.a,adr:x.adr,kast:x.kast,hs:x.hs,rt:x.rt>0?x.rt:mapRating(x.k,x.d,x.a,x.adr,x.kast,roundsOf(m,cur)),pl:player(x.player)})).filter(x=>x.pl);
   if(!rows.length)return html`<${Box} h=${t('matchStats')}><${Empty} text=${t('noStats')} icon="📊"/><//>`;
-  const best=m.mvp!=null?m.mvp:rows.slice().sort((a,b)=>b.rt-a.rt)[0].p;
-  return html`<div class="g2">${[m.a,m.b].filter(k=>k!=null).map(k=>html`<${Box} key=${k} h=${team(k).name}><table class="tbl"><thead><tr><th>${t('players')}</th><th class="num">K-D</th><th class="num">+/-</th><th class="num">ADR</th><th class="num">KAST</th><th class="num">Rating</th></tr></thead><tbody>${rows.filter(x=>x.pl.team===k).sort((a,b)=>b.rt-a.rt).map(x=>html`<tr key=${x.p} class=${x.p===best?'mvp':''}><td><a class="plk" href=${'#/player/'+x.p}><${Flag} x=${x.pl}/><b>${x.pl.nick}</b>${x.p===best&&html`<span class="star" title=${t('matchMvp')}>★</span>`}</a></td><td class="num">${x.k}-${x.d}</td><td class=${'num '+(x.k-x.d>=0?'up':'dn')}>${x.k-x.d>0?'+':''}${x.k-x.d}</td><td class="num">${(+x.adr).toFixed(1)}</td><td class="num">${x.kast?x.kast+'%':'–'}</td><td class="num"><${Rt} v=${x.rt}/></td></tr>`)}</tbody></table><//>`)}</div>`};
+  const best=cur===0&&m.mvp!=null?m.mvp:rows.slice().sort((a,b)=>b.rt-a.rt)[0].p;
+  const auto=all.some(x=>x.src==='maps');
+  const mp=cur?m.maps[cur-1]:null;
+  return html`<div class="mst2">${withMaps.length>0&&html`<div class="mst-hd"><${Tabs} tabs=${[['0','Все карты',null],...withMaps.map(i=>[String(i),'Карта '+i+(m.maps[i-1]?' · '+m.maps[i-1].m:''),null])]} cur=${String(cur)} on=${v=>st(+v)}/>${cur===0&&auto?html`<span class="hint">Итог посчитан автоматически по картам</span>`:mp&&mp.a!=null?html`<span class="hint">${mp.m} ${mp.a}:${mp.b}</span>`:null}</div>`}
+<div class="g2">${[m.a,m.b].filter(k=>k!=null).map(k=>html`<${Box} key=${k} h=${team(k).name}><table class="tbl"><thead><tr><th>${t('players')}</th><th class="num">K-D</th><th class="num">+/-</th><th class="num">ADR</th><th class="num">KAST</th><th class="num">Rating</th></tr></thead><tbody>${rows.filter(x=>x.pl.team===k).sort((a,b)=>b.rt-a.rt).map(x=>html`<tr key=${x.p} class=${x.p===best?'mvp':''}><td><a class="plk" href=${'#/player/'+x.p}><${Flag} x=${x.pl}/><b>${x.pl.nick}</b>${x.p===best&&html`<span class="star" title=${t('matchMvp')}>★</span>`}</a></td><td class="num">${x.k}-${x.d}</td><td class=${'num '+(x.k-x.d>=0?'up':'dn')}>${x.k-x.d>0?'+':''}${x.k-x.d}</td><td class="num">${(+x.adr).toFixed(1)}</td><td class="num">${x.kast?Math.round(x.kast)+'%':'–'}</td><td class="num"><${Rt} v=${x.rt}/></td></tr>`)}</tbody></table><//>`)}</div></div>`};
 
 export const Match=({id})=>{
   const m=MS.find(x=>x.id==id);if(!m)return html`<div class="bx"><${Empty} text="404"/></div>`;

@@ -292,7 +292,7 @@ declare
   v_col text:=nullif(btrim(coalesce(p->>'col','')),''); v_col2 text:=nullif(btrim(coalesce(p->>'col2','')),'');
   v_key text:=nullif(p->>'key',''); v_elo int; v_sum int:=0; v_cnt int:=0;
   pl jsonb:=coalesce(p->'players','[]'::jsonb); x jsonb; clean jsonb:='[]'::jsonb; nicks text[]:='{}';
-  mains int:=0; subs int:=0; img text:=null; nk text; rl text; pn text; pa int; pe int; pc text; is_sub boolean; prefix text; new_id bigint;
+  mains int:=0; subs int:=0; img text:=null; nk text; rl text; pn text; pa int; pe int; pc text; is_sub boolean; prefix text; new_id bigint; stm text; steams text[]:='{}';
 begin
   if me is null then raise exception 'Войдите в аккаунт, чтобы отправить заявку'; end if;
   prefix:='^https://[A-Za-z0-9.-]+/storage/v1/object/public/applications/'||me::text||'/[A-Za-z0-9._-]{1,120}$';
@@ -319,7 +319,7 @@ begin
   for x in select value from jsonb_array_elements(pl) loop
     nk:=btrim(coalesce(x->>'nick','')); rl:=btrim(coalesce(x->>'role','')); pn:=nullif(btrim(coalesce(x->>'name','')),'');
     pc:=upper(btrim(coalesce(x->>'cc',''))); img:=coalesce(x->>'photo',''); is_sub:=coalesce((x->>'sub')::boolean,false);
-    pa:=null; pe:=null;
+    pa:=null; pe:=null; stm:=btrim(coalesce(x->>'steam',''));
     if nk !~ '^[A-Za-z0-9_]{2,20}$' then raise exception 'Никнейм «%»: 2–20 символов, только латиница, цифры и _',nk; end if;
     if public.cstt_bad(nk) then raise exception 'Никнейм «%» содержит недопустимые слова',nk; end if;
     if lower(nk)=any(nicks) then raise exception 'Никнейм «%» указан дважды',nk; end if;
@@ -335,8 +335,12 @@ begin
       if (x->>'elo') !~ '^[0-9]{3,4}$' or (x->>'elo')::int not between 100 and 6000 then raise exception 'Игрок %: FACEIT ELO от 100 до 6000',nk; end if;
       pe:=(x->>'elo')::int; end if;
     if img !~ prefix then raise exception 'Игрок %: фотография не загружена',nk; end if;
+    if stm !~ '^7656119[0-9]{10}$' then raise exception 'Игрок %: укажите корректный Steam ID (SteamID64 — 17 цифр)',nk; end if;
+    if stm=any(steams) then raise exception 'Steam ID % указан у двух игроков',stm; end if;
+    steams:=steams||stm;
+    if exists(select 1 from player_steam s join players pp on pp.id=s.player where s.steam=stm and lower(pp.nick)<>lower(nk)) then raise exception 'Игрок %: этот Steam ID уже зарегистрирован на сайте за другим игроком',nk; end if;
     if is_sub then subs:=subs+1; else mains:=mains+1; if pe is not null then v_sum:=v_sum+pe; v_cnt:=v_cnt+1; end if; end if;
-    clean:=clean||jsonb_build_object('nick',nk,'photo',img,'role',rl,'cc',pc,'name',pn,'age',pa,'elo',pe,'sub',is_sub);
+    clean:=clean||jsonb_build_object('nick',nk,'photo',img,'role',rl,'cc',pc,'name',pn,'age',pa,'elo',pe,'sub',is_sub,'steam',stm);
   end loop;
   if mains<>5 then raise exception 'В основном составе должно быть ровно 5 игроков'; end if;
   if subs>3 then raise exception 'Запасных игроков — не больше 3'; end if;
@@ -369,9 +373,12 @@ begin
     select id into pid from players where lower(nick)=lower(x->>'nick') limit 1;
     if pid is null then
       insert into players(nick,name,team,cc,role,age,elo,photo,sub,rt,kd,adr,kast,hs,maps)
-        values(x->>'nick',x->>'name',tid,x->>'cc',x->>'role',nullif(x->>'age','')::int,nullif(x->>'elo','')::int,x->>'photo',case when (x->>'sub')::boolean then 1 else 0 end,0,0,0,0,0,0);
+        values(x->>'nick',x->>'name',tid,x->>'cc',x->>'role',nullif(x->>'age','')::int,nullif(x->>'elo','')::int,x->>'photo',case when (x->>'sub')::boolean then 1 else 0 end,0,0,0,0,0,0) returning id into pid;
     else
       update players set team=tid,cc=x->>'cc',role=x->>'role',photo=x->>'photo',name=coalesce(x->>'name',name),age=coalesce(nullif(x->>'age','')::int,age),elo=coalesce(nullif(x->>'elo','')::int,elo),sub=case when (x->>'sub')::boolean then 1 else 0 end where id=pid;
+    end if;
+    if coalesce(x->>'steam','') ~ '^7656119[0-9]{10}$' then
+      insert into player_steam(player,steam) values(pid,x->>'steam') on conflict (player) do update set steam=excluded.steam,updated_at=now();
     end if;
   end loop;
   update team_apps set status='approved',team_id=tid,reviewed_at=now(),reviewed_by=auth.uid(),reason=null where id=p_id;
@@ -555,3 +562,30 @@ grant execute on function public.support_assign(bigint,uuid) to authenticated;
 /* мгновенные обновления чата (если Realtime выключен — чат всё равно обновляется опросом каждые несколько секунд) */
 do $$ begin alter publication supabase_realtime add table support_messages; exception when others then null; end $$;
 do $$ begin alter publication supabase_realtime add table support_threads; exception when others then null; end $$;
+
+
+/* ===================== v7.2: статистика игроков по картам, Steam ID ===================== */
+/* Steam ID игроков: нужен для игровых трансляций и честной игры; НЕ публикуется — читают и меняют только администраторы */
+create table if not exists player_steam(
+  player bigint primary key references players(id) on delete cascade,
+  steam text not null check (steam ~ '^7656119[0-9]{10}$'),
+  updated_at timestamptz default now());
+create unique index if not exists player_steam_uq on player_steam(steam);
+alter table player_steam enable row level security;
+drop policy if exists "ps adm" on player_steam; create policy "ps adm" on player_steam for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+/* статистика игроков на каждой карте матча; итог матча и профиль игрока считаются из неё автоматически */
+create table if not exists pmaps(
+  id bigint generated by default as identity primary key,
+  match bigint not null references matches(id) on delete cascade,
+  map int not null check (map between 1 and 9),
+  player bigint not null references players(id) on delete cascade,
+  k int not null default 0 check (k between 0 and 99), d int not null default 0 check (d between 0 and 99), a int not null default 0 check (a between 0 and 99),
+  adr numeric not null default 0 check (adr between 0 and 300), kast numeric not null default 0 check (kast between 0 and 100), hs numeric not null default 0 check (hs between 0 and 100),
+  rt numeric check (rt is null or rt between 0 and 5),
+  unique(match,map,player));
+create index if not exists pmaps_match on pmaps(match);
+create index if not exists pmaps_player on pmaps(player);
+alter table pmaps enable row level security;
+drop policy if exists "pm read" on pmaps; create policy "pm read" on pmaps for select using (true);
+drop policy if exists "pm adm" on pmaps; create policy "pm adm" on pmaps for all to authenticated using (public.is_admin()) with check (public.is_admin());

@@ -5,7 +5,7 @@ import {t} from '../lib/i18n.js';
 import {f2,f1} from '../lib/calc.js';
 import {Box,Empty,Flag,TeamLogo,TeamLink,PlayerPic,Rt,Tabs,Ico} from '../components/common.js';
 
-const COLS=[['rt','Rating',p=>f2(p.rt)],['kd','K/D',p=>f2(p.kd)],['adr','ADR',p=>f1(p.adr)],['kast','KAST',p=>p.kast+'%'],['hs','HS%',p=>p.hs+'%'],['maps',null,p=>p.maps]];
+const COLS=[['rt','Rating',p=>f2(p.rt)],['kd','K/D',p=>f2(p.kd)],['adr','ADR',p=>f1(p.adr)],['kast','KAST',p=>f1(p.kast)+'%'],['hs','HS%',p=>f1(p.hs)+'%'],['maps',null,p=>p.maps]];
 
 export const Players=()=>{
   const [q,sq]=useState(''),[tm,st]=useState(''),[cc,sc]=useState(''),[role,sro]=useState(''),[view,sv]=useState('cards'),[sort,ss]=useState('rt');

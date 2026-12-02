@@ -4,12 +4,13 @@ import {sb} from './supabase.js';
 import {demoData} from './demo.js';
 import {autoAdvance} from './adv.js';
 import {lang} from './i18n.js';
+import {mergeStats,applyAuto} from './agg.js';
 
 export const DEMO=!sb;
-const KEYS=['teams','players','tournaments','matches','news','trophies','pstats','site','titles','tteams','maps','phist','profiles'];
-const OPTIONAL=['titles','tteams','maps','phist','profiles'];   // таблицы появились в v3 — сайт не падает, если схему ещё не обновили
+const KEYS=['teams','players','tournaments','matches','news','trophies','pstats','site','titles','tteams','maps','phist','profiles','pmaps'];
+const OPTIONAL=['titles','tteams','maps','phist','profiles','pmaps'];   // таблицы появились в v3 — сайт не падает, если схему ещё не обновили
 
-export let TEAMS=[],PL=[],MS=[],TR=[],NEWS=[],TROPH=[],PS=[],TI=[],TT=[],PH=[],MAPS=[],SITE={},rk=[],topP=[];
+export let TEAMS=[],PL=[],MS=[],TR=[],NEWS=[],TROPH=[],PS=[],PM=[],TI=[],TT=[],PH=[],MAPS=[],SITE={},rk=[],topP=[];
 export let MISSING=[];
 let _T=new Map(),_P=new Map(),_R=new Map(),_M=new Map(),_N=new Map();
 
@@ -74,7 +75,10 @@ export const load=d=>{
   NEWS.sort((a,b)=>b.pin-a.pin);   // закреплённые вверху, внутри — новые первыми
   _N=new Map(NEWS.map(x=>[x.id,x]));
   TROPH=(d.trophies||[]).filter(x=>_T.has(x.team)).map(x=>({id:x.id,team:x.team,tour:x.tour,title:x.title||'',place:x.place||'',year:x.year||'',prize:x.prize||'',img:x.img,pl:(x.pl||'').split(/[\s,;]+/).filter(Boolean).map(Number)})).reverse();
-  PS=(d.pstats||[]).map(x=>({m:x.match,p:x.player,k:num(x.k),d:num(x.d),a:num(x.a),adr:num(x.adr),kast:num(x.kast),hs:num(x.hs),rt:num(x.rt)}));
+  const rawPS=(d.pstats||[]).map(x=>({m:x.match,p:x.player,k:num(x.k),d:num(x.d),a:num(x.a),adr:num(x.adr),kast:num(x.kast),hs:num(x.hs),rt:num(x.rt)}));
+  /* статистика по картам -> итог матча; затем профили игроков пересчитываются из всех матчей автоматически */
+  PM=(d.pmaps||[]).filter(x=>_M.has(x.match)&&_P.has(x.player)).map(x=>({id:x.id,match:x.match,map:num(x.map),player:x.player,k:num(x.k),d:num(x.d),a:num(x.a),adr:num(x.adr),kast:num(x.kast),hs:num(x.hs),rt:num(x.rt)}));
+  PS=mergeStats(rawPS,PM,MS);applyAuto(PL,PS,MS);TEAMS.forEach(x=>x.pl.sort((a,b)=>b.rt-a.rt));
   TI=(d.titles||[]).map(x=>({id:x.id,player:ref(x.player),team:ref(x.team),title:x.title||'',sub:x.sub||'',kind:x.kind||'custom',col:x.col||'',icon:x.icon||'',img:x.img,year:x.year||'',tour:ref(x.tour),ord:num(x.ord)})).sort((a,b)=>a.ord-b.ord||b.id-a.id);
   TT=(d.tteams||[]).filter(x=>_T.has(x.team)).map(x=>({id:x.id,tour:x.tour,team:x.team,grp:x.grp||'',seed:num(x.seed),note:x.note||''}));
   PH=(d.phist||[]).map(x=>({id:x.id,player:ref(x.player),team:_T.has(x.team)?x.team:null,dates:x.dates||'',ord:num(x.ord),tro:(x.tro||'').split(/[\s,;]+/).filter(Boolean).map(Number),hide:x.hide==1||x.hide==='1'})).sort((a,b)=>a.ord-b.ord||a.id-b.id);

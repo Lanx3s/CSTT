@@ -10,6 +10,14 @@ export const isBad=t=>BAD.test(norm(t));
 const PII=/(@[a-z0-9_.]+|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|https?:\/\/|www\.|t\.me\/|discord\.gg|vk\.com|\+?[0-9][0-9 ().-]{8,}[0-9])/i;
 export const hasPii=t=>PII.test(String(t||''));
 
+/* Steam ID: принимаем SteamID64 (17 цифр), STEAM_0:1:123, [U:1:123] и ссылку steamcommunity.com/profiles/…; храним SteamID64 */
+const B64=76561197960265728n;
+export const toSteam64=x=>{x=String(x||'').trim();let m;
+  if(/^7656119\d{10}$/.test(x))return x;
+  if((m=x.match(/^STEAM_[0-5]:([01]):(\d{1,10})$/i)))return String(B64+BigInt(m[2])*2n+BigInt(m[1]));
+  if((m=x.match(/^\[?U:1:(\d{1,10})\]?$/i)))return String(B64+BigInt(m[1]));
+  if((m=x.match(/steamcommunity\.com\/profiles\/(7656119\d{10})/i)))return m[1];
+  return ''};
 export const ROLES=['IGL','AWPer','Entry','Support','Lurker','Rifler','Anchor'];
 export const LIM={logoMB:5,photoMB:5,minPx:200,maxPx:6000,types:['image/png','image/webp'],about:600,subs:3};
 
@@ -27,6 +35,7 @@ export const V={
   nick:v=>{v=String(v||'').trim();if(!/^[A-Za-z0-9_]{2,20}$/.test(v))return 'Ник: 2–20 символов, только латиница, цифры и _';if(isBad(v))return 'Ник содержит недопустимые слова';return ''},
   role:v=>/^[A-Za-z ]{2,16}$/.test(String(v||'').trim())?'':'Выберите игровую роль',
   pname:v=>{v=String(v||'').trim();if(!v)return '';if(!/^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё '’.-]{0,38}$/.test(v)||isBad(v))return 'Имя и фамилия — только буквы (без цифр и контактов)';return ''},
+  steam:v=>toSteam64(v)?'':'Укажите Steam ID: SteamID64 (17 цифр, начинается с 7656119…), STEAM_0:1:… или ссылку steamcommunity.com/profiles/…',
   age:v=>{v=String(v==null?'':v).trim();if(!v)return '';return /^\d{1,2}$/.test(v)&&+v>=10&&+v<=60?'':'Возраст — от 10 до 60'},
 };
 
@@ -82,7 +91,7 @@ export const removeBg=file=>new Promise(res=>{
   im.src=u});
 
 /* ---- вся заявка ---- */
-export const emptyPlayer=sub=>({nick:'',role:'',cc:'',name:'',age:'',elo:'',photo:null,sub:!!sub});
+export const emptyPlayer=sub=>({nick:'',role:'',cc:'',name:'',age:'',elo:'',steam:'',photo:null,sub:!!sub});
 export const emptyApp=()=>({name:'',tag:'',cc:'',coach:'',logo:null,col:'',col2:'',elo:'',about:'',players:[0,1,2,3,4].map(()=>emptyPlayer(false))});
 /* возвращает {поле: ошибка}; пустой объект — всё в порядке */
 export const validateApp=a=>{
@@ -92,13 +101,15 @@ export const validateApp=a=>{
   const mains=a.players.filter(p=>!p.sub),all5=mains.length===5&&mains.every(p=>String(p.elo||'').trim());
   set('elo',V.elo(a.elo,!all5));
   if(!a.logo)E.logo='Загрузите логотип команды';
-  const seen=new Set();
+  const seen=new Set(),seenS=new Set();
   a.players.forEach((p,i)=>{const k='p'+i+'.',m=(f,e)=>{if(e)E[k+f]=e};
     m('nick',V.nick(p.nick));m('role',V.role(p.role));m('cc',V.cc(p.cc));m('name',V.pname(p.name));m('age',V.age(p.age));m('elo',V.elo(p.elo,false));
+    m('steam',V.steam(p.steam));
     if(!p.photo)E[k+'photo']='Загрузите фотографию';
-    const n=String(p.nick||'').trim().toLowerCase();if(n){if(seen.has(n))E[k+'nick']='Этот ник уже указан';seen.add(n)}});
+    const n=String(p.nick||'').trim().toLowerCase();if(n){if(seen.has(n))E[k+'nick']='Этот ник уже указан';seen.add(n)}
+    const s64=toSteam64(p.steam);if(s64){if(seenS.has(s64))E[k+'steam']='Этот Steam ID уже указан у другого игрока';seenS.add(s64)}});
   if(a.players.filter(p=>p.sub).length>LIM.subs)E.players='Запасных — не больше '+LIM.subs;
   return E};
 /* данные для отправки в базу */
 export const toPayload=(a,key)=>({key,name:a.name.trim(),tag:a.tag.trim().toUpperCase(),cc:(a.cc||'').trim().toUpperCase()||'EU',coach:(a.coach||'').trim(),logo:a.logo,col:a.col||'',col2:a.col2||'',elo:String(a.elo||'').trim(),about:(a.about||'').trim(),
-  players:a.players.map(p=>({nick:p.nick.trim(),role:p.role.trim(),cc:(p.cc||'').trim().toUpperCase()||'EU',name:(p.name||'').trim(),age:String(p.age||'').trim(),elo:String(p.elo||'').trim(),photo:p.photo,sub:!!p.sub}))});
+  players:a.players.map(p=>({nick:p.nick.trim(),role:p.role.trim(),cc:(p.cc||'').trim().toUpperCase()||'EU',name:(p.name||'').trim(),age:String(p.age||'').trim(),elo:String(p.elo||'').trim(),steam:toSteam64(p.steam),photo:p.photo,sub:!!p.sub}))});

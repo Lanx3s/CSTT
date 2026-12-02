@@ -15,7 +15,7 @@ export const Player=({id})=>{
   const money=v=>{const n=parseInt(String(v||'').replace(/[^\d]/g,''),10);return isFinite(n)?n:0},tot=p.prize?money(p.prize):tr.reduce((a,y)=>a+money(y.prize),0),prize=p.prize&&!/^[\s$€£\d.,]+$/.test(p.prize)?p.prize:tot>0?'$'+tot.toLocaleString('en-US'):'—';
   const own=[p.team,...PH.filter(h=>h.player===p.id).map(h=>h.team)].filter(x=>x!=null),sideOf=m=>own.includes(m.a)&&(m.a===p.team||!own.includes(m.b))?'a':own.includes(m.b)?'b':null;
   const mine=playerForm(p.id),form=mine.slice(0,12).reverse();
-  const S=[[f2(p.rt),'Rating',rtc(p.rt)],[f2(p.kd),'K/D'],[f1(p.adr),'ADR'],[p.kast+'%','KAST'],[p.hs+'%','HS%'],p.kpr?[f2(p.kpr),'KPR']:null,p.dpr?[f2(p.dpr),'DPR']:null,p.imp?[f2(p.imp),'Impact']:null,[p.maps,t('maps')]].filter(Boolean);
+  const S=[[f2(p.rt),'Rating',rtc(p.rt)],[f2(p.kd),'K/D'],[f1(p.adr),'ADR'],[f1(p.kast)+'%','KAST'],[f1(p.hs)+'%','HS%'],p.kpr?[f2(p.kpr),'KPR']:null,p.dpr?[f2(p.dpr),'DPR']:null,p.imp?[f2(p.imp),'Impact']:null,[p.maps,t('maps')]].filter(Boolean);
   const soc=[['tw','X','x'],['tt','Twitch','tw'],['ig','IG','ig']].filter(([k])=>p[k]);
   const best=Math.max(...mine.map(x=>x.rt),0),avg=mine.length?mine.reduce((s,x)=>s+x.rt,0)/mine.length:0;
   const PC=[['rt','Rating',f2],['kd','K/D',f2],['adr','ADR',f1],['kast','KAST',v=>v+'%'],['hs','HS%',v=>v+'%'],['kpr','KPR',f2],['imp','Impact',f2]].filter(([k])=>p[k]).map(([k,l,fm])=>{const lower=PL.filter(x=>x[k]<p[k]).length,pc=PL.length>1?Math.round(lower/(PL.length-1)*100):50;return {l,v:fm(p[k]),pc}});
@@ -27,6 +27,7 @@ export const Player=({id})=>{
 <${AchStrip} items=${[]} trophies=${tr}/></div></section>
 ${ti.length>0&&html`<div class="plates">${ti.map(y=>html`<${Plate} key=${y.id} x=${y}/>`)}</div>`}
 <div class="stts">${S.map(([v,l,c])=>html`<div class=${'stt '+(c||'')} key=${l}><b>${v}</b><span>${l}</span></div>`)}</div>
+${p.auto&&html`<div class="stts-n"><i></i>${ru?'Статистика рассчитана автоматически по матчам и картам на сайте: '+p.games+' '+(p.games%10===1&&p.games%100!==11?'матч':(p.games%10>=2&&p.games%10<=4&&(p.games%100<10||p.games%100>=20)?'матча':'матчей'))+', '+p.maps+' карт':'Stats are calculated automatically from matches on the site: '+p.games+' matches, '+p.maps+' maps'}</div>`}
 <div class="g2w"><div class="col">
 ${form.length>0&&html`<${Box} h=${t('formR')} right=${html`<span class="hint">${t('avgShort')} ${f2(avg)}</span>`}><div class="bars">${form.map(x=>html`<a key=${x.m+'-'+x.p} href=${'#/match/'+x.m} class=${x.rt>=1?'g':''} style=${{height:Math.max(8,Math.min(100,x.rt*50))+'%'}}><small>${x.rt.toFixed(2)}</small></a>`)}</div><//>`}
 <${PlayerMatches} mine=${mine} sideOf=${sideOf} title=${t('hist')}/></div>

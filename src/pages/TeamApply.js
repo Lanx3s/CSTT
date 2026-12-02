@@ -79,6 +79,7 @@ const PRow=({i,p,setP,show,tc,busy,n,del})=>{const k='p'+i+'.';
 <${Cc} v=${p.cc} set=${v=>setP(i,'cc',v)} err=${show(k+'cc')} onBlur=${tc(k+'cc')} hint=""/>
 <${Field} l="Имя и фамилия" err=${show(k+'name')}><input maxLength="39" value=${p.name} onInput=${e=>setP(i,'name',e.target.value)} onBlur=${tc(k+'name')} placeholder="Необязательно"/><//>
 <${Field} l="Возраст" err=${show(k+'age')}><input inputMode="numeric" maxLength="2" value=${p.age} onInput=${e=>setP(i,'age',e.target.value.replace(/\D/g,''))} onBlur=${tc(k+'age')} placeholder="Необязательно"/><//>
+<${Field} l="STEAM ID" req cls="wide" err=${show(k+'steam')} hint=${html`Нужен для игровых трансляций и безопасности честной игры. Не публикуется на сайте — виден только администраторам. Где найти: <a class="ap-lk" href="https://steamid.io" target="_blank" rel="noopener noreferrer">steamid.io</a>`}><input maxLength="120" value=${p.steam} onInput=${e=>setP(i,'steam',e.target.value.trim())} onBlur=${tc(k+'steam')} placeholder="76561198000000000"/><//>
 <${Field} l="FACEIT ELO" err=${show(k+'elo')}><input inputMode="numeric" maxLength="4" value=${p.elo} onInput=${e=>setP(i,'elo',e.target.value.replace(/\D/g,''))} onBlur=${tc(k+'elo')} placeholder="Необязательно"/><//>
 </div></div>`};
 
