@@ -51,7 +51,3 @@
 .adm .mm input{width:76px}
 @media(max-width:760px){.adm .fm{grid-template-columns:1fr}}
 .adm .gal{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.adm .gi{position:relative}.adm .gi img{height:70px;max-width:120px;object-fit:cover;border-radius:6px}.adm .gi .b{position:absolute;top:2px;right:2px;padding:0 7px;margin:0}
-
-
-/* AI Match Stats */
-.ai-stats{max-width:1180px}.ai-warning{padding:13px 15px;margin:14px 0 18px;background:rgba(212,20,28,.09);border:1px solid rgba(212,20,28,.35);border-radius:8px;color:var(--tx,#ddd);font-size:13px;line-height:1.55}.ai-controls{margin:18px 0}.ai-controls label{display:flex;flex-direction:column;gap:7px}.ai-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;padding:10px;background:rgba(255,255,255,.035);border:1px solid var(--line,#333);border-radius:8px}.ai-preview img{max-width:260px;max-height:150px;object-fit:contain;border-radius:5px}.ai-preview span{font-size:12px;color:var(--muted,#999)}.ai-table-wrap{overflow-x:auto;margin:12px 0}.ai-table{min-width:850px}.ai-table input{width:66px;min-width:55px;padding:7px 5px;text-align:center}.ai-table td,.ai-table th{white-space:nowrap}.ai-table td:nth-child(2){min-width:120px}.ai-stats .sv{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}

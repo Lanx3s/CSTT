@@ -1,0 +1,101 @@
+/* ===== v7.3 ===== (подключается последним; опирается на переменные темы сайта) */
+
+/* ---------- 7. Шапка: всё меню помещается; по вертикали шапка неподвижна, прокрутка только вправо/влево ---------- */
+.top .hin{gap:10px;flex-wrap:nowrap}
+.top .logo{flex:none}
+.top .hnav{flex:1 1 auto;min-width:0;margin-left:6px;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.top .hnav::-webkit-scrollbar{display:none}
+.top .hnav a{flex:none;padding:0 clamp(7px,.85vw,13px);font-size:clamp(11px,.92vw,12px)}
+.top .tools{flex:none;gap:6px;min-width:0}
+.top .srch{width:clamp(96px,11vw,190px)}
+.top .usr{max-width:none}.top .usr span{max-width:96px}
+@media(max-width:1180px){.top .usr span{display:none}.top .logo b{font-size:19px}}
+
+/* планшет и телефон: меню — отдельная строка на всю ширину. Если пунктов больше, чем влезает, — листается пальцем только по горизонтали */
+@media(max-width:1024px){
+  .top .hin{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:0;row-gap:2px}
+  .top .hnav{order:3;flex:0 0 100%;width:100%;margin-left:0;height:44px;
+    scroll-snap-type:x proximity;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+  .top .hnav::after{content:"";flex:0 0 26px}
+  .top .hnav a{scroll-snap-align:center;min-height:44px;padding:0 12px;font-size:12px}
+  .top .tools{margin-left:auto}
+  .top .srch{width:clamp(96px,26vw,200px)}
+}
+@media(max-width:760px){.top .hnav a{padding:0 11px}}
+
+/* ---------- 6. Карты матча: только определённые карты, ровная сетка без пустых плиток ---------- */
+.mcards{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:12px}
+.mcards .mcard{box-sizing:border-box;min-width:128px;flex:0 1 calc((100% - 10px*(var(--n,3) - 1))/var(--n,3))}
+.mcards.n1{--n:1}.mcards.n2{--n:2}.mcards.n3{--n:3}.mcards.n4{--n:4}.mcards.n5{--n:5}
+.mcards.n5 .mcard{padding:10px 8px}
+.mpend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px}
+.mcards+.mpend{padding-top:0}
+.mp-h{color:var(--mu);font-size:12px;margin-right:4px}
+.mp-c{display:inline-flex;gap:8px;align-items:baseline;padding:5px 10px;border:1px dashed var(--ln);border-radius:var(--rad);background:var(--p2);font-size:11px;color:var(--mu)}
+.mp-c b{color:var(--tx);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.mp-c i{font-style:normal}.mp-c.opt{opacity:.65}
+@media(max-width:560px){.mcards .mcard{flex-basis:calc(50% - 5px)}.mcards.n1 .mcard{flex-basis:100%}}
+
+/* ---------- 9. Плашка вступительного взноса и срока регистрации ---------- */
+.feebar{display:flex;gap:10px;flex-wrap:wrap}
+.fb-i{flex:1 1 240px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--p2);border:1px solid var(--ln);border-left:3px solid var(--r);border-radius:var(--rad)}
+.fb-fee{border-left-color:var(--gold)}
+.fb-l{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu)}
+.fb-i b{font-size:15px}.fb-i small{color:var(--mu);font-size:12px}
+.fb-dl.off{opacity:.7;border-left-color:var(--ln)}
+.ap-fee-a{font-size:15px}
+
+/* ---------- 5. Серверы турнира: спокойные мелкие плашки ---------- */
+.th-srv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--mu)}
+.th-srv-l{text-transform:uppercase;letter-spacing:.06em;font-size:10px;margin-right:2px}
+.srv{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border:1px solid var(--ln);border-radius:999px;background:#ffffff08;color:var(--tx);font-size:11px;line-height:18px}
+.srv .flag,.srv img{height:11px;width:auto;border-radius:2px}
+.srv i{font-style:normal;color:var(--mu);font-size:10px;padding-left:6px;border-left:1px solid var(--ln)}
+
+/* ---------- 10. FASTCUP на странице матча ---------- */
+.fcbox .fc-in{padding:12px;display:flex;flex-direction:column;gap:10px}
+.fc-link{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--ln);border-radius:var(--rad);background:var(--p2);color:var(--tx)}
+.fc-link:hover{border-color:var(--r);color:var(--tx)}
+.fc-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:var(--rad);background:linear-gradient(135deg,var(--r),#6e0b10);color:#fff;font-weight:800;font-size:13px;letter-spacing:.04em;flex:none}
+.fc-tx{display:flex;flex-direction:column;flex:1;min-width:0}.fc-tx b{font-size:13px}.fc-tx small{color:var(--mu);font-size:11px}
+.fc-link i{font-style:normal;color:var(--mu);font-size:16px}
+.fc-st{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu)}
+.fc-dot{width:8px;height:8px;border-radius:50%;background:var(--mu);flex:none}
+.fc-st.on .fc-dot{background:var(--gr);animation:fcp 1.8s infinite}
+@keyframes fcp{0%{box-shadow:0 0 0 0 #58c26a80}70%{box-shadow:0 0 0 7px #58c26a00}100%{box-shadow:0 0 0 0 #58c26a00}}
+.fc-empty{font-size:12px;color:var(--mu)}
+.fc-ed{display:flex;flex-direction:column;gap:8px}.fc-cb{display:flex;gap:8px;align-items:center;font-size:12px}.fc-act{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- 4. Матч за 3 место и дополнительные матчи на сетке ---------- */
+.brex{display:flex;flex-direction:column}
+.bl.ex{background:var(--p3);color:var(--tx);border:1px solid var(--ln)}
+.brex-g{display:flex;flex-wrap:wrap;gap:14px}
+.brex-b{width:230px;max-width:100%;display:flex;flex-direction:column;gap:6px}
+.brex-b h4{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin:0 0 2px}
+
+/* ---------- админка ---------- */
+.adm .dtf{display:flex;gap:8px;align-items:center}.adm .dtf input{flex:1}
+.adm .rw .ccsel{min-width:150px}
+/* модерация форума */
+.adm .fmod .tools select{min-width:170px}
+.adm .fm-list{display:flex;flex-direction:column;gap:8px}
+.adm .fm-it{background:#141a27;border:1px solid #232c40;border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:minmax(150px,210px) 1fr auto;gap:12px;align-items:start}
+.adm .fm-it.tp{border-left:3px solid #e0313c}
+.adm .fm-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.adm .fm-who b{color:#fff;cursor:pointer}.adm .fm-who b:hover{text-decoration:underline}
+.adm .fm-who small,.adm .fm-meta{color:#7d89a6;font-size:12px}
+.adm .fm-tx{white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe5f2}
+.adm .fm-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.adm .fm-tag{background:#2a3550;border-radius:4px;padding:0 6px;font-size:11px;color:#c4cde2}
+.adm .fm-tag.t{background:#7d1d25;color:#fff}
+.adm .uc{background:#141a27;border:1px solid #2a3550;border-radius:10px;padding:14px 16px;margin-bottom:14px;max-width:760px}
+.adm .uc h3{margin:0 0 8px;color:#fff;font-size:16px}
+.adm .uc dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:0}.adm .uc dt{color:#7d89a6}.adm .uc dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:900px){.adm .fm-it{grid-template-columns:1fr}}
+/* ИИ-распознавание скриншота */
+.adm .ai-box{background:#141a27;border:1px dashed #3a4666;border-radius:10px;padding:12px 14px;margin:0 0 14px;max-width:900px}
+.adm .ai-box h4{color:#fff;margin:0 0 6px}
+.adm .ai-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.adm .ai-pv{max-height:150px;max-width:100%;border-radius:6px;border:1px solid #2a3550;margin-top:8px;display:block}
+.adm .ai-res{margin-top:8px;font-size:13px;color:#c4cde2}.adm .ai-res .bad{color:#ffb4b4}

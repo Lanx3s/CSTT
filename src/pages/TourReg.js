@@ -3,7 +3,7 @@ import {useState,useEffect,useRef} from 'react';
 import {html} from '../lib/html.js';
 import {sb} from '../lib/supabase.js';
 import {useAuth} from '../lib/auth.js';
-import {TEAMS,tour} from '../lib/data.js';
+import {TEAMS,tour,regOpen} from '../lib/data.js';
 import {Box,Empty,TeamLogo,TourLogo} from '../components/common.js';
 import {Field,srvErr} from '../components/Forms.js';
 import {Status} from './TeamApply.js';
@@ -13,7 +13,7 @@ export const TourReg=({id})=>{
   const loadMine=()=>{if(!sb||!au.user||!o)return;sb.from('tour_regs').select('id,team,status,reason,created_at').eq('uid',au.user.id).eq('tour',o.id).order('id',{ascending:false}).then(r=>{if(!r.error)sm(r.data||[])})};
   useEffect(loadMine,[au.user&&au.user.id,done,o&&o.id]);
   if(!o)return html`<div class="bx"><${Empty} text="404"/></div>`;
-  const closed=o.s==='fin'||o.reg===0,teams=[...TEAMS].sort((a,b)=>a.name.localeCompare(b.name));
+  const closed=!regOpen(o),teams=[...TEAMS].sort((a,b)=>a.name.localeCompare(b.name));
   const taken=new Set(mine.filter(x=>x.status!=='rejected').map(x=>x.team));
   const ready=team&&r1&&r2&&!taken.has(+team);
   const send=async()=>{
@@ -29,7 +29,7 @@ export const TourReg=({id})=>{
 <div class="ap-hd ap-th"><${TourLogo} o=${o} s=${56}/><div><h1>Регистрация на турнир</h1><p class="mu">${o.n}${o.d?' · '+o.d:''}</p></div></div>`;
   if(!sb)return html`<div class="ap">${head}<${Box}><div class="in"><p>Регистрация работает после подключения Supabase (см. README). Сейчас сайт показывает демо-данные.</p></div><//></div>`;
   if(!au.ready)return html`<div class="ap">${head}<${Box}><div class="in mu">Загрузка…</div><//></div>`;
-  if(closed)return html`<div class="ap">${head}<${Box}><div class="in"><p>Регистрация на этот турнир закрыта.</p><a class="btn gh" href=${'#/tournament/'+o.id}>К турниру</a></div><//></div>`;
+  if(closed)return html`<div class="ap">${head}<${Box}><div class="in"><p>${o.s!=='fin'&&o.reg!==0&&o.regUntil>0?'Срок регистрации на этот турнир истёк.':'Регистрация на этот турнир закрыта.'}</p><a class="btn gh" href=${'#/tournament/'+o.id}>К турниру</a></div><//></div>`;
   if(!au.user)return html`<div class="ap">${head}<${Box}><div class="in ap-login"><p>Чтобы подать заявку, войдите в аккаунт или зарегистрируйтесь на сайте.</p><a class="btn" href="#/login">Войти / Регистрация</a></div><//></div>`;
   if(done)return html`<div class="ap">${head}<${Box} h="Заявка отправлена"><div class="in ap-ok"><i>✓</i><h2>Заявка отправлена</h2><p>Статус: <${Status} s="pending"/> Администратор рассмотрит заявку и добавит команду в участники турнира.</p><div class="ap-act"><a class="btn" href=${'#/tournament/'+o.id}>К турниру</a></div></div><//></div>`;
   const T=x=>TEAMS.find(t=>t.id===x);
@@ -38,7 +38,7 @@ export const TourReg=({id})=>{
 <${Field} l="Команда" req hint="Только команды, уже зарегистрированные на сайте. Нет вашей команды? Сначала подайте заявку на создание профиля.">
 <select value=${team} onChange=${e=>st(e.target.value)}><option value="">— выберите команду —</option>${teams.map(x=>html`<option key=${x.id} value=${x.id} disabled=${taken.has(x.id)}>${x.name} [${x.tag}]${taken.has(x.id)?' — заявка уже подана':''}</option>`)}</select><//>
 ${team&&T(+team)&&html`<div class="ap-pick"><${TeamLogo} x=${T(+team)} s=${40}/><b>${T(+team).name}</b></div>`}
-<div class="ap-fee"><b>Вступительный взнос</b><p>По вопросам вступительного взноса обращайтесь в Discord.</p></div>
+<div class="ap-fee"><b>Вступительный взнос</b>${o.fee.on?html`<p><b class="ap-fee-a">${o.fee.amount}</b>${o.fee.note?' · '+o.fee.note:''}</p>`:html`<p>По вопросам вступительного взноса обращайтесь в Discord.</p>`}${o.regUntil>0&&html`<p class="mu">Приём заявок до ${new Date(o.regUntil).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p>`}</div>
 <label class="ap-cb"><input type="checkbox" checked=${r1} onChange=${e=>s1(e.target.checked)}/> Я прочитал регламент турнира${o.rules?html` (<a href=${'#/tournament/'+o.id+'/rules'} target="_blank" rel="noopener">открыть</a>)`:''}</label>
 <label class="ap-cb"><input type="checkbox" checked=${r2} onChange=${e=>s2(e.target.checked)}/> Я ознакомился с правилами проведения турнира</label>
 ${err&&html`<div class="ap-fail" role="alert">${err}</div>`}

@@ -95,3 +95,10 @@ export const TroSel=({v,set,D,team})=>{
   const list=(D.trophies||[]).filter(y=>Number(y.team)===tid||sel.includes(y.id)),tn=id=>((D.tournaments||[]).find(x=>x.id===id)||{}).n,
     tog=id=>set((sel.includes(id)?sel.filter(x=>x!==id):[...sel,id]).join(', '));
   return list.length?html`<div class="chips">${list.map(y=>html`<button type="button" key=${y.id} class=${'ch '+(sel.includes(y.id)?'on':'')} onClick=${()=>tog(y.id)}>${y.title||tn(y.tour)||'Трофей'} <small>${[y.place,y.year].filter(Boolean).join(' · ')}</small></button>`)}</div>`:html`<div class="hint">У этой команды пока нет трофеев — добавьте их во вкладке «Достижения команд».</div>`};
+
+/* серверы турнира: строка = название + флаг (страна) + короткая пометка; хранится как «Название | CC | пометка» */
+export const ServersEd=({v,set})=>{
+  const parse=()=>(v||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [n,cc,nt]=l.split('|').map(x=>x.trim());return {n:n||'',cc:(cc||'').toUpperCase(),nt:nt||''}});
+  const [rows,sr]=useState(parse),push=r=>{sr(r);set(r.filter(x=>x.n.trim()).map(x=>[x.n.trim(),x.cc,x.nt.trim()].join(' | ')).join('\n'))},up=(i,k,val)=>push(rows.map((x,j)=>j===i?{...x,[k]:val}:x));
+  return html`<div class="rows">${rows.map((x,i)=>html`<div class="rw" key=${i}><input class="sm2" placeholder="Москва" value=${x.n} onChange=${e=>up(i,'n',e.target.value)}/><${CcSel} v=${x.cc} set=${c=>up(i,'cc',c)}/><input class="sm2" placeholder="пометка (необязательно): основной / резервный" value=${x.nt} onChange=${e=>up(i,'nt',e.target.value)}/><button type="button" class="b d" onClick=${()=>push(rows.filter((_,j)=>j!==i))}>×</button></div>`)}
+<button type="button" class="b g" onClick=${()=>push([...rows,{n:'',cc:'',nt:''}])}>+ сервер</button><span class="hint"> На сайте показываются небольшими спокойными плашками рядом с данными турнира.</span></div>`};

@@ -48,6 +48,8 @@ export const App=()=>{
   useEffect(()=>{document.title=(SITE.nm||'CSTT')+' — Counter-Strike 2'},[]);
   /* высота шапки для мобильной версии (шапка там зафиксирована, контент сдвигается на её высоту) */
   useEffect(()=>{const set=()=>{const h=document.querySelector('header.top');h&&document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};set();addEventListener('resize',set);const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(set):null,h=document.querySelector('header.top');ro&&h&&ro.observe(h);return()=>{removeEventListener('resize',set);ro&&ro.disconnect()}},[r[0]==='admin']);
+  /* активный пункт меню на телефоне/планшете подкручивается в центр — только по горизонтали */
+  useEffect(()=>{const nav=document.querySelector('.hnav'),a=nav&&nav.querySelector('a.on');if(a&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:Math.max(0,a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2),behavior:'smooth'})},[r[0]]);
   const setL=v=>{setLang(v);f(x=>x+1)};
   if(r[0]==='admin')return html`<${Admin}/>`;
   const P=(r[0]==='news'&&r[1])?NewsPost:ROUTES[r[0]]||Home,hide=(SITE.nav_hide||'').split(',').map(x=>x.trim());

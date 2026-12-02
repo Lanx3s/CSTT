@@ -9,6 +9,7 @@ import './styles/style.css';
 import './styles/admin.css';
 import './styles/v7.css';
 import './styles/mobile.css';
+import './styles/v8.css';
 
 const Root=()=>{
   const [s,ss]=useState('load'),[e,se]=useState('');
