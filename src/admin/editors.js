@@ -108,3 +108,30 @@ export const SrvEd=({v,set})=>{
 <select value=${x.cc} onChange=${e=>up(i,'cc',e.target.value)}><option value="">Флаг: —</option>${COUNTRIES.map(c=>html`<option key=${c[0]} value=${c[0]}>${c[0]} — ${c[1]}</option>`)}</select>
 <input placeholder="пометка (необязательно)" value=${x.note} onChange=${e=>up(i,'note',e.target.value)}/><button type="button" class="b d" onClick=${()=>push(rows.filter((_,j)=>j!==i))}>×</button></div>`)}
 <button type="button" class="b g" onClick=${()=>push([...rows,{n:'',cc:'',note:''}])}>+ сервер</button></div>`};
+
+/* ---- ИИ следит за матчем: проверить сейчас / распознать скриншот ---- */
+const shrink=file=>new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.88).split(',')[1])};im.onerror=()=>rej(new Error('не удалось открыть картинку'));im.src=u});
+export const AiBtn=({row,set})=>{
+  const [bz,sbz]=useState(false),[msg,sm]=useState(''),[bad,sb2]=useState(false),[ov,so]=useState(false);
+  const run=async extra=>{
+    sbz(true);sm('');sb2(false);
+    try{
+      const {data,error}=await sb.functions.invoke('ai-watch',{body:{match_id:row.id,override:ov,...extra}});
+      let d=data;
+      if(error){d=null;let t=error.message;try{const j=await error.context.json();t=j.error||t}catch(e){}
+        if(/not found|404|Failed to send|fetch/i.test(t))t='Функция ai-watch не найдена. Разверните её в Supabase (инструкция: supabase/functions/ai-watch/README.md)';
+        sm(t);sb2(true);sbz(false);return}
+      if(d&&d.error){sm(d.error);sb2(true)}
+      else if(d&&d.skipped)sm('Без изменений: '+d.skipped);
+      else if(d&&d.patch){const p=d.patch;['s1','s2','st','maps','veto','ai_watch','ai_at','ai_err'].forEach(k=>{if(k in p)set(k,p[k])});
+        sm('Готово: серия '+p.s1+':'+p.s2+', статус '+p.st+(d.note?' · '+d.note:'')+'. Данные уже записаны в базу.')}
+      else sm('Ответ получен, но без данных')}
+    catch(e){sm(e.message);sb2(true)}
+    sbz(false)};
+  const pick=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{sm('Читаю скриншот…');const img=await shrink(f);await run({image:img,media_type:'image/jpeg'})}catch(x){sm(x.message);sb2(true)}};
+  const ai=row.ai_at?new Date(row.ai_at).toLocaleString('ru-RU'):'—';
+  return html`<div class="aibtn"><div class="aib-r"><button type="button" class="b" disabled=${bz||!row.ext_url} title=${row.ext_url?'':'Сначала вставьте ссылку на матч и сохраните'} onClick=${()=>run()}>${bz?'ИИ работает…':'Проверить сейчас по ссылке'}</button>
+<button type="button" class="b g" disabled=${bz} onClick=${e=>e.currentTarget.nextSibling.click()}>Распознать скриншот</button><input type="file" accept="image/*" hidden onChange=${pick}/>
+<span class="aib-o"><input type="checkbox" checked=${ov} onChange=${e=>so(e.target.checked)}/> разрешить исправить уже записанное</span></div>
+${msg&&html`<div class=${'aib-m'+(bad?' bad':'')}>${msg}</div>`}
+<div class="hint">Последняя проверка: ${ai}${row.ai_err?html` · <span class="aib-e">ошибка: ${row.ai_err}</span>`:''}. Кнопка «по ссылке» работает по сохранённой ссылке: после правки ссылки сначала нажмите «Сохранить».</div></div>`};

@@ -67,7 +67,7 @@ export const load=d=>{
   TEAMS.forEach(x=>x.pl.sort((a,b)=>b.rt-a.rt));
   TR=(d.tournaments||[]).map(o=>({id:o.id,bgs:o.bgs||'',n:o.n||'',d:o.d||'',pr:o.pr||'',tn:num(o.tn),st:o.st||'',s:o.s||'up',img:o.img,logo:o.logo,col:o.col||'',loc:o.loc||'',fmt:o.fmt||'',organizer:o.organizer||'',tier:o.tier||'',stream:o.stream||'',rules:o.rules||'',pool:parsePool(o.mappool),sw:num(o.sw)||3,sl:num(o.sl)||3,adv:num(o.adv)||2,prizes:lines(o.prizes).map(l=>l.split('|').map(x=>x.trim())),winner:_T.has(o.winner)?o.winner:null,mvp:o.mvp,trophy:o.trophy,reg:o.reg==null||o.reg===''?1:+o.reg,regUntil:o.reg_until?new Date(o.reg_until).getTime()||0:0,fee:o.fee||'',feeNote:o.fee_note||'',servers:parseServers(o.servers),ds:[o.ru||o.en||'',o.en||o.ru||'']}));
   _R=new Map(TR.map(x=>[x.id,x]));
-  MS=(d.matches||[]).map(m=>({id:m.id,tour:m.tour,ord:num(m.ord),rnd:num(m.rnd),grp:m.grp||'',a:_T.has(m.a)?m.a:null,b:_T.has(m.b)?m.b:null,s1:num(m.s1),s2:num(m.s2),st:m.st||'up',bo:num(m.bo)||3,d:m.d||'',tm:m.tm||'',stage:m.stage||'',note:m.note||'',blabel:(m.blabel||'').trim(),stream:m.stream||'',mvp:ref(m.mvp),maps:parseMaps(m.maps),veto:parseVeto(m.veto)})).map(m=>{const w=when(m);return {...m,ts:w?+w:0}});
+  MS=(d.matches||[]).map(m=>({id:m.id,tour:m.tour,ord:num(m.ord),rnd:num(m.rnd),grp:m.grp||'',a:_T.has(m.a)?m.a:null,b:_T.has(m.b)?m.b:null,s1:num(m.s1),s2:num(m.s2),st:m.st||'up',bo:num(m.bo)||3,d:m.d||'',tm:m.tm||'',stage:m.stage||'',note:m.note||'',blabel:(m.blabel||'').trim(),ext:(m.ext_url||'').trim(),ai:num(m.ai_watch),aiAt:m.ai_at?(Date.parse(m.ai_at)||0):0,aiErr:m.ai_err||'',stream:m.stream||'',mvp:ref(m.mvp),maps:parseMaps(m.maps),veto:parseVeto(m.veto)})).map(m=>{const w=when(m);return {...m,ts:w?+w:0}});
   /* если админ внёс счёт только по картам — считаем счёт серии и статус сами */
   MS.forEach(m=>{const S=seriesOf(m.maps,m.bo);
     if(!S.played&&!m.maps.some(x=>x.live))return;
@@ -148,3 +148,19 @@ export const fetchAll=async()=>{
     if(x.error){if(OPTIONAL.includes(KEYS[i])){MISSING.push(KEYS[i]);o[KEYS[i]]=[];return}throw new Error(KEYS[i]+': '+x.error.message)}
     o[KEYS[i]]=x.data});
   return o};
+/* внешняя система, где идёт матч, по ссылке: FASTCUP / Cybershoke / другое */
+export const extSrc=u=>{if(!u)return null;let h='';try{h=new URL(u).hostname.replace(/^www\./,'').toLowerCase()}catch(e){return null}
+  return /fastcup/.test(h)?{n:'FASTCUP',u}:/cybershoke/.test(h)?{n:'Cybershoke',u}:{n:h,u}};
+/* живое обновление одного матча (раз в несколько секунд на странице матча): обновляет запись на месте, возвращает true, если что-то изменилось */
+export const refreshMatch=async id=>{
+  if(!sb)return false;
+  const m=_M.get(+id);if(!m)return false;
+  const {data,error}=await sb.from('matches').select('*').eq('id',+id).maybeSingle();
+  if(error||!data)return false;
+  const maps=parseMaps(data.maps),S=seriesOf(maps,m.bo),live=maps.some(x=>x.live);
+  let s1=num(data.s1),s2=num(data.s2),st=data.st||'up';
+  if(S.played||live){if(s1===0&&s2===0&&(S.a||S.b)){s1=S.a;s2=S.b}if(st!=='fin'){if(S.done)st='fin';else if(st==='up'&&(S.played||live))st='live'}}
+  const n={s1,s2,st,maps,veto:parseVeto(data.veto),ai:num(data.ai_watch),aiAt:data.ai_at?(Date.parse(data.ai_at)||0):0,aiErr:data.ai_err||''};
+  const ch=JSON.stringify([m.s1,m.s2,m.st,m.maps,m.veto,m.ai,m.aiAt,m.aiErr])!==JSON.stringify([n.s1,n.s2,n.st,n.maps,n.veto,n.ai,n.aiAt,n.aiErr]);
+  if(ch)Object.assign(m,n);
+  return ch};

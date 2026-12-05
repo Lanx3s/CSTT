@@ -1,6 +1,6 @@
 import {useState,useEffect} from 'react';
 import {html} from './lib/html.js';
-import {SITE,MS,DEMO,team} from './lib/data.js';
+import {SITE,MS,DEMO,team,refreshMatch,match as matchById} from './lib/data.js';
 import {useAuth} from './lib/auth.js';
 import {lang,setLang,t,NAV,L} from './lib/i18n.js';
 import {byTime,byRecent} from './lib/calc.js';
@@ -51,6 +51,9 @@ export const App=()=>{
   /* навигация шапки: активный пункт сам прокручивается в видимую область; колесо мыши над меню листает его влево-вправо */
   useEffect(()=>{const n=document.querySelector('.hnav');if(!n)return;const on=n.querySelector('a.on');if(on){const l=on.offsetLeft-(n.clientWidth-on.offsetWidth)/2;n.scrollLeft=Math.max(0,l)}
     const w=e=>{if(n.scrollWidth>n.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){n.scrollLeft+=e.deltaY;e.preventDefault()}};n.addEventListener('wheel',w,{passive:false});return()=>n.removeEventListener('wheel',w)},[r[0],lang]);
+  /* страница идущего матча сама перечитывает его раз в 15 секунд (счёт, карты, статус) */
+  const mid=r[0]==='match'?+r[1]:0,mlive=mid&&(()=>{const m=matchById(mid);return !!m&&m.st!=='fin'&&(m.st==='live'||m.ai>0)})();
+  useEffect(()=>{if(!mlive)return;let on=true;const i=setInterval(async()=>{if(document.hidden)return;if(await refreshMatch(mid)&&on)f(x=>x+1)},15000);return()=>{on=false;clearInterval(i)}},[mid,mlive]);
   const setL=v=>{setLang(v);f(x=>x+1)};
   if(r[0]==='admin')return html`<${Admin}/>`;
   const P=(r[0]==='news'&&r[1])?NewsPost:ROUTES[r[0]]||Home,hide=(SITE.nav_hide||'').split(',').map(x=>x.trim());

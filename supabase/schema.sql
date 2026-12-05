@@ -597,3 +597,40 @@ create index if not exists pmaps_player on pmaps(player);
 alter table pmaps enable row level security;
 drop policy if exists "pm read" on pmaps; create policy "pm read" on pmaps for select using (true);
 drop policy if exists "pm adm" on pmaps; create policy "pm adm" on pmaps for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+
+/* ===== v6_16: редактирование своих сообщений, ссылка на матч во внешней системе ===== */
+alter table forum_topics add column if not exists edited_at timestamptz;
+alter table forum_posts add column if not exists edited_at timestamptz;
+alter table comments add column if not exists edited_at timestamptz;
+alter table matches add column if not exists ext_url text;
+
+/* автор меняет только текст своего сообщения (и заголовок своей темы); остальные поля через эту функцию изменить нельзя */
+create or replace function public.edit_message(p_kind text,p_id bigint,p_body text,p_title text default null) returns void
+language plpgsql security definer set search_path=public as $$
+declare b text:=trim(coalesce(p_body,'')); ti text:=nullif(trim(coalesce(p_title,'')),'');
+begin
+  if auth.uid() is null then raise exception 'Нужно войти в аккаунт'; end if;
+  if exists(select 1 from profiles where id=auth.uid() and banned=1) then raise exception 'Аккаунт заблокирован'; end if;
+  if char_length(b)<2 then raise exception 'Слишком короткое сообщение'; end if;
+  if p_kind='topic' then
+    if char_length(b)>6000 or (ti is not null and char_length(ti)>140) then raise exception 'Слишком длинный текст'; end if;
+    update forum_topics set body=b,title=coalesce(ti,title),edited_at=now() where id=p_id and uid=auth.uid();
+  elsif p_kind='post' then
+    if char_length(b)>6000 then raise exception 'Слишком длинный текст'; end if;
+    update forum_posts set body=b,edited_at=now() where id=p_id and uid=auth.uid();
+  elsif p_kind='comment' then
+    if char_length(b)>3000 then raise exception 'Слишком длинный текст'; end if;
+    update comments set body=b,edited_at=now() where id=p_id and uid=auth.uid();
+  else raise exception 'Неизвестный тип сообщения'; end if;
+  if not found then raise exception 'Нельзя изменить это сообщение'; end if;
+end $$;
+revoke all on function public.edit_message(text,bigint,text,text) from public;
+grant execute on function public.edit_message(text,bigint,text,text) to authenticated;
+
+/* ===== v6_17: ИИ следит за матчем ===== */
+alter table matches add column if not exists ai_watch int default 0;
+alter table matches add column if not exists ai_hash text;
+alter table matches add column if not exists ai_at timestamptz;
+alter table matches add column if not exists ai_err text;
+alter table matches add column if not exists ai_note text;

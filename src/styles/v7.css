@@ -256,3 +256,22 @@
 }
 @media(min-width:761px) and (max-width:1280px){.hnav a{padding:0 9px;font-size:11.5px;letter-spacing:.03em}.top .srch{width:130px}.usr{max-width:96px}}
 @media(min-width:761px) and (max-width:1060px){.logo b{display:none}.top .srch{width:104px}.hnav a{padding:0 8px}.usr span{display:none}}
+
+/* ===== v6_16 ===== */
+/* карточки карт: ряды заполняются целиком, без пустого места (5 карт = 3 + 2 широкие, 4 = 2 + 2, 7 = 4 + 3) */
+.mcards{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;padding:12px}
+.mcards .mcard{grid-column:span 4;min-width:0}
+.mcards.n1 .mcard{grid-column:span 12}
+.mcards.n2 .mcard,.mcards.n4 .mcard{grid-column:span 6}
+.mcards.n5 .mcard:nth-child(n+4){grid-column:span 6}
+.mcards.n7 .mcard,.mcards.n8 .mcard{grid-column:span 3}.mcards.n7 .mcard:nth-child(n+5){grid-column:span 4}
+@media(max-width:560px){.mcards .mcard{grid-column:span 12!important}}
+/* флаги на странице матча: пропорции сохраняются, ничего не растягивается */
+.mhd>.mhf{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.mhd .mteam .sb .flag{width:auto;height:16px;max-width:28px;object-fit:contain;border-radius:2px}
+.lu-n .flag,.pn .flag,.plk .flag,.pf-c .flag{width:auto;height:13px;max-width:22px;object-fit:contain}
+/* правка своих сообщений */
+.ed-m{font-size:11px}.tn-form.ed{padding-top:8px}.ed-b{display:flex;gap:14px;align-items:center}.fp-act{display:inline-flex;gap:14px}
+.ext-l{color:var(--r);font-weight:700}
+
+.ai-b{display:inline-flex;align-items:center;gap:7px;font-weight:600}.ai-b i{width:8px;height:8px;border-radius:50%;background:var(--r);animation:aip 1.4s ease-in-out infinite}@keyframes aip{50%{opacity:.25}}

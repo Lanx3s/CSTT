@@ -4,7 +4,7 @@ import {sb} from '../lib/supabase.js';
 import {fetchAll,load,MISSING,applyTheme,parseMaps,seriesOf,MS,SITE} from '../lib/data.js';
 import {useAuth,uploadImage} from '../lib/auth.js';
 import {S,nm,ctx,STAGES} from './schema.js';
-import {MapSel,MapsEd,VetoEd,PrizeEd,MdEd,PlSel,CcSel,PalSel,TroSel,DtEd,SrvEd} from './editors.js';
+import {MapSel,MapsEd,VetoEd,PrizeEd,MdEd,PlSel,CcSel,PalSel,TroSel,DtEd,SrvEd,AiBtn} from './editors.js';
 import {genSingle,genDouble,genSwiss,genGroups,genGsl} from './gen.js';
 import {Plate} from '../components/common.js';
 import {TeamApps,TourRegs,MapCmp} from './Apps.js';
@@ -16,7 +16,7 @@ import {useSupportBadge} from '../lib/support.js';
 
 const ORDER=['support','tapps','tregs','bracket','part','tournaments','matches','pstats','pmaps','teams','players','steam','phist','profiles','forum','titles','trophies','news','mapcmp','maps','site'];
 const TITLE={bracket:'Сетки турниров',part:'Участники турниров',support:'Поддержка',pmaps:'Статистика по картам',steam:'Steam ID игроков',forum:'Форум',tapps:'Заявки команд',tregs:'Заявки на турниры',mapcmp:'Карты для сравнения'};
-const WIDE=['srv','trsel','pal','plsel','area','md','mapsel','mapsed','vetoed','prized','h','img','imgs'];
+const WIDE=['aibtn','srv','trsel','pal','plsel','area','md','mapsel','mapsed','vetoed','prized','h','img','imgs'];
 
 /* ---------- универсальное поле ---------- */
 const Fld=({f,row,set,D})=>{
@@ -29,10 +29,11 @@ const Fld=({f,row,set,D})=>{
   else if(ty==='pal')i=html`<${PalSel} v=${v} set=${x=>set(k,x)}/>`;
   else if(ty==='plsel')i=html`<${PlSel} v=${v} set=${x=>set(k,x)} D=${D}/>`;
   else if(ty==='dt')i=html`<${DtEd} key=${row.id} v=${v} set=${x=>set(k,x)}/>`;
+  else if(ty==='aibtn')i=html`<${AiBtn} key=${row.id} row=${row} set=${set}/>`;
   else if(ty==='srv')i=html`<${SrvEd} key=${row.id} v=${v} set=${x=>set(k,x)}/>`;
   else if(ty==='mapsel')i=html`<${MapSel} v=${v} set=${x=>set(k,x)} D=${D}/>`;
-  else if(ty==='mapsed')i=html`<${MapsEd} key=${row.id} v=${v} set=${x=>set(k,x)} D=${D}/>`;
-  else if(ty==='vetoed')i=html`<${VetoEd} key=${row.id} v=${v} set=${x=>set(k,x)} D=${D}/>`;
+  else if(ty==='mapsed')i=html`<${MapsEd} key=${row.id+':'+(row.ai_at||'')} v=${v} set=${x=>set(k,x)} D=${D}/>`;
+  else if(ty==='vetoed')i=html`<${VetoEd} key=${row.id+':'+(row.ai_at||'')} v=${v} set=${x=>set(k,x)} D=${D}/>`;
   else if(ty==='prized')i=html`<${PrizeEd} key=${row.id} v=${v} set=${x=>set(k,x)} D=${D}/>`;
   else if(ty==='sel'||ty==='ref')i=html`<select value=${v} onChange=${ch}><option value="">—</option>${(ty==='ref'?(o==='matches'?[...D[o]].reverse():D[o]).map(x=>[x.id,nm(o,x)]):o).map(([a,b])=>html`<option key=${a} value=${a}>${b}</option>`)}</select>`;
   else if(ty==='imgs'){const list=(v||'').split('\n').filter(Boolean);i=html`<div class="up gal">${list.map((u,j)=>html`<span class="gi" key=${u+j}><img src=${u}/><button type="button" class="b d" onClick=${()=>set(k,list.filter((_,z)=>z!==j).join('\n'))}>×</button></span>`)}<input type="file" accept="image/*" multiple disabled=${ub} onChange=${async e=>{const fs=[...e.target.files];if(!fs.length)return;sub(true);try{const urls=[];for(const fl of fs){if(fl.size>5e6||!fl.type.startsWith('image/')){alert('Пропущен '+fl.name+': нужна картинка до 5 МБ');continue}urls.push(await uploadImage(fl))}set(k,[...list,...urls].join('\n'))}catch(x){alert('Ошибка загрузки: '+x.message)}sub(false);e.target.value=''}}/>${ub&&' Загрузка…'}</div>`}
@@ -40,7 +41,7 @@ const Fld=({f,row,set,D})=>{
   else i=html`<input type=${ty==='number'?'number':ty==='color'?'color':'text'} step="any" value=${ty==='color'?(v||'#d4141c'):v} onChange=${ch}/>`;
   return html`<label class=${WIDE.includes(ty)?'wide':''}>${l}${i}</label>`};
 
-const clean=(s,row)=>{const o={};s.f.forEach(([k,,ty,opt])=>{if(ty==='h')return;let v=row[k];
+const clean=(s,row)=>{const o={};s.f.forEach(([k,,ty,opt])=>{if(ty==='h'||ty==='aibtn')return;let v=row[k];
   if(v===''||v===undefined)v=null;
   else if(ty==='number'||ty==='ref'||k==='bo')v=Number(v);
   else if(ty==='sel'&&Array.isArray(opt)&&opt.some(x=>typeof x[0]==='number'))v=Number(v);

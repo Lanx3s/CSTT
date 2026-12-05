@@ -1,7 +1,7 @@
 /* Соцсети, плашка гранд-финала на главной, составы и сравнение игроков в матче */
 import {html,F} from '../lib/html.js';
 import {useState} from 'react';
-import {MS,SITE,team,tour,pteam,PH,TROPH,TT} from '../lib/data.js';
+import {MS,SITE,team,tour,pteam,PH,TROPH,TT,extSrc} from '../lib/data.js';
 import {t,lang} from '../lib/i18n.js';
 import {byTime,f2,f1} from '../lib/calc.js';
 import {Box,TeamLogo,Flag,PlayerPic,Rt,Empty,Hex,Ico} from './common.js';
@@ -60,7 +60,7 @@ ${rows.map(([k,l,fm,dir])=>{const c=best(k,dir);return html`<div class="lu2-r" k
 
 /* информация о матче */
 export const MatchInfo=({m})=>{
-  const R=tour(m.tour),rows=[[t('tournaments'),R&&html`<a href=${'#/tournament/'+R.id}>${R.n}</a>`],[t('stage'),(t(m.stage)||m.stage)+(m.grp?' · '+m.grp:'')+(m.rnd&&['Swiss','GSL','Group stage'].includes(m.stage)?' · '+t('round')+' '+m.rnd:'')],[t('fmtM'),'BO'+m.bo],[t('dates'),[m.d,m.tm].filter(Boolean).join(' · ')],[t('status'),m.st==='live'?'LIVE':m.st==='fin'?t('finished'):t('soonT')]].filter(r=>r[1]);
+  const R=tour(m.tour),x=extSrc(m.ext),rows=[[t('tournaments'),R&&html`<a href=${'#/tournament/'+R.id}>${R.n}</a>`],[t('stage'),(t(m.stage)||m.stage)+(m.grp?' · '+m.grp:'')+(m.rnd&&['Swiss','GSL','Group stage'].includes(m.stage)?' · '+t('round')+' '+m.rnd:'')],[t('fmtM'),'BO'+m.bo],[t('dates'),[m.d,m.tm].filter(Boolean).join(' · ')],[t('status'),m.st==='live'?'LIVE':m.st==='fin'?t('finished'):t('soonT')],[m.ai>0&&m.st!=='fin'&&'ИИ-слежение',m.ai>0&&m.st!=='fin'&&html`<span class="ai-b"><i></i>${m.aiAt?'обновлено '+new Date(m.aiAt).toLocaleTimeString('ru-RU'):'ожидает первой проверки'}</span>`],[x&&('Матч в '+x.n),x&&html`<a class="ext-l" href=${x.u} target="_blank" rel="noopener noreferrer">Открыть ↗</a>`]].filter(r=>r[1]);
   return html`<${Box} h=${t('info')}><table class="tbl ib"><tbody>${rows.map(([a,b])=>html`<tr key=${a}><td>${a}</td><td><b>${b}</b></td></tr>`)}</tbody></table><//>`};
 
 

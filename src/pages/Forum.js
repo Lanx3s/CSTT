@@ -35,20 +35,27 @@ ${nw&&au.user&&html`<div class="fform"><select value=${f.cat} onChange=${e=>sf({
 <div class="bx"><div class="ftb"><div class="fth"><span>${ru?'Тема':'Topic'}</span><span class="c">${ru?'Ответов':'Replies'}</span><span class="c d">${ru?'Последнее':'Last'}</span></div>
 ${list==null?html`<div class="in mu">…</div>`:shown.length?shown.map(x=>html`<a class=${'ftr'+(x.pin?' pin':'')} key=${x.id} href=${'#/forum/'+x.id}><span class="ft"><${Ava} x=${x} s=${34}/><span><b>${x.pin?'📌 ':''}${x.locked?'🔒 ':''}${x.title}</b><small>${cn(x.cat)} · ${x.nick} · ${fmt(x.created_at)}</small></span></span><span class="c">${x.replies||0}</span><span class="c d">${fmt(x.last_at||x.created_at)}</span></a>`):html`<${Empty} text=${ru?'Тем пока нет. Создайте первую!':'No topics yet'}/>`}</div></div></div>`};
 
-const Post=({p,au,op,onDel})=>{const own=au.user&&au.user.id===p.uid,can=own||au.admin;
-  return html`<div class=${'fpost'+(op?' op':'')}><div class="fp-a"><${Ava} x=${p} s=${48}/>${userHref(p)?html`<a class="fp-n" href=${userHref(p)}><b>${p.nick}</b></a>`:html`<b>${p.nick}</b>`}<small class="mu">ID ${p.pid||''}</small></div><div class="fp-b"><div class="fp-h"><span class="mu">${fmt(p.created_at)}</span>${can&&html`<button class="lnk" onClick=${onDel}>${lang==='ru'?'Удалить':'Delete'}</button>`}</div><div class="fp-t">${p.body}</div></div></div>`};
+/* форма правки своего сообщения; onSave возвращает true при успехе */
+export const EditForm=({init,max,onSave,onCancel})=>{
+  const ru=lang==='ru',[v,sv]=useState(init),[bz,sz]=useState(false),b=v.trim();
+  const go=async()=>{if(b.length<2)return;sz(true);await onSave(b);sz(false)};
+  return html`<div class="tn-form ed"><textarea rows="4" maxLength=${max} autoFocus value=${v} onInput=${e=>sv(e.target.value)}/><div class="ed-b"><button class="on" disabled=${bz||b.length<2||b===init.trim()} onClick=${go}>${bz?'…':(ru?'Сохранить':'Save')}</button><button class="lnk" onClick=${onCancel}>${ru?'Отмена':'Cancel'}</button></div></div>`};
+export const Edited=({x})=>x.edited_at?html`<span class="mu ed-m" title=${fmt(x.edited_at)}> · ${lang==='ru'?'изменено':'edited'}</span>`:null;
+
+const Post=({p,au,op,onDel,onEdit})=>{const own=au.user&&au.user.id===p.uid,can=own||au.admin,[ed,sed]=useState(false);
+  return html`<div class=${'fpost'+(op?' op':'')}><div class="fp-a"><${Ava} x=${p} s=${48}/>${userHref(p)?html`<a class="fp-n" href=${userHref(p)}><b>${p.nick}</b></a>`:html`<b>${p.nick}</b>`}<small class="mu">ID ${p.pid||''}</small></div><div class="fp-b"><div class="fp-h"><span class="mu">${fmt(p.created_at)}<${Edited} x=${p}/></span><span class="fp-act">${own&&onEdit&&!ed&&html`<button class="lnk" onClick=${()=>sed(true)}>${lang==='ru'?'Изменить':'Edit'}</button>`}${can&&html`<button class="lnk" onClick=${onDel}>${lang==='ru'?'Удалить':'Delete'}</button>`}</span></div>${ed?html`<${EditForm} init=${p.body} max=${6000} onCancel=${()=>sed(false)} onSave=${async b=>{const ok=await onEdit(b);if(ok)sed(false);return ok}}/>`:html`<div class="fp-t">${p.body}</div>`}</div></div>`};
 
 /* ветка ответов: у каждого сообщения свои ответы, их можно скрыть/показать (по умолчанию открыты) */
-export const Node=({n,kids,num,au,locked,onDel,onReply,depth})=>{
-  const ru=lang==='ru',[open,so]=useState(true),[rp,sr]=useState(false),[txt,st2]=useState(''),[bz,sz]=useState(false);
+export const Node=({n,kids,num,au,locked,onDel,onReply,onEdit,depth})=>{
+  const ru=lang==='ru',[ed,sed]=useState(false),[open,so]=useState(true),[rp,sr]=useState(false),[txt,st2]=useState(''),[bz,sz]=useState(false);
   const own=au.user&&au.user.id===n.uid,can=own||au.admin,list=kids.get(n.id)||[];
   const cnt=function c(id){return (kids.get(id)||[]).reduce((a,x)=>a+1+c(x.id),0)}(n.id);
   const send=async()=>{const b=txt.trim();if(b.length<2)return;sz(true);const ok=await onReply(n.id,b);sz(false);if(ok){st2('');sr(false);so(true)}};
-  return html`<div class=${'tn'+(depth?' tn-s':'')}><div class="tn-c"><div class="tn-h"><span class="tn-no">#${num.get(n.id)}</span><${Ava} x=${n} s=${22}/>${userHref(n)?html`<a class="fp-n" href=${userHref(n)}><b>${n.nick}</b></a>`:html`<b>${n.nick}</b>`}<span class="mu tn-d">${fmt(n.created_at)}</span></div>
-<div class="fp-t tn-t">${n.body}</div>
-<div class="tn-f">${au.user&&!locked&&html`<button class="lnk" onClick=${()=>sr(!rp)}>${rp?(ru?'Отмена':'Cancel'):(ru?'Ответить':'Reply')}</button>`}${cnt>0&&html`<button class="lnk tn-tg" onClick=${()=>so(!open)}>${open?'▾ '+(ru?'Скрыть ответы':'Hide replies'):'▸ '+(ru?'Показать ответы':'Show replies')} (${cnt})</button>`}${can&&html`<button class="lnk tn-del" onClick=${()=>onDel(n)}>${ru?'Удалить':'Delete'}</button>`}</div>
+  return html`<div class=${'tn'+(depth?' tn-s':'')}><div class="tn-c"><div class="tn-h"><span class="tn-no">#${num.get(n.id)}</span><${Ava} x=${n} s=${22}/>${userHref(n)?html`<a class="fp-n" href=${userHref(n)}><b>${n.nick}</b></a>`:html`<b>${n.nick}</b>`}<span class="mu tn-d">${fmt(n.created_at)}<${Edited} x=${n}/></span></div>
+${ed?html`<${EditForm} init=${n.body} max=${6000} onCancel=${()=>sed(false)} onSave=${async b=>{const ok=await onEdit(n,b);if(ok)sed(false);return ok}}/>`:html`<div class="fp-t tn-t">${n.body}</div>`}
+<div class="tn-f">${au.user&&!locked&&html`<button class="lnk" onClick=${()=>sr(!rp)}>${rp?(ru?'Отмена':'Cancel'):(ru?'Ответить':'Reply')}</button>`}${cnt>0&&html`<button class="lnk tn-tg" onClick=${()=>so(!open)}>${open?'▾ '+(ru?'Скрыть ответы':'Hide replies'):'▸ '+(ru?'Показать ответы':'Show replies')} (${cnt})</button>`}${own&&onEdit&&!ed&&html`<button class="lnk" onClick=${()=>sed(true)}>${ru?'Изменить':'Edit'}</button>`}${can&&html`<button class="lnk tn-del" onClick=${()=>onDel(n)}>${ru?'Удалить':'Delete'}</button>`}</div>
 ${rp&&html`<div class="tn-form"><textarea rows="3" maxLength="6000" autoFocus placeholder=${ru?'Ваш ответ':'Your reply'} value=${txt} onInput=${e=>st2(e.target.value)}/><button class="on" disabled=${bz||txt.trim().length<2} onClick=${send}>${bz?'…':(ru?'Отправить':'Send')}</button></div>`}</div>
-${list.length>0&&open&&html`<div class="tn-k">${list.map(x=>html`<${Node} key=${x.id} n=${x} kids=${kids} num=${num} au=${au} locked=${locked} onDel=${onDel} onReply=${onReply} depth=${depth+1}/>`)}</div>`}</div>`};
+${list.length>0&&open&&html`<div class="tn-k">${list.map(x=>html`<${Node} key=${x.id} n=${x} kids=${kids} num=${num} au=${au} locked=${locked} onDel=${onDel} onReply=${onReply} onEdit=${onEdit} depth=${depth+1}/>`)}</div>`}</div>`};
 
 const Topic=({id})=>{
   const au=useAuth(),ru=lang==='ru',[tp,st]=useState(null),[ps,sp]=useState([]),[err,se]=useState(''),[body,sbd]=useState(''),[bz,sz]=useState(false);
@@ -68,10 +75,12 @@ const Topic=({id})=>{
   const delTopic=async()=>{if(!confirm(ru?'Удалить тему целиком?':'Delete the whole topic?'))return;const {error}=await sb.from('forum_topics').delete().eq('id',tp.id);if(error)return se(error.message);location.hash='#/forum'};
   const flag=async k=>{const {error}=await sb.from('forum_topics').update({[k]:tp[k]?0:1}).eq('id',tp.id);if(error)return se(error.message);load()};
   const own=au.user&&au.user.id===tp.uid;
+  const edit=async(kind,id,body)=>{const {error}=await sb.rpc('edit_message',{p_kind:kind,p_id:id,p_body:body});
+    if(error){se(/edit_message|function/i.test(error.message)?(ru?'Правка заработает после обновления supabase/schema.sql.':error.message):error.message);return false}se('');await load();return true};
   return html`<div class="col forum"><div class="crumb"><a href="#/forum">${t('forum')}</a><i>›</i><span>${cn(tp.cat)}</span></div>
 <div class="bx"><h3><span>${tp.pin?'📌 ':''}${tp.locked?'🔒 ':''}${tp.title}</span>${au.admin&&html`<span class="fadm"><button class="lnk" onClick=${()=>flag('pin')}>${tp.pin?(ru?'Открепить':'Unpin'):(ru?'Закрепить':'Pin')}</button><button class="lnk" onClick=${()=>flag('locked')}>${tp.locked?(ru?'Открыть':'Unlock'):(ru?'Закрыть':'Lock')}</button></span>`}${(own||au.admin)&&html`<button class="lnk" onClick=${delTopic}>${ru?'Удалить тему':'Delete topic'}</button>`}</h3>
-<${Post} p=${tp} au=${au} op=${1} onDel=${delTopic}/></div>
-<div class="bx"><h3><span>${ru?'Ответы':'Replies'} · ${ps.length}</span></h3><div class="tn-root">${roots.map(x=>html`<${Node} key=${x.id} n=${x} kids=${kids} num=${num} au=${au} locked=${tp.locked} onDel=${delPost} onReply=${send} depth=${0}/>`)}${!roots.length&&html`<div class="in mu">${ru?'Ответов пока нет':'No replies yet'}</div>`}</div></div>
+<${Post} p=${tp} au=${au} op=${1} onDel=${delTopic} onEdit=${b=>edit('topic',tp.id,b)}/></div>
+<div class="bx"><h3><span>${ru?'Ответы':'Replies'} · ${ps.length}</span></h3><div class="tn-root">${roots.map(x=>html`<${Node} key=${x.id} n=${x} kids=${kids} num=${num} au=${au} locked=${tp.locked} onDel=${delPost} onReply=${send} onEdit=${(n,b)=>edit('post',n.id,b)} depth=${0}/>`)}${!roots.length&&html`<div class="in mu">${ru?'Ответов пока нет':'No replies yet'}</div>`}</div></div>
 <div class="bx"><h3><span>${ru?'Ответить':'Reply'}</span></h3><div class="in">${tp.locked?html`<div class="fmsg">${ru?'Тема закрыта':'Topic is locked'}</div>`:au.user?html`<div class="fform"><textarea rows="5" maxLength="6000" placeholder=${ru?'Ваше сообщение':'Your message'} value=${body} onChange=${e=>sbd(e.target.value)}/><button class="on" disabled=${bz||body.trim().length<2} onClick=${reply}>${bz?'…':(ru?'Отправить':'Send')}</button></div>`:html`<${NeedLogin}/>`}<${Err} e=${err}/></div></div></div>`};
 
 export const Forum=({id})=>id?html`<${Topic} key=${id} id=${id}/>`:html`<${Topics}/>`;
