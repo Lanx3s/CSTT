@@ -259,6 +259,13 @@ alter table maps add column if not exists cmp int default 1;
 alter table maps add column if not exists ord int default 0;
 alter table tournaments add column if not exists reg int default 1;
 
+/* v6_15: срок регистрации, вступительный взнос, серверы турнира, название доп. матча в сетке */
+alter table tournaments add column if not exists reg_until timestamptz;
+alter table tournaments add column if not exists fee text;
+alter table tournaments add column if not exists fee_note text;
+alter table tournaments add column if not exists servers text;
+alter table matches add column if not exists blabel text;
+
 /* карты добавляются только в админке; встроенных карт нет */
 
 /* ---------- проверка текста (те же правила есть в браузере: src/lib/validate.js) ---------- */
@@ -416,6 +423,7 @@ begin
   if not found then raise exception 'Турнир не найден'; end if;
   if o.s='fin' then raise exception 'Турнир уже завершён'; end if;
   if coalesce(o.reg,1)=0 then raise exception 'Регистрация на этот турнир закрыта'; end if;
+  if o.reg_until is not null and now()>o.reg_until then raise exception 'Срок регистрации на этот турнир истёк'; end if;
   if not exists(select 1 from teams where id=p_team) then raise exception 'Выберите команду из списка'; end if;
   if (select count(*) from tour_regs where uid=me and status='pending')>=10 then raise exception 'Слишком много заявок на рассмотрении'; end if;
   begin
@@ -589,53 +597,3 @@ create index if not exists pmaps_player on pmaps(player);
 alter table pmaps enable row level security;
 drop policy if exists "pm read" on pmaps; create policy "pm read" on pmaps for select using (true);
 drop policy if exists "pm adm" on pmaps; create policy "pm adm" on pmaps for all to authenticated using (public.is_admin()) with check (public.is_admin());
-
-
-/* ===================== v7.3: сроки регистрации, взнос, серверы, FASTCUP, модерация форума ===================== */
-alter table tournaments add column if not exists reg_until timestamptz;      -- приём заявок до (пусто — без срока)
-alter table tournaments add column if not exists fee_on int default 0;       -- показывать плашку взноса
-alter table tournaments add column if not exists fee_amount text;            -- «1 500 ₽ с команды»
-alter table tournaments add column if not exists fee_note text;              -- пояснение под суммой
-alter table tournaments add column if not exists servers text;               -- строки «Название | CC | пометка»
-alter table matches add column if not exists fc_url text;                    -- ссылка на матч FASTCUP
-alter table matches add column if not exists fc_sync int default 0;          -- 1 = ИИ подтягивает статистику
-alter table matches add column if not exists fc_synced_at timestamptz;
-alter table matches add column if not exists fc_status text;                 -- служебный статус последней синхронизации
-
-/* заявка на турнир: сервер сам отказывает после срока (кнопка на сайте при этом исчезает) */
-create or replace function public.submit_tour_reg(p_tour bigint,p_team bigint,p_rules boolean,p_terms boolean) returns jsonb language plpgsql security definer set search_path=public as $$
-declare me uuid:=auth.uid(); o tournaments%rowtype; new_id bigint;
-begin
-  if me is null then raise exception 'Войдите в аккаунт, чтобы отправить заявку'; end if;
-  if not coalesce(p_rules,false) or not coalesce(p_terms,false) then raise exception 'Подтвердите оба пункта: регламент и правила проведения'; end if;
-  select * into o from tournaments where id=p_tour;
-  if not found then raise exception 'Турнир не найден'; end if;
-  if o.s='fin' then raise exception 'Турнир уже завершён'; end if;
-  if coalesce(o.reg,1)=0 then raise exception 'Регистрация на этот турнир закрыта'; end if;
-  if o.reg_until is not null and now()>o.reg_until then raise exception 'Срок регистрации на этот турнир истёк'; end if;
-  if not exists(select 1 from teams where id=p_team) then raise exception 'Выберите команду из списка'; end if;
-  if (select count(*) from tour_regs where uid=me and status='pending')>=10 then raise exception 'Слишком много заявок на рассмотрении'; end if;
-  begin
-    insert into tour_regs(tour,team,uid) values(p_tour,p_team,me) returning id into new_id;
-  exception when unique_violation then
-    raise exception 'Эта команда уже подала заявку на этот турнир';
-  end;
-  return jsonb_build_object('ok',true,'id',new_id);
-end $$;
-grant execute on function public.submit_tour_reg(bigint,bigint,boolean,boolean) to authenticated;
-
-/* модерация форума: администратор видит, кто именно автор (ник, публичный ID, почта, даты, число сообщений).
-   Почта обычным пользователям недоступна — функция проверяет is_admin() */
-create or replace function public.admin_user_cards(p_uids uuid[]) returns table(
-  user_id uuid, email text, nick text, pid bigint, created_at timestamptz, last_sign_in_at timestamptz, topics bigint, posts bigint)
-language plpgsql security definer stable set search_path=public,auth as $$
-begin
-  if not public.is_admin() then raise exception 'Нет прав администратора'; end if;
-  return query
-    select u.id, u.email::text, p.nick, p.pid, u.created_at, u.last_sign_in_at,
-           (select count(*) from public.forum_topics t where t.uid=u.id),
-           (select count(*) from public.forum_posts f where f.uid=u.id)
-    from auth.users u left join public.profiles p on p.id=u.id
-    where u.id=any(p_uids);
-end $$;
-grant execute on function public.admin_user_cards(uuid[]) to authenticated;

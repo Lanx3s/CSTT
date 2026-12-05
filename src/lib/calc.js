@@ -2,9 +2,6 @@
 import {MS,TT,PS,team,player,tour} from './data.js';
 
 export const PLAYOFF=['Round of 32','Round of 16','Quarterfinal','Semifinal','Third place','Grand Final','Upper bracket','Lower bracket'];
-const KNOWN_ST=['Swiss','Group stage','GSL',...['Round of 32','Round of 16','Quarterfinal','Semifinal','Third place','Grand Final','Upper bracket','Lower bracket','Extra']];
-/* «дополнительные» матчи: стадия «Extra», а также любой матч с пустой или неизвестной стадией — чтобы ни один матч не пропадал с сетки */
-export const isExtra=m=>m.stage==='Extra'||!KNOWN_ST.includes(m.stage||'');
 export const SINGLE=['Round of 32','Round of 16','Quarterfinal','Semifinal','Grand Final'];
 export const f2=v=>(+v||0).toFixed(2);
 export const f1=v=>(+v||0).toFixed(1);
@@ -14,6 +11,12 @@ export const winner=m=>m.st==='fin'?(m.s1>m.s2?m.a:m.s2>m.s1?m.b:null):null;
 export const loser=m=>{const w=winner(m);return w==null?null:(w===m.a?m.b:m.a)};
 export const sortM=(a,b)=>(a.rnd-b.rnd)||(a.ord-b.ord)||(a.id-b.id);
 export const msOf=tid=>MS.filter(m=>m.tour==tid);
+/* дополнительный матч сетки (за 3 место, утешительный…): есть своё название или стадия «Third place» — показывается отдельным блоком под сеткой */
+export const isExtra=m=>!!m.blabel||m.stage==='Third place';
+export const bracketMs=tid=>msOf(tid).filter(m=>!isExtra(m));
+export const extras=tid=>{
+  const g=[];msOf(tid).filter(isExtra).sort(sortM).forEach(m=>{const k=m.blabel||'',x=g.find(y=>y.k===k);if(x)x.ms.push(m);else g.push({k,ms:[m]})});
+  return g};
 /* ближайшие первыми */
 export const byTime=(a,b)=>((a.ts||1e15)-(b.ts||1e15))||a.id-b.id;
 /* последние первыми */
@@ -38,7 +41,7 @@ export const h2h=(a,b)=>{if(a==null||b==null)return {list:[],a:0,b:0};
 const BK=/^(\d+)-(\d+)$/;
 export const swiss=tid=>{
   const o=tour(tid);
-  const ms=msOf(tid).filter(m=>m.stage==='Swiss').sort(sortM);
+  const ms=bracketMs(tid).filter(m=>m.stage==='Swiss').sort(sortM);
   const gk=ms.map(m=>m.grp).filter(k=>BK.test(k)).map(k=>k.split('-').map(Number)),W=(o&&o.sw)||(gk.length?Math.max(...gk.map(x=>x[0]))+1:3),Lm=(o&&o.sl)||(gk.length?Math.max(...gk.map(x=>x[1]))+1:3);
   const rec=new Map();const get=id=>rec.get(id)||[0,0];
   TT.filter(x=>x.tour==tid).forEach(x=>rec.set(x.team,[0,0]));
@@ -62,7 +65,7 @@ export const swiss=tid=>{
 
 /* ---------- Группы (круговая система) ---------- */
 export const groupTables=(tid,stage='Group stage')=>{
-  const ms=msOf(tid).filter(m=>m.stage===stage);
+  const ms=bracketMs(tid).filter(m=>m.stage===stage);
   const names=[...new Set([...ms.map(m=>m.grp||''),...TT.filter(x=>x.tour==tid&&x.grp).map(x=>x.grp)])].sort();
   return names.map(g=>{
     const gm=ms.filter(m=>(m.grp||'')===g).sort(sortM),ids=new Set(TT.filter(x=>x.tour==tid&&(x.grp||'')===g).map(x=>x.team));
@@ -75,7 +78,7 @@ export const groupTables=(tid,stage='Group stage')=>{
 
 /* ---------- GSL: 4 команды в группе, 5 матчей ---------- */
 export const gslGroups=tid=>{
-  const ms=msOf(tid).filter(m=>m.stage==='GSL');
+  const ms=bracketMs(tid).filter(m=>m.stage==='GSL');
   const names=[...new Set([...ms.map(m=>m.grp||''),...TT.filter(x=>x.tour==tid&&x.grp).map(x=>x.grp)])].sort();
   return names.map(g=>{const gm=ms.filter(m=>(m.grp||'')===g).sort(sortM);
     const r=n=>gm.filter(m=>(m.rnd||1)===n);
@@ -84,22 +87,20 @@ export const gslGroups=tid=>{
 
 /* ---------- Плей-офф ---------- */
 export const playoffs=tid=>{
-  const all=msOf(tid),ms=all.filter(m=>PLAYOFF.includes(m.stage)),dbl=ms.some(m=>m.stage==='Upper bracket'||m.stage==='Lower bracket');
-  /* доп. матчи группируются по названию (поле «Группа»); без названия — общий блок */
-  const exl=all.filter(isExtra).sort(sortM),exg=[];exl.forEach(m=>{const k=(m.grp||'').trim();let g=exg.find(x=>x.k===k);if(!g)exg.push(g={k,ms:[]});g.ms.push(m)});
+  const ms=bracketMs(tid).filter(m=>PLAYOFF.includes(m.stage)),dbl=ms.some(m=>m.stage==='Upper bracket'||m.stage==='Lower bracket');
   const by=s=>ms.filter(m=>m.stage===s).sort(sortM);
   const rounds=s=>{const l=by(s),rs=[...new Set(l.map(m=>m.rnd||1))].sort((a,b)=>a-b);return rs.map((r,i)=>({k:s==='Upper bracket'?'ub':'lb',n:r,last:i===rs.length-1,pre:i===rs.length-2,ms:l.filter(m=>(m.rnd||1)===r)}))};
   return {dbl,
     single:SINGLE.filter(s=>!(dbl&&s==='Grand Final')).map(s=>({k:s,ms:by(s)})).filter(c=>c.ms.length),
-    third:by('Third place'),extra:exg,upper:rounds('Upper bracket'),lower:rounds('Lower bracket'),gf:dbl?by('Grand Final'):[]}};
+    third:[],upper:rounds('Upper bracket'),lower:rounds('Lower bracket'),gf:dbl?by('Grand Final'):[]}};
 
 export const phases=tid=>{
-  const ms=msOf(tid),has=s=>ms.some(m=>m.stage===s),P=[],st=l=>({live:l.some(m=>m.st==='live'),done:l.length>0&&l.every(m=>m.st==='fin')});
+  const ms=bracketMs(tid),has=s=>ms.some(m=>m.stage===s),P=[],st=l=>({live:l.some(m=>m.st==='live'),done:l.length>0&&l.every(m=>m.st==='fin')});
   const add=(k,n,l)=>P.push({k,n,count:l.length,...st(l)});
   if(has('Swiss'))add('swiss','Swiss',ms.filter(m=>m.stage==='Swiss'));
   if(has('Group stage'))add('groups','Group stage',ms.filter(m=>m.stage==='Group stage'));
   if(has('GSL'))add('gsl','GSL',ms.filter(m=>m.stage==='GSL'));
-  const po=ms.filter(m=>PLAYOFF.includes(m.stage)),ex=ms.filter(isExtra);if(po.length||ex.length)add('playoffs',po.length?'Playoffs':'Extra matches',[...po,...ex]);
+  const po=ms.filter(m=>PLAYOFF.includes(m.stage));if(po.length)add('playoffs','Playoffs',po);
   return P};
 
 /* ---------- Карты ---------- */

@@ -7,7 +7,6 @@ import {t,L} from '../lib/i18n.js';
 import {Compare} from '../components/Fx.js';
 import {Lineups,MatchInfo} from '../components/Extra.js';
 import {MapCompare} from '../components/MapCompare.js';
-import {FastCup} from '../components/V8.js';
 import {winner,h2h,byRecent,byTime,f2} from '../lib/calc.js';
 import {Box,Empty,TeamLogo,Flag,Bm,Rt,mapBg,flagSrc,MapTile,TourLogo,Chip,Row,PlayerPic,Tabs} from '../components/common.js';
 
@@ -48,21 +47,20 @@ export const Match=({id})=>{
   const A=team(m.a),B=team(m.b),R=tour(m.tour),f=m.st==='fin',w=winner(m),H=h2h(m.a,m.b);
   const pickFromVeto=x=>{const v=m.veto.find(v=>v.k==='pick'&&v.m.toLowerCase()===x.m.toLowerCase());if(v)return v.t;const l=m.veto.find(v=>v.k==='left'&&v.m.toLowerCase()===x.m.toLowerCase());return l?'d':null};
   const pk=x=>x.pick||pickFromVeto(x)||'';
-  /* карточки — только у карт, которые уже определены или сыграны; ещё не известные — одной компактной строкой (без больших пустых плиток).
-     Для BO3/BO5 карты сверх минимума помечены «если понадобится» */
-  const slots=m.maps.slice(),need=Math.ceil(m.bo/2),pend=f?[]:Array.from({length:Math.max(0,m.bo-m.maps.length)},(_,k)=>m.maps.length+k);
+  const n=f?m.maps.length:Math.max(m.bo,m.maps.length),slots=Array.from({length:n},(_,i)=>m.maps[i]||null);
+  const filled=slots.map((x,i)=>[x,i]).filter(z=>z[0]),free=slots.map((x,i)=>x?null:i).filter(i=>i!=null);
   const same=MS.filter(x=>x.tour===m.tour&&x.id!==m.id&&(x.stage===m.stage)&&(x.grp||'')===(m.grp||'')).sort(byTime).slice(0,6);
   const fg=T=>{const u=T&&!T.tbd?flagSrc(T,640):null;return u?{backgroundImage:'url("'+u+'")'}:null},fa=fg(A),fb=fg(B);
   const pool=R?R.pool:[];
   return html`<div class="mpage">
-<div class="crumb"><a href="#/tournaments">${t('tournaments')}</a><i>›</i>${R?html`<a href=${'#/tournament/'+R.id}>${R.n}</a>`:null}<i>›</i><a href=${'#/tournament/'+m.tour+'/bracket'}>${t(m.stage)||'—'}${m.grp?' · '+t('group')+' '+m.grp:''}${m.rnd&&['Swiss','GSL','Group stage'].includes(m.stage)?' · '+t('round')+' '+m.rnd:''}</a></div>
+<div class="crumb"><a href="#/tournaments">${t('tournaments')}</a><i>›</i>${R?html`<a href=${'#/tournament/'+R.id}>${R.n}</a>`:null}<i>›</i><a href=${'#/tournament/'+m.tour+'/bracket'}>${m.blabel||t(m.stage)||'—'}${m.grp?' · '+t('group')+' '+m.grp:''}${m.rnd&&['Swiss','GSL','Group stage'].includes(m.stage)?' · '+t('round')+' '+m.rnd:''}</a></div>
 <section class="mhd">${fa&&html`<span class="mhf a" style=${fa} aria-hidden="true"></span>`}${fb&&html`<span class="mhf b" style=${fb} aria-hidden="true"></span>`}
 <div class="mh-main"><${Side} id=${m.a} sc=${m.st==='up'?null:m.s1} cl=${f?(w===m.a?'w':w===m.b?'l':''):''}/>
 <div class="mcenter"><div class=${'hx-time'+(m.tm?'':' nd')}>${m.tm||m.d||'—'}</div>${m.tm&&m.d&&html`<div class="hx-date">${m.d}</div>`}${R&&html`<a class="hx-ev" href=${'#/tournament/'+R.id}>${R.n}</a>`}<div class=${'hx-st '+m.st}>${m.st==='live'?'● LIVE':f?t('finished'):'BO'+m.bo}</div>${m.st!=='up'&&html`<span class="bo">BO${m.bo}</span>`}</div>
 <${Side} id=${m.b} right=${1} sc=${m.st==='up'?null:m.s2} cl=${f?(w===m.b?'w':w===m.a?'l':''):''}/></div>
 ${(m.note||(f&&w!=null))&&html`<div class="mh-note">${m.note}${f&&w!=null&&html`<${F}> <b>${team(w).name}</b> ${t('winner').toLowerCase()}<//>`}</div>`}</section>
 <div class="mgrid2"><div class="col">
-<${Box} h=${t('maps')} right=${f&&m.maps.length?html`<span class="hint">${t('mapsPlayed')}: ${m.maps.length}</span>`:null}>${slots.length?html`<div class=${'mcards n'+Math.min(slots.length,5)}>${slots.map((x,i)=>html`<${MapCard} key=${i} x=${x} i=${i} m=${m} pk=${pk}/>`)}</div>`:(pend.length?null:html`<${Empty} text=${t('noMapsYet')} icon="🗺"/>`)}${pend.length>0&&html`<div class="mpend">${!slots.length&&html`<span class="mp-h">${t('noMapsYet')}</span>`}${pend.map(i=>html`<span key=${i} class=${'mp-c'+(i>=need?' opt':'')}><b>${t('map')} ${i+1}</b><i>${i>=need?'если понадобится':'TBD'}</i></span>`)}</div>`}${!m.maps.length&&pool.length>0&&html`<div class="poolrow"><small>${t('mappool')}</small><div>${pool.map(p=>html`<${MapTile} key=${p} name=${p} cls="sm"/>`)}</div></div>`}<//>
+<${Box} h=${t('maps')} right=${f&&m.maps.length?html`<span class="hint">${t('mapsPlayed')}: ${m.maps.length}</span>`:null}>${slots.length?html`<${F}>${filled.length>0&&html`<div class="mcards">${filled.map(([x,i])=>html`<${MapCard} key=${i} x=${x} i=${i} m=${m} pk=${pk}/>`)}</div>`}${free.length>0&&html`<div class="mslots"><span class="mslots-l">${filled.length?t('moreMaps'):t('noMapsYet')}</span>${free.map(i=>html`<span class="mslot" key=${i}>${t('map')} ${i+1}<em>TBD</em></span>`)}</div>`}<//>`:html`<${Empty} text=${t('noMapsYet')} icon="🗺"/>`}${!m.maps.length&&pool.length>0&&html`<div class="poolrow"><small>${t('mappool')}</small><div>${pool.map(p=>html`<${MapTile} key=${p} name=${p} cls="sm"/>`)}</div></div>`}<//>
 <${Compare} m=${m}/>
 <${Lineups} m=${m}/>
 <${Veto} m=${m}/>
@@ -70,7 +68,6 @@ ${(m.note||(f&&w!=null))&&html`<div class="mh-note">${m.note}${f&&w!=null&&html`
 <${MapCompare} m=${m}/>
 <${Comments} kind="match" id=${m.id}/></div>
 <aside>
-<${FastCup} m=${m}/>
 <${MatchInfo} m=${m}/>
 <${Box} h=${t('h2h')}><div class="h2h"><${TeamLogo} x=${A} s=${40}/><div class="sc"><b class=${H.a>H.b?'w':''}>${H.a}</b><i>–</i><b class=${H.b>H.a?'w':''}>${H.b}</b></div><${TeamLogo} x=${B} s=${40}/></div>${H.list.slice(0,4).map(x=>html`<${Bm} key=${x.id} m=${x} tag=${1}/>`)}${!H.list.length&&html`<${Empty} text=${t('none')}/>`}<//>
 ${same.length>0&&html`<${Box} h=${t('sameEvent')} href=${'#/tournament/'+m.tour}><div class="mlist">${same.map(x=>html`<${Bm} key=${x.id} m=${x}/>`)}</div><//>`}

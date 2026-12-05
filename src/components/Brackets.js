@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import {html,F} from '../lib/html.js';
 import {team,tour} from '../lib/data.js';
-import {swiss,groupTables,gslGroups,playoffs,phases,winner} from '../lib/calc.js';
+import {swiss,groupTables,gslGroups,playoffs,phases,winner,extras} from '../lib/calc.js';
 import {t} from '../lib/i18n.js';
 import {Bm,Row,TeamLogo,TeamLink,Empty,Tabs,Rows} from './common.js';
 
@@ -16,21 +16,15 @@ export const Cols=({cols,tag})=>html`<div class="brx">${cols.map((c,i)=>{
     return html`<div class=${cl.join(' ')} key=${m.id}><${Bm} m=${m} tag=${tag}/></div>`})}</div></div>`})}</div>`;
 
 /* ---------- плей-офф ---------- */
-/* матч за 3 место и любые дополнительные матчи — отдельный блок под сеткой (и для single, и для double elimination) */
-const Extras=({P})=>{
-  const blocks=[...(P.third.length?[{k:'Third place',h:t('Third place'),ms:P.third}]:[]),...P.extra.map(g=>({k:'x'+g.k,h:g.k||t('Extra matches'),ms:g.ms}))];
-  if(!blocks.length)return null;
-  return html`<div class="brex"><span class="bl ex">${t('Extra matches')}</span><div class="brex-g">${blocks.map(b=>html`<div class="brex-b" key=${b.k}><h4>${b.h}</h4>${b.ms.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>`)}</div></div>`};
-
 export const Playoffs=({tid})=>{
   const P=playoffs(tid);
-  if(!P.single.length&&!P.upper.length&&!P.lower.length&&!P.gf.length&&!P.third.length&&!P.extra.length)return html`<${Empty}/>`;
-  if(!P.dbl)return html`<div class="brw">${P.single.length>0&&html`<${Cols} cols=${P.single.map(c=>({title:t(c.k),ms:c.ms}))}/>`}<${Extras} P=${P}/></div>`;
+  if(!P.single.length&&!P.upper.length&&!P.lower.length&&!P.gf.length)return html`<${Empty}/>`;
+  if(!P.dbl)return html`<div class="brw"><${Cols} cols=${P.single.map(c=>({title:t(c.k),ms:c.ms}))}/></div>`;
   const nm=(k,c,arr)=>c.last?t(k==='ub'?'Upper final':'Lower final'):(k==='ub'&&c.pre&&arr.length>2?t('Upper semifinal'):t(k==='ub'?'Upper round':'Lower round')+' '+c.n);
   return html`<div class="brw">
 <div class="brsec"><span class="bl up">${t('Upper bracket')}</span><${Cols} cols=${P.upper.map(c=>({title:nm('ub',c,P.upper),ms:c.ms}))}/></div>
 <div class="brsec"><span class="bl lo">${t('Lower bracket')}</span><${Cols} cols=${P.lower.map(c=>({title:nm('lb',c,P.lower),ms:c.ms}))}/></div>
-${P.gf.length>0&&html`<div class="brsec"><span class="bl gf">${t('Grand Final')}</span><div class="gfb">${P.gf.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div></div>`}<${Extras} P=${P}/></div>`};
+${P.gf.length>0&&html`<div class="brsec"><span class="bl gf">${t('Grand Final')}</span><div class="gfb">${P.gf.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div></div>`}</div>`};
 
 /* ---------- Swiss ---------- */
 const stLine={q:'qual',e:'elim',p:''};
@@ -71,9 +65,14 @@ export const Gsl=({tid})=>{
 export const Stage=({tid,kind,compact})=>kind==='swiss'?html`<${Swiss} tid=${tid} compact=${compact}/>`:kind==='groups'?html`<${Groups} tid=${tid}/>`:kind==='gsl'?html`<${Gsl} tid=${tid}/>`:html`<${Playoffs} tid=${tid}/>`;
 export const defaultPhase=ph=>{const a=ph.find(p=>p.live)||ph.find(p=>!p.done)||ph[ph.length-1];return a&&a.k};
 
+/* ---------- Дополнительные матчи (за 3 место, утешительные…): под сеткой, для любого формата ---------- */
+export const Extras=({tid})=>{
+  const G=extras(tid);if(!G.length)return null;
+  return html`<div class="xbr"><h4 class="xbr-h">${t('extraM')}</h4><div class="xbr-g">${G.map(g=>html`<div class="xbr-c" key=${g.k||'_'}><div class="xbr-t">${g.k||t('Third place')}</div>${g.ms.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>`)}</div></div>`};
+
 /* вся сетка турнира: переключатель стадий */
 export const Bracket=({tid,compact})=>{
   const ph=phases(tid),[k,sk]=useState(defaultPhase(ph));
-  if(!ph.length)return html`<${Empty} text=${t('noBracket')}/>`;
+  if(!ph.length)return extras(tid).length?html`<div class="bracket"><${Extras} tid=${tid}/></div>`:html`<${Empty} text=${t('noBracket')}/>`;
   const cur=ph.find(p=>p.k===k)?k:ph[0].k;
-  return html`<div class="bracket">${ph.length>1&&html`<${Tabs} cls="sub" tabs=${ph.map(p=>[p.k,t(p.n)+(p.live?' ●':'')])} cur=${cur} on=${sk}/>`}<${Stage} tid=${tid} kind=${cur} compact=${compact}/></div>`};
+  return html`<div class="bracket">${ph.length>1&&html`<${Tabs} cls="sub" tabs=${ph.map(p=>[p.k,t(p.n)+(p.live?' ●':'')])} cur=${cur} on=${sk}/>`}<${Stage} tid=${tid} kind=${cur} compact=${compact}/><${Extras} tid=${tid}/></div>`};

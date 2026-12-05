@@ -5,7 +5,7 @@ import {useState,useRef} from 'react';
 import {html} from '../lib/html.js';
 import {sb} from '../lib/supabase.js';
 import {uploadImage} from '../lib/auth.js';
-import {parseMaps,mapsToText,parseVeto,vetoToText,parsePool} from '../lib/data.js';
+import {parseMaps,mapsToText,parseVeto,vetoToText,parsePool,parseServers,serversToText} from '../lib/data.js';
 import {Md} from '../components/Md.js';
 
 /* только карты, добавленные в админке («Карты (картинки)» / «Карты для сравнения»); дубли по написанию (Dust2 / Dust 2) схлопываются */
@@ -96,9 +96,15 @@ export const TroSel=({v,set,D,team})=>{
     tog=id=>set((sel.includes(id)?sel.filter(x=>x!==id):[...sel,id]).join(', '));
   return list.length?html`<div class="chips">${list.map(y=>html`<button type="button" key=${y.id} class=${'ch '+(sel.includes(y.id)?'on':'')} onClick=${()=>tog(y.id)}>${y.title||tn(y.tour)||'Трофей'} <small>${[y.place,y.year].filter(Boolean).join(' · ')}</small></button>`)}</div>`:html`<div class="hint">У этой команды пока нет трофеев — добавьте их во вкладке «Достижения команд».</div>`};
 
-/* серверы турнира: строка = название + флаг (страна) + короткая пометка; хранится как «Название | CC | пометка» */
-export const ServersEd=({v,set})=>{
-  const parse=()=>(v||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [n,cc,nt]=l.split('|').map(x=>x.trim());return {n:n||'',cc:(cc||'').toUpperCase(),nt:nt||''}});
-  const [rows,sr]=useState(parse),push=r=>{sr(r);set(r.filter(x=>x.n.trim()).map(x=>[x.n.trim(),x.cc,x.nt.trim()].join(' | ')).join('\n'))},up=(i,k,val)=>push(rows.map((x,j)=>j===i?{...x,[k]:val}:x));
-  return html`<div class="rows">${rows.map((x,i)=>html`<div class="rw" key=${i}><input class="sm2" placeholder="Москва" value=${x.n} onChange=${e=>up(i,'n',e.target.value)}/><${CcSel} v=${x.cc} set=${c=>up(i,'cc',c)}/><input class="sm2" placeholder="пометка (необязательно): основной / резервный" value=${x.nt} onChange=${e=>up(i,'nt',e.target.value)}/><button type="button" class="b d" onClick=${()=>push(rows.filter((_,j)=>j!==i))}>×</button></div>`)}
-<button type="button" class="b g" onClick=${()=>push([...rows,{n:'',cc:'',nt:''}])}>+ сервер</button><span class="hint"> На сайте показываются небольшими спокойными плашками рядом с данными турнира.</span></div>`};
+/* ---- дата и время (хранится в UTC, показывается по часовому поясу админа) ---- */
+export const DtEd=({v,set})=>{
+  const [n,sn]=useState(0),d=v?new Date(v):null,loc=d&&!isNaN(d)?new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
+  return html`<div class="dted"><input key=${n} type="datetime-local" defaultValue=${loc} onChange=${e=>{const x=e.target.value;if(x){const z=new Date(x);if(!isNaN(z))set(z.toISOString())}}}/><button type="button" class="b g" onClick=${()=>{set('');sn(n+1)}}>Без срока</button><span class="hint">Время — по вашему часовому поясу</span></div>`};
+
+/* ---- серверы турнира: название, страна (флаг), пометка ---- */
+export const SrvEd=({v,set})=>{
+  const [rows,sr]=useState(()=>parseServers(v)),push=r=>{sr(r);set(serversToText(r))},up=(i,k,val)=>push(rows.map((x,j)=>j===i?{...x,[k]:val}:x));
+  return html`<div class="rows">${rows.map((x,i)=>html`<div class="rw" key=${i}><input class="sm2" placeholder="Москва" value=${x.n} onChange=${e=>up(i,'n',e.target.value)}/>
+<select value=${x.cc} onChange=${e=>up(i,'cc',e.target.value)}><option value="">Флаг: —</option>${COUNTRIES.map(c=>html`<option key=${c[0]} value=${c[0]}>${c[0]} — ${c[1]}</option>`)}</select>
+<input placeholder="пометка (необязательно)" value=${x.note} onChange=${e=>up(i,'note',e.target.value)}/><button type="button" class="b d" onClick=${()=>push(rows.filter((_,j)=>j!==i))}>×</button></div>`)}
+<button type="button" class="b g" onClick=${()=>push([...rows,{n:'',cc:'',note:''}])}>+ сервер</button></div>`};
