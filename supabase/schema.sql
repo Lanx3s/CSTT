@@ -634,3 +634,5 @@ alter table matches add column if not exists ai_hash text;
 alter table matches add column if not exists ai_at timestamptz;
 alter table matches add column if not exists ai_err text;
 alter table matches add column if not exists ai_note text;
+
+alter table matches add column if not exists ext_swap int default 0;

@@ -3,7 +3,8 @@
      ВАШ_PROJECT_REF   — из адреса проекта: https://ВАШ_PROJECT_REF.supabase.co
      ВАШ_ANON_KEY      — Project Settings → API → anon public
      ВАШ_CRON_SECRET   — ТА ЖЕ строка, что вы задали секретом CRON_SECRET у функции
-   Раз в 30 секунд будит функцию ai-watch. Если матчей с включённым слежением нет, функция ничего не делает и Claude не вызывается. */
+   Раз в 30 секунд будит функцию ai-watch. Если матчей с включённым слежением нет, функция ничего не делает и ИИ не вызывается.
+   Для бесплатного уровня Gemini лучше раз в минуту: замените '30 seconds' на '* * * * *'. */
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 

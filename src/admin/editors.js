@@ -112,7 +112,7 @@ export const SrvEd=({v,set})=>{
 /* ---- ИИ следит за матчем: проверить сейчас / распознать скриншот ---- */
 const shrink=file=>new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.88).split(',')[1])};im.onerror=()=>rej(new Error('не удалось открыть картинку'));im.src=u});
 export const AiBtn=({row,set})=>{
-  const [bz,sbz]=useState(false),[msg,sm]=useState(''),[bad,sb2]=useState(false),[ov,so]=useState(false);
+  const [bz,sbz]=useState(false),[msg,sm]=useState(''),[bad,sb2]=useState(false),[ov,so]=useState(false),[rep,srep]=useState('');
   const run=async extra=>{
     sbz(true);sm('');sb2(false);
     try{
@@ -128,10 +128,30 @@ export const AiBtn=({row,set})=>{
       else sm('Ответ получен, но без данных')}
     catch(e){sm(e.message);sb2(true)}
     sbz(false)};
+  const yn=x=>x?'да':'нет';
+  const diag=async()=>{
+    sbz(true);sm('');sb2(false);srep('');
+    try{
+      const {data,error}=await sb.functions.invoke('ai-watch',{body:{match_id:row.id,probe:true}});
+      let d=data;
+      if(error){d=null;let t=error.message;try{const j=await error.context.json();t=j.error||t}catch(e){}
+        if(/not found|404|Failed to send|fetch/i.test(t))t='Функция ai-watch не найдена. Разверните её в Supabase (инструкция: supabase/functions/ai-watch/README.md)';
+        sm(t);sb2(true);sbz(false);return}
+      if(d&&d.error){sm(d.error);sb2(true);sbz(false);return}
+      srep(['ДИАГНОСТИКА СТРАНИЦЫ МАТЧА','Вывод: '+d.verdict,'','Ссылка: '+d.url,'Ответ: '+d.status+' · '+d.content_type+' · '+d.bytes+' байт · '+d.ms+' мс','Заголовок страницы: '+(d.title||'—'),
+        'Видимого текста: '+d.visible_text_length+' символов · встроенных JSON: '+d.embedded_json+' · __NEXT_DATA__: '+yn(d.has_next_data)+' · __NUXT: '+yn(d.has_nuxt),
+        'Команда A найдена на странице: '+yn(d.team_a_found)+' · команда B: '+yn(d.team_b_found),
+        '','Адреса данных (api/graphql):',(d.api_urls&&d.api_urls.length?d.api_urls.join('\n'):'— не найдены'),'','Скрипты:',(d.scripts&&d.scripts.length?d.scripts.join('\n'):'— нет'),
+        '','--- Видимый текст (начало) ---',d.text_head||'(пусто)','','--- Встроенный JSON (начало) ---',d.json_head||'(нет)'].join('\n'));
+      sm('Отчёт готов. Скопируйте его кнопкой ниже и пришлите разработчику.')}
+    catch(e){sm(e.message);sb2(true)}
+    sbz(false)};
+  const copy=async()=>{try{await navigator.clipboard.writeText(rep);sm('Скопировано в буфер обмена')}catch(e){sm('Не удалось скопировать автоматически: выделите текст в поле ниже и нажмите Ctrl+C')}};
   const pick=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{sm('Читаю скриншот…');const img=await shrink(f);await run({image:img,media_type:'image/jpeg'})}catch(x){sm(x.message);sb2(true)}};
   const ai=row.ai_at?new Date(row.ai_at).toLocaleString('ru-RU'):'—';
   return html`<div class="aibtn"><div class="aib-r"><button type="button" class="b" disabled=${bz||!row.ext_url} title=${row.ext_url?'':'Сначала вставьте ссылку на матч и сохраните'} onClick=${()=>run()}>${bz?'ИИ работает…':'Проверить сейчас по ссылке'}</button>
 <button type="button" class="b g" disabled=${bz} onClick=${e=>e.currentTarget.nextSibling.click()}>Распознать скриншот</button><input type="file" accept="image/*" hidden onChange=${pick}/>
+<button type="button" class="b g" disabled=${bz||!row.ext_url} onClick=${diag}>Диагностика страницы</button>
 <span class="aib-o"><input type="checkbox" checked=${ov} onChange=${e=>so(e.target.checked)}/> разрешить исправить уже записанное</span></div>
-${msg&&html`<div class=${'aib-m'+(bad?' bad':'')}>${msg}</div>`}
+${msg&&html`<div class=${'aib-m'+(bad?' bad':'')}>${msg}</div>`}${rep&&html`<div class="aib-rep"><textarea readonly rows="12" value=${rep} onFocus=${e=>e.target.select()}/><button type="button" class="b" onClick=${copy}>Скопировать отчёт</button></div>`}
 <div class="hint">Последняя проверка: ${ai}${row.ai_err?html` · <span class="aib-e">ошибка: ${row.ai_err}</span>`:''}. Кнопка «по ссылке» работает по сохранённой ссылке: после правки ссылки сначала нажмите «Сохранить».</div></div>`};
