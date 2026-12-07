@@ -275,3 +275,58 @@
 .ext-l{color:var(--r);font-weight:700}
 
 .ai-b{display:inline-flex;align-items:center;gap:7px;font-weight:600}.ai-b i{width:8px;height:8px;border-radius:50%;background:var(--r);animation:aip 1.4s ease-in-out infinite}@keyframes aip{50%{opacity:.25}}
+
+/* ===== v6_23 ===== */
+/* раскладка «ряды без пустот» */
+.fxs{display:flex;flex-direction:column;gap:10px}.fxr{display:flex;gap:10px}.fxr>*{flex:1 1 0;min-width:0}
+
+/* карточки карт матча: строгий вариант */
+.mcards{display:block;padding:0}.fxs.maps{padding:12px}
+.mcard.v2{min-height:172px;border-radius:3px;border:1px solid #ffffff1a;border-left:3px solid var(--wc,#4b5668);padding:11px 13px;background-color:#0c1016;box-shadow:none;margin:0}
+.mcard.v2:before{background:linear-gradient(180deg,#05080dcc 0,#05080d99 45%,#05080df2 100%)}
+.mcard.v2.live{border-left-color:var(--r);box-shadow:inset 0 0 0 1px #d4141c66}
+.mcard.v2.empty{min-height:120px}
+.mcard.v2 .mc-n{letter-spacing:.14em;color:#9fb0c6;font-size:10px;font-weight:700;text-transform:uppercase}
+.mcard.v2 .mc-top .pk{border-radius:2px;background:#0b0f16e6;border:1px solid #ffffff22;padding:2px 7px;letter-spacing:.1em;font-size:9.5px}
+.mcard.v2 .mc-name{font-size:23px;text-transform:uppercase;letter-spacing:.07em;font-weight:800;margin:9px 0 auto;text-shadow:none}
+.mcard.v2 .mc-sc{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:12px;padding:8px 10px;background:#05080dd9;border:1px solid #ffffff14;border-radius:3px;align-self:stretch;font-size:inherit}
+.mcard.v2 .mc-t{display:inline-flex;align-items:center;gap:8px}
+.mcard.v2 .mc-t b{font-size:26px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;color:#ffffffb0}
+.mcard.v2 .mc-t b.w{color:#5ee27f}.mcard.v2 .mc-t b.l{color:#ffffff7a}
+.mcard.v2 .mc-bar{display:flex;gap:2px;height:4px;min-width:28px;overflow:hidden;border-radius:1px}
+.mcard.v2 .mc-bar i{display:block;flex-basis:0;min-width:2px;opacity:.9}
+.mcard.v2 .mc-sc.wait{display:block;text-align:center;color:#8d99ac;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:9px 10px}
+.mcard.v2 .mc-h{text-align:center;font-size:11px;color:#b6c2d4;margin-top:6px;letter-spacing:.04em}
+
+/* шапка матча: без огромных флагов; мягкая подсветка цветами команд, флаг маленьким бейджем у названия */
+.mhd{background:radial-gradient(ellipse 42% 130% at 12% 25%,color-mix(in srgb,var(--ca,#445066) 22%,transparent),transparent 72%),radial-gradient(ellipse 42% 130% at 88% 25%,color-mix(in srgb,var(--cb,#445066) 22%,transparent),transparent 72%),var(--p)!important}
+.mhd>.mhf,.mhd>.bgf,.bgflag{display:none!important}
+.mhd .mteam .sb{display:flex;align-items:center;justify-content:center;gap:8px}
+.mhd .mteam .sb .flag{width:24px;height:16px;max-width:none;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #ffffff2e;vertical-align:baseline;display:block}
+.mhd .mteam .sb em{font-style:normal;font-size:12px;color:var(--mu)}
+
+/* плашка матчрума */
+.mroom{display:grid;grid-template-columns:auto auto 1fr auto;gap:14px;align-items:center;background:var(--p2);border:1px solid var(--ln);border-left:3px solid var(--r);border-radius:var(--rad);padding:11px 16px;margin-bottom:14px;color:var(--tx);text-decoration:none}
+.mroom:hover{background:var(--p);border-color:var(--r)}.mroom.live{box-shadow:0 0 0 1px var(--r),0 0 18px #d4141c33}
+.mr-ic{width:36px;height:36px;display:grid;place-items:center;background:#0b0f16;border:1px solid var(--ln);border-radius:4px;font-weight:800;font-size:16px;color:var(--r)}
+.mr-t small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}.mr-t b{font-size:16px}
+.mr-d{color:var(--mu);font-size:13px}
+.mr-b{font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding:9px 14px;border-radius:3px;background:var(--r);color:#fff;white-space:nowrap}.mr-b i{font-style:normal}
+
+/* мап-пул: крупные плашки, ряды растягиваются на всю ширину, пустого места нет */
+.fxs.pool .mtile{min-height:104px;border-radius:3px;border:1px solid #ffffff1a;padding:10px 12px;justify-content:flex-end}
+.fxs.pool .mtile .mt-n{font-size:16px;text-transform:uppercase;letter-spacing:.06em}
+.fxs.pool.lg .mtile{min-height:170px;padding:12px 14px}.fxs.pool.lg .mtile .mt-n{font-size:22px}
+.fxs.pool.lg .mstats{margin-top:10px;padding-top:8px;border-top:1px solid #ffffff22}
+
+/* новые блоки главной страницы турнира */
+.annc{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(90deg,#d4141c24,transparent 70%),var(--p2);border:1px solid var(--ln);border-left:3px solid var(--r);border-radius:var(--rad);padding:12px 16px;margin-bottom:14px}
+.annc-i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--r);color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
+.annc-t{white-space:pre-line;line-height:1.5}
+.sch-w{white-space:nowrap;color:var(--mu);width:1%;padding-right:18px}
+.xtxt{white-space:pre-line;line-height:1.55}
+.prt{display:flex;flex-wrap:wrap;gap:8px}
+.prt-i{padding:7px 12px;border:1px solid var(--ln);border-radius:3px;background:var(--p2);color:var(--tx);font-weight:600;font-size:13px}a.prt-i:hover{border-color:var(--r)}
+.lnks{display:flex;flex-direction:column;gap:6px}
+.lnk-b{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--ln);border-radius:3px;background:var(--p2);color:var(--tx);font-weight:600;text-decoration:none}
+.lnk-b:hover{border-color:var(--r);color:var(--r)}.lnk-b i{font-style:normal;color:var(--mu)}

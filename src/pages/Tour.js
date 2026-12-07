@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {html,F} from '../lib/html.js';
-import {MS,NEWS,tour,team,pteam,player,TT,MAPS,regOpen} from '../lib/data.js';
+import {MS,NEWS,tour,team,pteam,player,TT,MAPS,regOpen,safeUrl} from '../lib/data.js';
 import {t,L} from '../lib/i18n.js';
 import {tourTeams,playerAgg,mapStats,byTime,byRecent,f2,f1,phases} from '../lib/calc.js';
-import {Box,Rows,Row,TeamLogo,TeamLink,Bm,Empty,Tabs,Rt,Flag,MapTile,Chip,TourLogo,tourStyle,stLabel,Ico,NewsRow,mapInfo,ccCode} from '../components/common.js';
+import {Box,Rows,Row,TeamLogo,TeamLink,Bm,Empty,Tabs,Rt,Flag,MapTile,Chip,TourLogo,tourStyle,stLabel,Ico,NewsRow,mapInfo,ccCode,FlowRows} from '../components/common.js';
 import {Bracket} from '../components/Brackets.js';
 import {Md} from '../components/Md.js';
 import {Winner} from '../components/Winner.js';
@@ -17,7 +17,7 @@ const MapPool=({o,full})=>{
   if(!names.length&&!extra.length)return html`<${Empty} text=${t('none')} icon="🗺"/>`;
   const card=n=>{const s=S[n]||Object.values(S).find(x=>x.name.toLowerCase()===n.toLowerCase())||{played:0,picked:0,banned:0,rounds:0};
     return html`<${MapTile} key=${n} name=${n} cls=${full?'lg':''}>${full&&html`<div class="mstats"><span><b>${s.played}</b>${t('played2')}</span><span><b>${s.picked}</b>${t('picked')}</span><span><b>${s.banned}</b>${t('banned')}</span><span><b>${s.played?Math.round(s.rounds/s.played):'–'}</b>${t('avgR')}</span></div>`}<//>`};
-  return html`<div class=${full?'mpool full':'mpool'}>${names.map(card)}${full&&extra.map(card)}</div>`};
+  return html`<${FlowRows} cls=${full?'pool lg':'pool'} max=${4} items=${[...names.map(card),...(full?extra.map(card):[])]}/>`};
 
 const fdt=ms=>{try{return new Date(ms).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 const left=ms=>{const d=ms-Date.now();if(d<=0)return '';const m=Math.floor(d/6e4),dd=Math.floor(m/1440),h=Math.floor(m%1440/60);return dd>0?'осталось '+dd+' д '+h+' ч':h>0?'осталось '+h+' ч '+(m%60)+' мин':'осталось '+m+' мин'};
@@ -35,14 +35,17 @@ const ServerList=({list})=>html`<span class="srv">${list.map((x,i)=>{const k=ccC
 const Overview=({o,ms})=>{
   const teams=tourTeams(o.id),mvp=o.s==='fin'?player(o.mvp):null,win=o.s==='fin'&&o.winner!=null?team(o.winner):null,top=playerAgg(o.id).slice(0,5);
   const S={up:t('soonT'),live:t('goingT'),fin:t('finished')};
-  const info=[[t('prize'),o.pr],[t('dates'),o.d],[t('loc'),o.loc],[t('organizer'),o.organizer],[t('tier'),o.tier],[t('fmt'),o.fmt],[t('teamsN'),o.tn||teams.length],[t('servers'),o.servers.length>0&&html`<${ServerList} list=${o.servers}/>`],[t('stage'),o.st&&t(o.st)],[t('status'),S[o.s]]].filter(r=>r[1]);
+  const info=[[t('prize'),o.pr],[t('dates'),o.d],[t('loc'),o.loc],[t('organizer'),o.organizer],[t('tier'),o.tier],[t('fmt'),o.fmt],[t('teamsN'),o.tn||teams.length],[t('servers'),o.servers.length>0&&html`<${ServerList} list=${o.servers}/>`],[t('stage'),o.st&&t(o.st)],[t('status'),S[o.s]],...o.extra.map(x=>[x.k,x.v])].filter(r=>r[1]);
   const lv=ms.filter(m=>m.st!=='fin').sort(byTime),fin=ms.filter(m=>m.st==='fin').sort(byRecent);
-  return html`<${F}><${RegPlate} o=${o}/><div class="g2w"><div class="col">
-<${Box} h=${t('info')}><table class="tbl ib"><tbody>${info.map(([a,b])=>html`<tr key=${a}><td>${a}</td><td>${typeof b==='object'?b:html`<b>${b}</b>`}</td></tr>`)}</tbody></table>${L(o.ds)&&html`<div class="in desc">${L(o.ds)}</div>`}<//>
+  return html`<${F}>${o.announce&&html`<section class="annc"><span class="annc-i">!</span><div class="annc-t">${o.announce}</div></section>`}<${RegPlate} o=${o}/><div class="g2w"><div class="col">
+<${Box} h=${t('info')}><table class="tbl ib"><tbody>${info.map(([a,b],ri)=>html`<tr key=${ri}><td>${a}</td><td>${typeof b==='object'?b:html`<b>${b}</b>`}</td></tr>`)}</tbody></table>${L(o.ds)&&html`<div class="in desc">${L(o.ds)}</div>`}<//>
 ${o.prizes.length>0&&html`<${Box} h=${t('prizes')}><table class="tbl prz"><tbody>${o.prizes.map((r,i)=>html`<tr key=${i}><td class="pl">${medal(i)?html`<span class=${'md m'+i}><${Ico} n=${medal(i)} s=${16}/></span>`:null}${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]&&(team(+r[2]).tbd?r[2]:html`<${TeamLink} id=${+r[2]} s=${18}/>`)}</td></tr>`)}</tbody></table><//>`}
 ${o.pool.length>0&&html`<${Box} h=${t('mappool')}><div class="in"><${MapPool} o=${o}/></div><//>`}
+${o.sched.length>0&&html`<${Box} h=${t('schedT')}><table class="tbl sch"><tbody>${o.sched.map((r,i)=>html`<tr key=${i}><td class="sch-w">${r.k}</td><td>${r.v}</td></tr>`)}</tbody></table><//>`}
+${o.blocks.map((b,i)=>html`<${Box} key=${'bl'+i} h=${b.k||'—'}><div class="in desc xtxt">${b.v}</div><//>`)}
+${o.partners.length>0&&html`<${Box} h=${t('partnersT')}><div class="in prt">${o.partners.map((p,i)=>{const u=safeUrl(p.v);return u?html`<a class="prt-i" key=${i} href=${u} target="_blank" rel="noopener noreferrer">${p.k}</a>`:html`<span class="prt-i" key=${i}>${p.k}${p.v?html`<small class="mu"> · ${p.v}</small>`:''}</span>`})}</div><//>`}
 ${teams.length>0&&html`<${TeamsAttending} o=${o} teams=${teams}/>`}</div>
-<aside>${lv.length>0&&html`<${Box} h=${t('live')+' / '+t('upc')}><div class="mlist">${lv.slice(0,6).map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div><//>`}
+<aside>${o.links.length>0&&html`<${Box} h=${t('linksT')}><div class="in lnks">${o.links.map((l,i)=>html`<a class="lnk-b" key=${i} href=${l.v} target="_blank" rel="noopener noreferrer">${l.k}<i>↗</i></a>`)}</div><//>`}${lv.length>0&&html`<${Box} h=${t('live')+' / '+t('upc')}><div class="mlist">${lv.slice(0,6).map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div><//>`}
 ${fin.length>0&&html`<${Box} h=${t('res')}><div class="mlist">${fin.slice(0,6).map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div><//>`}
 ${top.length>0&&html`<${Box} h=${t('top')}>${top.map((r,i)=>html`<a class="tp1" key=${r.p.id} href=${'#/player/'+r.p.id}><span class="mu">${i+1}</span><${Flag} x=${r.p}/><b>${r.p.nick}</b><span class="mu">${pteam(r.p).tag}</span><${Rt} v=${r.rt}/></a>`)}<//>`}
 ${!lv.length&&!fin.length&&html`<${Box} h=${t('matches')}><${Empty}/><//>`}</aside></div><//>`};

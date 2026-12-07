@@ -35,7 +35,7 @@ export const V={
   nick:v=>{v=String(v||'').trim();if(!/^[A-Za-z0-9_]{2,20}$/.test(v))return 'Ник: 2–20 символов, только латиница, цифры и _';if(isBad(v))return 'Ник содержит недопустимые слова';return ''},
   role:v=>/^[A-Za-z ]{2,16}$/.test(String(v||'').trim())?'':'Выберите игровую роль',
   pname:v=>{v=String(v||'').trim();if(!v)return '';if(!/^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё '’.-]{0,38}$/.test(v)||isBad(v))return 'Имя и фамилия — только буквы (без цифр и контактов)';return ''},
-  steam:v=>toSteam64(v)?'':'Укажите Steam ID: SteamID64 (17 цифр, начинается с 7656119…), STEAM_0:1:… или ссылку steamcommunity.com/profiles/…',
+  steam:v=>!String(v||'').trim()||toSteam64(v)?'':'Steam ID указан неверно: SteamID64 (17 цифр, начинается с 7656119…), STEAM_0:1:… или ссылку steamcommunity.com/profiles/…',
   age:v=>{v=String(v==null?'':v).trim();if(!v)return '';return /^\d{1,2}$/.test(v)&&+v>=10&&+v<=60?'':'Возраст — от 10 до 60'},
 };
 
@@ -105,7 +105,6 @@ export const validateApp=a=>{
   a.players.forEach((p,i)=>{const k='p'+i+'.',m=(f,e)=>{if(e)E[k+f]=e};
     m('nick',V.nick(p.nick));m('role',V.role(p.role));m('cc',V.cc(p.cc));m('name',V.pname(p.name));m('age',V.age(p.age));m('elo',V.elo(p.elo,false));
     m('steam',V.steam(p.steam));
-    if(!p.photo)E[k+'photo']='Загрузите фотографию';
     const n=String(p.nick||'').trim().toLowerCase();if(n){if(seen.has(n))E[k+'nick']='Этот ник уже указан';seen.add(n)}
     const s64=toSteam64(p.steam);if(s64){if(seenS.has(s64))E[k+'steam']='Этот Steam ID уже указан у другого игрока';seenS.add(s64)}});
   if(a.players.filter(p=>p.sub).length>LIM.subs)E.players='Запасных — не больше '+LIM.subs;

@@ -102,6 +102,12 @@ export const mapBg=(n,dim=.45)=>{const i=mapInfo(n);return i.img?{backgroundImag
 /* плитка карты (мап-пул, список карт) */
 export const MapTile=({name,sub,dim,children,cls=''})=>html`<div class=${'mtile '+cls+(dim?' dim':'')} style=${mapBg(name,.25)}><span class="mt-n">${name}</span>${sub&&html`<small>${sub}</small>`}${children}</div>`;
 
+/* раскладка «ряды без пустот»: n плашек делятся на ряды (≤ max в ряду) поровну, каждый ряд растягивается на всю ширину.
+   5 плашек при max=3 -> 3+2, 7 при max=4 -> 4+3, 8 -> 4+4 */
+export const chunkRows=(n,max)=>{if(n<=0)return [];const r=Math.ceil(n/Math.max(1,max)),b=Math.floor(n/r),e=n%r;return Array.from({length:r},(_,i)=>b+(i<e?1:0))};
+export const FlowRows=({items,max=4,cls=''})=>{const ch=chunkRows(items.length,max);let k=0;
+  return html`<div class=${'fxs '+cls}>${ch.map((c,ri)=>{const row=items.slice(k,k+c);k+=c;return html`<div class="fxr" key=${ri}>${row}</div>`})}</div>`};
+
 /* ---------- строка матча (HLTV) ---------- */
 export const Row=({m,ev})=>{
   const f=m.st==='fin',w=winner(m),R=ev&&tour(m.tour);

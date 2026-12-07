@@ -5,7 +5,7 @@ import {useState,useRef} from 'react';
 import {html} from '../lib/html.js';
 import {sb} from '../lib/supabase.js';
 import {uploadImage} from '../lib/auth.js';
-import {parseMaps,mapsToText,parseVeto,vetoToText,parsePool,parseServers,serversToText} from '../lib/data.js';
+import {parseMaps,mapsToText,parseVeto,vetoToText,parsePool,parseServers,serversToText,parseKv} from '../lib/data.js';
 import {Md} from '../components/Md.js';
 
 /* только карты, добавленные в админке («Карты (картинки)» / «Карты для сравнения»); дубли по написанию (Dust2 / Dust 2) схлопываются */
@@ -149,9 +149,21 @@ export const AiBtn=({row,set})=>{
   const copy=async()=>{try{await navigator.clipboard.writeText(rep);sm('Скопировано в буфер обмена')}catch(e){sm('Не удалось скопировать автоматически: выделите текст в поле ниже и нажмите Ctrl+C')}};
   const pick=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{sm('Читаю скриншот…');const img=await shrink(f);await run({image:img,media_type:'image/jpeg'})}catch(x){sm(x.message);sb2(true)}};
   const ai=row.ai_at?new Date(row.ai_at).toLocaleString('ru-RU'):'—';
-  return html`<div class="aibtn"><div class="aib-r"><button type="button" class="b" disabled=${bz||!row.ext_url} title=${row.ext_url?'':'Сначала вставьте ссылку на матч и сохраните'} onClick=${()=>run()}>${bz?'ИИ работает…':'Проверить сейчас по ссылке'}</button>
-<button type="button" class="b g" disabled=${bz} onClick=${e=>e.currentTarget.nextSibling.click()}>Распознать скриншот</button><input type="file" accept="image/*" hidden onChange=${pick}/>
+  return html`<div class="aibtn"><div class="aib-r"><button type="button" class="b" disabled=${bz||!row.ext_url} title=${row.ext_url?'':'Сначала вставьте ссылку на матч и сохраните'} onClick=${()=>run()}>${bz?'Читаю страницу…':'Проверить сейчас по ссылке'}</button>
+<button type="button" class="b g" disabled=${bz} onClick=${e=>e.currentTarget.nextSibling.click()}>Распознать скриншот (нужен ключ ИИ)</button><input type="file" accept="image/*" hidden onChange=${pick}/>
 <button type="button" class="b g" disabled=${bz||!row.ext_url} onClick=${diag}>Диагностика страницы</button>
 <span class="aib-o"><input type="checkbox" checked=${ov} onChange=${e=>so(e.target.checked)}/> разрешить исправить уже записанное</span></div>
 ${msg&&html`<div class=${'aib-m'+(bad?' bad':'')}>${msg}</div>`}${rep&&html`<div class="aib-rep"><textarea readonly rows="12" value=${rep} onFocus=${e=>e.target.select()}/><button type="button" class="b" onClick=${copy}>Скопировать отчёт</button></div>`}
 <div class="hint">Последняя проверка: ${ai}${row.ai_err?html` · <span class="aib-e">ошибка: ${row.ai_err}</span>`:''}. Кнопка «по ссылке» работает по сохранённой ссылке: после правки ссылки сначала нажмите «Сохранить».</div></div>`};
+
+/* ---- «название | значение»: строки с кнопками вверх/вниз/удалить; многострочный текст хранится через ¶ ---- */
+export const KvEd=({v,set,ph=['Название','Значение'],long})=>{
+  const [rows,sr]=useState(()=>parseKv(v));
+  const ser=a=>a.filter(x=>x.k||x.v).map(x=>String(x.k).replace(/\|/g,'/').replace(/\r?\n/g,' ')+' | '+String(x.v).replace(/\r?\n/g,'¶')).join('\n');
+  const push=r=>{sr(r);set(ser(r))},up=(i,k,val)=>push(rows.map((x,j)=>j===i?{...x,[k]:val}:x));
+  const mv=(i,d)=>{const j=i+d;if(j<0||j>=rows.length)return;const r=[...rows];[r[i],r[j]]=[r[j],r[i]];push(r)};
+  return html`<div class="rows kv">${rows.map((x,i)=>html`<div class=${'rw kvr'+(long?' long':'')} key=${i}>
+<input placeholder=${ph[0]} value=${x.k} onChange=${e=>up(i,'k',e.target.value)}/>
+${long?html`<textarea rows="3" placeholder=${ph[1]} value=${x.v} onChange=${e=>up(i,'v',e.target.value)}/>`:html`<input placeholder=${ph[1]} value=${x.v} onChange=${e=>up(i,'v',e.target.value)}/>`}
+<span class="kv-b"><button type="button" class="b g" title="Выше" onClick=${()=>mv(i,-1)}>↑</button><button type="button" class="b g" title="Ниже" onClick=${()=>mv(i,1)}>↓</button><button type="button" class="b d" title="Удалить" onClick=${()=>push(rows.filter((_,j)=>j!==i))}>×</button></span></div>`)}
+<button type="button" class="b g" onClick=${()=>push([...rows,{k:'',v:''}])}>+ добавить строку</button></div>`};

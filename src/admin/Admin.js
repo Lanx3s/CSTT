@@ -4,7 +4,7 @@ import {sb} from '../lib/supabase.js';
 import {fetchAll,load,MISSING,applyTheme,parseMaps,seriesOf,MS,SITE} from '../lib/data.js';
 import {useAuth,uploadImage} from '../lib/auth.js';
 import {S,nm,ctx,STAGES} from './schema.js';
-import {MapSel,MapsEd,VetoEd,PrizeEd,MdEd,PlSel,CcSel,PalSel,TroSel,DtEd,SrvEd,AiBtn} from './editors.js';
+import {MapSel,MapsEd,VetoEd,PrizeEd,MdEd,PlSel,CcSel,PalSel,TroSel,DtEd,SrvEd,AiBtn,KvEd} from './editors.js';
 import {genSingle,genDouble,genSwiss,genGroups,genGsl} from './gen.js';
 import {Plate} from '../components/common.js';
 import {TeamApps,TourRegs,MapCmp} from './Apps.js';
@@ -16,7 +16,7 @@ import {useSupportBadge} from '../lib/support.js';
 
 const ORDER=['support','tapps','tregs','bracket','part','tournaments','matches','pstats','pmaps','teams','players','steam','phist','profiles','forum','titles','trophies','news','mapcmp','maps','site'];
 const TITLE={bracket:'Сетки турниров',part:'Участники турниров',support:'Поддержка',pmaps:'Статистика по картам',steam:'Steam ID игроков',forum:'Форум',tapps:'Заявки команд',tregs:'Заявки на турниры',mapcmp:'Карты для сравнения'};
-const WIDE=['aibtn','srv','trsel','pal','plsel','area','md','mapsel','mapsed','vetoed','prized','h','img','imgs'];
+const WIDE=['kv','aibtn','srv','trsel','pal','plsel','area','md','mapsel','mapsed','vetoed','prized','h','img','imgs'];
 
 /* ---------- универсальное поле ---------- */
 const Fld=({f,row,set,D})=>{
@@ -30,6 +30,7 @@ const Fld=({f,row,set,D})=>{
   else if(ty==='plsel')i=html`<${PlSel} v=${v} set=${x=>set(k,x)} D=${D}/>`;
   else if(ty==='dt')i=html`<${DtEd} key=${row.id} v=${v} set=${x=>set(k,x)}/>`;
   else if(ty==='aibtn')i=html`<${AiBtn} key=${row.id} row=${row} set=${set}/>`;
+  else if(ty==='kv')i=html`<${KvEd} key=${row.id} v=${v} set=${x=>set(k,x)} ph=${o&&o.slice(0,2)} long=${o&&o[2]}/>`;
   else if(ty==='srv')i=html`<${SrvEd} key=${row.id} v=${v} set=${x=>set(k,x)}/>`;
   else if(ty==='mapsel')i=html`<${MapSel} v=${v} set=${x=>set(k,x)} D=${D}/>`;
   else if(ty==='mapsed')i=html`<${MapsEd} key=${row.id+':'+(row.ai_at||'')} v=${v} set=${x=>set(k,x)} D=${D}/>`;

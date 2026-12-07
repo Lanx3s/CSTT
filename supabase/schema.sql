@@ -341,11 +341,14 @@ begin
     if nullif(x->>'elo','') is not null then
       if (x->>'elo') !~ '^[0-9]{3,4}$' or (x->>'elo')::int not between 100 and 6000 then raise exception 'Игрок %: FACEIT ELO от 100 до 6000',nk; end if;
       pe:=(x->>'elo')::int; end if;
-    if img !~ prefix then raise exception 'Игрок %: фотография не загружена',nk; end if;
-    if stm !~ '^7656119[0-9]{10}$' then raise exception 'Игрок %: укажите корректный Steam ID (SteamID64 — 17 цифр)',nk; end if;
-    if stm=any(steams) then raise exception 'Steam ID % указан у двух игроков',stm; end if;
-    steams:=steams||stm;
-    if exists(select 1 from player_steam s join players pp on pp.id=s.player where s.steam=stm and lower(pp.nick)<>lower(nk)) then raise exception 'Игрок %: этот Steam ID уже зарегистрирован на сайте за другим игроком',nk; end if;
+    /* v6_23: фото и Steam ID необязательны: пустые значения принимаются, админ добавит позже; заполненные проверяются как раньше */
+    if img<>'' and img !~ prefix then raise exception 'Игрок %: фотография указана неверно',nk; end if;
+    if stm<>'' then
+      if stm !~ '^7656119[0-9]{10}$' then raise exception 'Игрок %: Steam ID указан неверно (SteamID64 — 17 цифр) или оставьте поле пустым',nk; end if;
+      if stm=any(steams) then raise exception 'Steam ID % указан у двух игроков',stm; end if;
+      steams:=steams||stm;
+      if exists(select 1 from player_steam s join players pp on pp.id=s.player where s.steam=stm and lower(pp.nick)<>lower(nk)) then raise exception 'Игрок %: этот Steam ID уже зарегистрирован на сайте за другим игроком',nk; end if;
+    end if;
     if is_sub then subs:=subs+1; else mains:=mains+1; if pe is not null then v_sum:=v_sum+pe; v_cnt:=v_cnt+1; end if; end if;
     clean:=clean||jsonb_build_object('nick',nk,'photo',img,'role',rl,'cc',pc,'name',pn,'age',pa,'elo',pe,'sub',is_sub,'steam',stm);
   end loop;
@@ -380,9 +383,9 @@ begin
     select id into pid from players where lower(nick)=lower(x->>'nick') limit 1;
     if pid is null then
       insert into players(nick,name,team,cc,role,age,elo,photo,sub,rt,kd,adr,kast,hs,maps)
-        values(x->>'nick',x->>'name',tid,x->>'cc',x->>'role',nullif(x->>'age','')::int,nullif(x->>'elo','')::int,x->>'photo',case when (x->>'sub')::boolean then 1 else 0 end,0,0,0,0,0,0) returning id into pid;
+        values(x->>'nick',x->>'name',tid,x->>'cc',x->>'role',nullif(x->>'age','')::int,nullif(x->>'elo','')::int,nullif(x->>'photo',''),case when (x->>'sub')::boolean then 1 else 0 end,0,0,0,0,0,0) returning id into pid;
     else
-      update players set team=tid,cc=x->>'cc',role=x->>'role',photo=x->>'photo',name=coalesce(x->>'name',name),age=coalesce(nullif(x->>'age','')::int,age),elo=coalesce(nullif(x->>'elo','')::int,elo),sub=case when (x->>'sub')::boolean then 1 else 0 end where id=pid;
+      update players set team=tid,cc=x->>'cc',role=x->>'role',photo=coalesce(nullif(x->>'photo',''),photo),name=coalesce(x->>'name',name),age=coalesce(nullif(x->>'age','')::int,age),elo=coalesce(nullif(x->>'elo','')::int,elo),sub=case when (x->>'sub')::boolean then 1 else 0 end where id=pid;
     end if;
     if coalesce(x->>'steam','') ~ '^7656119[0-9]{10}$' then
       insert into player_steam(player,steam) values(pid,x->>'steam') on conflict (player) do update set steam=excluded.steam,updated_at=now();
@@ -636,3 +639,11 @@ alter table matches add column if not exists ai_err text;
 alter table matches add column if not exists ai_note text;
 
 alter table matches add column if not exists ext_swap int default 0;
+
+/* ===== v6_23: дополнительные блоки главной страницы турнира (всё необязательно) ===== */
+alter table tournaments add column if not exists announce text;
+alter table tournaments add column if not exists extra_info text;
+alter table tournaments add column if not exists sched text;
+alter table tournaments add column if not exists links text;
+alter table tournaments add column if not exists partners text;
+alter table tournaments add column if not exists blocks text;

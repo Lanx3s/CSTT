@@ -69,3 +69,5 @@
 .adm .aib-m{margin:10px 0 4px;padding:8px 10px;border-radius:6px;background:#12301f;color:#cfe9d8;font-size:13px}.adm .aib-m.bad{background:#3a1519;color:#ffd2d6}.adm .aib-e{color:#ff9aa2}
 
 .adm .aib-rep{margin-top:10px}.adm .aib-rep textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#0a0f1c;color:#c9d3ea;border:1px solid #2a3550;border-radius:6px;padding:8px;box-sizing:border-box;margin-bottom:8px}
+
+.adm .kvr{display:grid;grid-template-columns:minmax(120px,1fr) minmax(160px,2fr) auto;gap:8px;align-items:start;margin-bottom:6px}.adm .kvr.long{grid-template-columns:minmax(120px,1fr) minmax(200px,3fr) auto}.adm .kvr textarea{min-height:64px}.adm .kv-b{display:inline-flex;gap:4px}

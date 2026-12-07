@@ -75,3 +75,17 @@
   .mslot{min-height:32px}
   .xbr-c{width:100%}
 }
+
+/* ===== v6_23: телефон ===== */
+@media(max-width:760px){
+  .fxs.maps .fxr{flex-direction:column}
+  .fxs.pool .fxr{flex-wrap:wrap}.fxs.pool .fxr>*{flex:1 1 calc(50% - 5px)}
+  .fxs.pool.lg .mtile{min-height:150px}
+  .mroom{grid-template-columns:auto 1fr;gap:10px 12px}.mr-d{grid-column:1/-1}.mr-b{grid-column:1/-1;text-align:center;padding:11px 14px}
+  .sch-w{white-space:normal;width:auto}
+}
+@media(max-width:760px){
+  .fxs.pool.lg .mstats{grid-template-columns:repeat(2,1fr);gap:8px 6px}
+  .fxs.pool.lg .mstats span{word-break:normal;overflow-wrap:normal;hyphens:none}
+  .fxs.pool.lg .mtile{min-height:176px}
+}
