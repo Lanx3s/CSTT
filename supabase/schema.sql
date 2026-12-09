@@ -647,3 +647,16 @@ alter table tournaments add column if not exists sched text;
 alter table tournaments add column if not exists links text;
 alter table tournaments add column if not exists partners text;
 alter table tournaments add column if not exists blocks text;
+
+/* ---------- v8: стикеры, замены игроков в матче, заметки админов к заявкам команд ---------- */
+alter table teams add column if not exists stickers text;
+alter table players add column if not exists stickers text;
+alter table tournaments add column if not exists stickers text;
+alter table matches add column if not exists subst text;
+
+/* заметки админов к заявкам команд: отдельная таблица, чтобы заявитель не мог их прочитать */
+create table if not exists team_app_notes(
+  app bigint primary key references team_apps(id) on delete cascade,
+  note text, updated_at timestamptz default now());
+alter table team_app_notes enable row level security;
+drop policy if exists "tan adm" on team_app_notes; create policy "tan adm" on team_app_notes for all to authenticated using (public.is_admin()) with check (public.is_admin());

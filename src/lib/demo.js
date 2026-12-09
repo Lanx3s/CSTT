@@ -150,5 +150,14 @@ export const demoData=()=>{
     {id:7,d:day(-12),tag:'RESULT',c:'#3a9d6a',tour:3,author:'Мария К.',layout:'cover',img:art('#0f4a2a','#10151c',7),bg:art('#1f7a46','#0a0e14',107,1600,700),ru:'Champions Cup: чемпион определён',en:'Champions Cup: the champion is decided',sub_ru:'Гранд-финал BO5 закончился на пятой карте.',sub_en:'The BO5 grand final went to the fifth map.',body_ru:`# Гранд-финал\n\nЧемпионом стал победитель верхней сетки.\n\n[[match:${matches.find(m=>m.tour===3&&m.stage==='Grand Final').id}]]\n\n[[tour:3]]`,body_en:'The grand final went to map five.'},
     {id:8,d:day(-15),tag:'CSTT',c:'#d4141c',author:'Редакция CSTT',layout:'plain',img:art('#7a0d12','#10151c',8),ru:'Открыта регистрация на CSTT Winter Cup',en:'Registration for CSTT Winter Cup is open',sub_ru:'Восемь слотов, призовой фонд $120,000.',sub_en:'Eight slots, $120,000 prize pool.',body_ru:'Заявки принимаются до начала турнира.\n\n[[tour:5]]',body_en:'Applications are open.'}];
   const site=[{id:1,nm:'CSTT',color:'#d4141c',theme:'hltv',ft:'© 2026 CSTT · Counter-Strike 2',email:'info@cstt.example',tg:'https://t.me/',ds:'https://discord.gg/',yt:'https://youtube.com/',about:'Независимый портал по Counter-Strike 2: турниры, матчи, команды и статистика.',hero:'news',s_br:'1'}];
+  /* демо: запасные, стикеры и замена в матче */
+  {const mk=(c,t)=>'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="'+c+'"/><text x="50" y="62" font-size="34" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700">'+t+'</text></svg>');
+   const t0=teams[0];let k=0;players.filter(p=>p.team===t0.id).slice(-2).forEach(p=>{p.sub=1;k++});
+   const sb=players.filter(p=>p.team===t0.id&&p.sub),mn=players.filter(p=>p.team===t0.id&&!p.sub);
+   t0.stickers=JSON.stringify([{i:mk('#d4141c','GG'),t:'Чемпион сезона'},{i:mk('#2a6df4','MVP'),t:'MVP'},{i:mk('#e8a317','★'),t:'Top 1'}]);
+   tours[0].stickers=JSON.stringify([{i:mk('#8a2be2','S1'),t:'Season 1'},{i:mk('#1e9a42','$'),t:'Prize pool'}]);
+   const m0=matches.find(m=>m.a===t0.id||m.b===t0.id);
+   if(m0&&sb.length&&mn.length)m0.subst=(m0.a===t0.id?'a':'b')+':'+mn[0].id+'>'+sb[0].id;
+   window.__demoMatch=m0&&m0.id;}
   return {teams:teams.map(x=>({...x})),players,tournaments:tours,matches,news,trophies,pstats,site,titles,tteams,maps};
 };

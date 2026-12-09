@@ -5,7 +5,8 @@ import {useState,useRef} from 'react';
 import {html} from '../lib/html.js';
 import {sb} from '../lib/supabase.js';
 import {uploadImage} from '../lib/auth.js';
-import {parseMaps,mapsToText,parseVeto,vetoToText,parsePool,parseServers,serversToText,parseKv} from '../lib/data.js';
+import {parseMaps,mapsToText,parseVeto,vetoToText,parsePool,parseServers,serversToText,parseKv,parseSubst,substToText,parseStk,stkToText} from '../lib/data.js';
+import {StickerEditor} from '../components/Stickers.js';
 import {Md} from '../components/Md.js';
 
 /* только карты, добавленные в админке («Карты (картинки)» / «Карты для сравнения»); дубли по написанию (Dust2 / Dust 2) схлопываются */
@@ -167,3 +168,22 @@ export const KvEd=({v,set,ph=['Название','Значение'],long})=>{
 ${long?html`<textarea rows="3" placeholder=${ph[1]} value=${x.v} onChange=${e=>up(i,'v',e.target.value)}/>`:html`<input placeholder=${ph[1]} value=${x.v} onChange=${e=>up(i,'v',e.target.value)}/>`}
 <span class="kv-b"><button type="button" class="b g" title="Выше" onClick=${()=>mv(i,-1)}>↑</button><button type="button" class="b g" title="Ниже" onClick=${()=>mv(i,1)}>↓</button><button type="button" class="b d" title="Удалить" onClick=${()=>push(rows.filter((_,j)=>j!==i))}>×</button></span></div>`)}
 <button type="button" class="b g" onClick=${()=>push([...rows,{k:'',v:''}])}>+ добавить строку</button></div>`};
+
+
+/* ---- стикеры (в формах команды, игрока, турнира) ---- */
+export const StkEd=({v,set})=>html`<${StickerEditor} v=${parseStk(v)} onChange=${a=>set(stkToText(a))}/>`;
+
+/* ---- замены игроков в матче: напротив каждого игрока основы можно выбрать запасного; по умолчанию стоит основной состав ---- */
+export const SubEd=({v,set,D,row})=>{
+  const cur=parseSubst(v),P=D.players||[],T=id=>(D.teams||[]).find(x=>x.id==id);
+  const sides=[['a',row.a],['b',row.b]].filter(z=>z[1]);
+  const change=(k,main,sub)=>{const o={a:{...cur.a},b:{...cur.b}};
+    Object.keys(o[k]).forEach(m=>{if(sub&&o[k][m]===+sub)delete o[k][m]});   /* один запасной заменяет только одного игрока */
+    if(sub)o[k][main]=+sub;else delete o[k][main];set(substToText(o))};
+  if(!sides.length)return html`<p class="hint">Сначала выберите команды матча — затем здесь появятся составы.</p>`;
+  return html`<div class="sube">${sides.map(([k,id])=>{
+    const tm=T(id),mains=P.filter(p=>p.team==id&&!+p.sub).sort((x,y)=>(+y.rt||0)-(+x.rt||0)).slice(0,7),subs=P.filter(p=>p.team==id&&+p.sub),n=mains.filter(p=>cur[k][p.id]).length;
+    return html`<div class="sube-t" key=${k}><h5>${tm?tm.name:'#'+id}${n>0&&html` <em>замен: ${n}</em>`}</h5>
+${!subs.length&&html`<p class="hint">У команды нет запасных. Добавьте их во вкладке «Составы команд» или в профиле игрока (поле «Состав в команде»).</p>`}
+${mains.map(p=>html`<div class=${'sube-r'+(cur[k][p.id]?' on':'')} key=${p.id}><b>${p.nick}</b><span>→</span><select value=${cur[k][p.id]||''} onChange=${e=>change(k,p.id,e.target.value)}><option value="">${p.nick} · основной состав</option>${subs.map(sp=>html`<option key=${sp.id} value=${sp.id}>Замена: ${sp.nick}</option>`)}</select></div>`)}
+${!mains.length&&html`<p class="hint">У команды нет игроков основного состава.</p>`}</div>`})}</div>`};

@@ -1,7 +1,7 @@
 /* Соцсети, плашка гранд-финала на главной, составы и сравнение игроков в матче */
 import {html,F} from '../lib/html.js';
 import {useState} from 'react';
-import {MS,SITE,team,tour,pteam,PH,TROPH,TT,extSrc} from '../lib/data.js';
+import {MS,SITE,team,tour,pteam,PH,TROPH,TT,extSrc,rosterFor} from '../lib/data.js';
 import {t,lang} from '../lib/i18n.js';
 import {byTime,f2,f1} from '../lib/calc.js';
 import {Box,TeamLogo,Flag,PlayerPic,Rt,Empty,Hex,Ico} from './common.js';
@@ -39,28 +39,28 @@ export const GrandFinal=()=>{
 const rosterOf=id=>{const T=team(id);return T.tbd?[]:[...T.pl].sort((a,b)=>b.rt-a.rt).slice(0,7)};
 const RBX={IGL:'crown',AWPer:'target',AWP:'target',Entry:'bolt',Support:'shield',Lurker:'skull'};
 const STAT_ROWS=[['rt','Rating',f2,1],['kpr',lang==='ru'?'Убийств за раунд':'Kills per round',f2,1],['dpr',lang==='ru'?'Смертей за раунд':'Deaths per round',f2,-1],['kast','KAST',v=>f1(v)+'%',1],['imp',lang==='ru'?'Импакт':'Impact',f2,1],['kd','K/D',f2,1],['adr',lang==='ru'?'Средний урон за раунд':'Average damage per round',f1,1],['hs','HS%',v=>Math.round(v)+'%',1]];
-const LuTeam=({T,sel,on})=>{
-  const l=rosterOf(T.id),ru=lang==='ru';
+const LuTeam=({T,l,sel,on})=>{
+  const ru=lang==='ru';
   return html`<div class="lu2-t"><div class="lu2-h">${T.tbd?html`<span class="lu2-n"><${TeamLogo} x=${T} s=${24}/><b>${T.name}</b></span>`:html`<a class="lu2-n" href=${'#/team/'+T.id}><${TeamLogo} x=${T} s=${24}/><b>${T.name}</b></a>`}${!T.tbd&&html`<span class="lu2-rk">CSTT: #${T.rank}</span>`}</div>
-<div class="lu2-pl">${l.slice(0,5).map(p=>html`<button type="button" key=${p.id} class=${'lu2-p'+(sel===p.id?' on':'')} onClick=${()=>on(p.id)}><span class="lu2-ph"><${PlayerPic} p=${p}/>${RBX[p.role]&&html`<i title=${p.role}><${Ico} n=${RBX[p.role]} s=${12}/></i>`}</span><span class="lu2-nk"><${Flag} x=${p}/>${p.nick}</span></button>`)}${!l.length&&html`<div class="lu2-e mu">${ru?'Состав не указан':'No lineup'}</div>`}</div></div>`};
+<div class="lu2-pl">${l.slice(0,5).map(p=>html`<button type="button" key=${p.id} class=${'lu2-p'+(sel===p.id?' on':'')} onClick=${()=>on(p.id)}><span class="lu2-ph"><${PlayerPic} p=${p}/>${RBX[p.role]&&html`<i title=${p.role}><${Ico} n=${RBX[p.role]} s=${12}/></i>`}${p.subOf&&html`<u class="lu2-sub" title=${(ru?'Замена вместо ':'Substitute for ')+p.subOf.nick}>${ru?'ЗАМЕНА':'SUB'}</u>`}</span><span class="lu2-nk"><${Flag} x=${p}/>${p.nick}</span></button>`)}${!l.length&&html`<div class="lu2-e mu">${ru?'Состав не указан':'No lineup'}</div>`}</div></div>`};
 export const Lineups=({m})=>{
-  const A=team(m.a),B=team(m.b),la=rosterOf(m.a),lb=rosterOf(m.b),ru=lang==='ru';
+  const A=team(m.a),B=team(m.b),la=rosterFor(m,'a'),lb=rosterFor(m,'b'),ru=lang==='ru';
   const [sa,ssa]=useState(null),[sb2,ssb]=useState(null);
   if(!la.length&&!lb.length)return null;
   const pa=la.find(x=>x.id===sa)||la[0],pb=lb.find(x=>x.id===sb2)||lb[0];
   const rows=STAT_ROWS.filter(([k])=>(pa&&pa[k])||(pb&&pb[k]));
-  const big=(p,r)=>p?html`<div class=${'lu2-b'+(r?' r':'')}><a href=${'#/player/'+p.id} class="lu2-bp"><${PlayerPic} p=${p}/></a><a class="lu2-btn" href=${'#/player/'+p.id}>${ru?'Профиль игрока':'Player profile'}</a></div>`:html`<div class="lu2-b"></div>`;
+  const big=(p,r)=>p?html`<div class=${'lu2-b'+(r?' r':'')}><a href=${'#/player/'+p.id} class="lu2-bp"><${PlayerPic} p=${p}/></a><a class="lu2-btn" href=${'#/player/'+p.id}>${ru?'Профиль игрока':'Player profile'}</a>${p.subOf&&html`<small class="lu2-so">${ru?'Замена вместо ':'Sub for '}${p.subOf.nick}</small>`}</div>`:html`<div class="lu2-b"></div>`;
   const val=(p,k,fm)=>p&&p[k]?fm(p[k]):'–';
   const best=(k,dir)=>{const x=pa?pa[k]:0,y=pb?pb[k]:0;return !x||!y||x===y?'':((x-y)*dir>0?'a':'b')};
-  return html`<${Box} h=${t('lineups')}><div class="lu2"><${LuTeam} T=${A} sel=${pa&&pa.id} on=${ssa}/>
+  return html`<${Box} h=${t('lineups')}><div class="lu2"><${LuTeam} T=${A} l=${la} sel=${pa&&pa.id} on=${ssa}/>
 <div class="lu2-hl">${big(pa)}<div class="lu2-st"><h4>${ru?'Сравнение игроков':'Highlighted stats'}</h4><small>${ru?'за всё время на сайте':'all-time on site'}</small>
 ${rows.map(([k,l,fm,dir])=>{const c=best(k,dir);return html`<div class="lu2-r" key=${k}><b class=${c==='a'?'best':''}>${val(pa,k,fm)}</b><span>${l}</span><b class=${c==='b'?'best':''}>${val(pb,k,fm)}</b></div>`})}
 <div class="lu2-who"><a href=${pa?'#/player/'+pa.id:null}>${pa?pa.nick:''}</a><span>vs</span><a href=${pb?'#/player/'+pb.id:null}>${pb?pb.nick:''}</a></div></div>${big(pb,1)}</div>
-<${LuTeam} T=${B} sel=${pb&&pb.id} on=${ssb}/></div><//>`};
+<${LuTeam} T=${B} l=${lb} sel=${pb&&pb.id} on=${ssb}/></div><//>`};
 
 /* информация о матче */
 export const MatchInfo=({m})=>{
-  const R=tour(m.tour),x=extSrc(m.ext),rows=[[t('tournaments'),R&&html`<a href=${'#/tournament/'+R.id}>${R.n}</a>`],[t('stage'),(t(m.stage)||m.stage)+(m.grp?' · '+m.grp:'')+(m.rnd&&['Swiss','GSL','Group stage'].includes(m.stage)?' · '+t('round')+' '+m.rnd:'')],[t('fmtM'),'BO'+m.bo],[t('dates'),[m.d,m.tm].filter(Boolean).join(' · ')],[t('status'),m.st==='live'?'LIVE':m.st==='fin'?t('finished'):t('soonT')]].filter(r=>r[1]);
+  const R=tour(m.tour),x=extSrc(m.ext),sw=['a','b'].flatMap(k=>rosterFor(m,k).filter(p=>p.subOf).map(p=>p.nick+' ← '+p.subOf.nick)),rows=[[t('tournaments'),R&&html`<a href=${'#/tournament/'+R.id}>${R.n}</a>`],[t('stage'),(t(m.stage)||m.stage)+(m.grp?' · '+m.grp:'')+(m.rnd&&['Swiss','GSL','Group stage'].includes(m.stage)?' · '+t('round')+' '+m.rnd:'')],[t('fmtM'),'BO'+m.bo],[t('dates'),[m.d,m.tm].filter(Boolean).join(' · ')],[t('status'),m.st==='live'?'LIVE':m.st==='fin'?t('finished'):t('soonT')],[lang==='ru'?'Замены':'Substitutes',sw.join(', ')]].filter(r=>r[1]);
   return html`<${Box} h=${t('info')}><table class="tbl ib"><tbody>${rows.map(([a,b])=>html`<tr key=${a}><td>${a}</td><td><b>${b}</b></td></tr>`)}</tbody></table><//>`};
 
 
@@ -92,10 +92,12 @@ ${rows.map(r=>{const T=team(r.team),tr=trs(r);
   return html`<div class=${'phs-r'+(r.cur?' cur':'')} key=${r.id}><a class="phs-t" href=${'#/team/'+T.id}><${TeamLogo} x=${T} s=${28}/><b>${T.name}</b></a><span class="phs-d">${r.dates||'—'}</span><div class="phs-tr">${tr.map(y=>{const o=y.tour!=null?tour(y.tour):null,tip=[y.title,y.place,y.year].filter(Boolean).join(' · ');return o?html`<a key=${y.id} href=${'#/tournament/'+o.id} title=${tip}><${Hex} x=${{kind:'champion',img:y.img}} s=${30}/></a>`:html`<span key=${y.id} title=${tip}><${Hex} x=${{kind:'champion',img:y.img}} s=${30}/></span>`})}</div><a class="phs-b" href=${'#/team/'+T.id}>${ru?'Команда':'Team'}</a></div>`})}<//>`};
 
 /* ---------- список команд турнира (как «Teams attending» на HLTV) ---------- */
+/* число колонок для плашек участников: ряды заполняются целиком, неполный последний ряд центруется */
+export const partCols=n=>{let best=null;for(const c of [4,5,6,3]){const r=(c-n%c)%c;if(!best||r<best[1])best=[c,r]}return n<=0?4:best[0]};
 export const TeamsAttending=({o,teams})=>{
   const ru=lang==='ru',[lu,sl]=useState(false),tbd=Math.max(0,Math.min(64,(o.tn||0)-teams.length));
   if(!teams.length&&!tbd)return html`<${Empty}/>`;
   const tt=new Map(TT.filter(x=>x.tour==o.id).map(x=>[x.team,x]));
-  return html`<${Box} h=${ru?'Участники':'Teams attending'} right=${teams.length>0&&html`<button class="tal-b" onClick=${()=>sl(!lu)}>${lu?(ru?'Скрыть составы':'Hide lineups'):(ru?'Показать составы':'Show lineups')}</button>`}><div class="in"><div class="tal">${teams.map(x=>{const g=tt.get(x.id)||{},sub=[g.note||x.region,g.grp?t('group')+' '+g.grp:''].filter(Boolean).join(' · ');
+  return html`<${Box} h=${ru?'Участники':'Teams attending'} right=${teams.length>0&&html`<button class="tal-b" onClick=${()=>sl(!lu)}>${lu?(ru?'Скрыть составы':'Hide lineups'):(ru?'Показать составы':'Show lineups')}</button>`}><div class="in"><div class="tal" style=${{'--c':partCols(teams.length+tbd)}}>${teams.map(x=>{const g=tt.get(x.id)||{},sub=[g.note||x.region,g.grp?t('group')+' '+g.grp:''].filter(Boolean).join(' · ');
   return html`<a class="tal-c" key=${x.id} href=${'#/team/'+x.id}><span class="tal-top"><em class="tal-r">#${x.rank}</em>${g.seed>0&&html`<em class="tal-s" title=${ru?'Посев':'Seed'}>#${g.seed}</em>`}</span><b class="tal-n">${x.name}</b>${lu?html`<span class="tal-l">${x.pl.slice(0,7).map(p=>html`<span key=${p.id}><${Flag} x=${p}/>${p.nick}</span>`)}${!x.pl.length&&html`<span class="mu">—</span>`}</span>`:html`<span class="tal-g"><${TeamLogo} x=${x} s=${76}/></span>`}<span class="tal-f">${sub||'\u00a0'}</span></a>`})}
 ${[...Array(tbd)].map((_,i)=>html`<div class="tal-c tbd" key=${'t'+i}><span class="tal-top"><em class="tal-r">TBD</em></span><b class="tal-n">TBD</b><span class="tal-g"><span class="tal-q">?</span></span><span class="tal-f">${ru?'Ожидается':'To be determined'}</span></div>`)}</div></div><//>`};

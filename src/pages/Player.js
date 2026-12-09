@@ -5,6 +5,7 @@ import {playerForm,f2,f1,rtc} from '../lib/calc.js';
 import {Box,Empty,Flag,TeamLogo,Rt,Plate,PlayerPic,AchStrip,Ico} from '../components/common.js';
 import {Row2} from './Team.js';
 import {PlayerHero,PlayerHistory} from '../components/Extra.js';
+import {StickerBoard} from '../components/Stickers.js';
 import {PlayerMatches} from '../components/PlayerMatches.js';
 
 const RB={IGL:'crown',AWPer:'target',AWP:'target',Entry:'bolt',Support:'shield',Lurker:'skull'};
@@ -28,6 +29,7 @@ export const Player=({id})=>{
 ${ti.length>0&&html`<div class="plates">${ti.map(y=>html`<${Plate} key=${y.id} x=${y}/>`)}</div>`}
 <div class="stts">${S.map(([v,l,c])=>html`<div class=${'stt '+(c||'')} key=${l}><b>${v}</b><span>${l}</span></div>`)}</div>
 ${p.auto&&html`<div class="stts-n"><i></i>${ru?'Статистика рассчитана автоматически по матчам и картам на сайте: '+p.games+' '+(p.games%10===1&&p.games%100!==11?'матч':(p.games%10>=2&&p.games%10<=4&&(p.games%100<10||p.games%100>=20)?'матча':'матчей'))+', '+p.maps+' карт':'Stats are calculated automatically from matches on the site: '+p.games+' matches, '+p.maps+' maps'}</div>`}
+<${StickerBoard} ent=${p} table="players"/>
 <div class="g2w"><div class="col">
 ${form.length>0&&html`<${Box} h=${t('formR')} right=${html`<span class="hint">${t('avgShort')} ${f2(avg)}</span>`}><div class="bars">${form.map(x=>html`<a key=${x.m+'-'+x.p} href=${'#/match/'+x.m} class=${x.rt>=1?'g':''} style=${{height:Math.max(8,Math.min(100,x.rt*50))+'%'}}><small>${x.rt.toFixed(2)}</small></a>`)}</div><//>`}
 <${PlayerMatches} mine=${mine} sideOf=${sideOf} title=${t('hist')}/></div>

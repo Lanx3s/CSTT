@@ -4,19 +4,20 @@ import {sb} from '../lib/supabase.js';
 import {fetchAll,load,MISSING,applyTheme,parseMaps,seriesOf,MS,SITE} from '../lib/data.js';
 import {useAuth,uploadImage} from '../lib/auth.js';
 import {S,nm,ctx,STAGES} from './schema.js';
-import {MapSel,MapsEd,VetoEd,PrizeEd,MdEd,PlSel,CcSel,PalSel,TroSel,DtEd,SrvEd,AiBtn,KvEd} from './editors.js';
+import {MapSel,MapsEd,VetoEd,PrizeEd,MdEd,PlSel,CcSel,PalSel,TroSel,DtEd,SrvEd,AiBtn,KvEd,StkEd,SubEd} from './editors.js';
 import {genSingle,genDouble,genSwiss,genGroups,genGsl} from './gen.js';
 import {Plate} from '../components/common.js';
 import {TeamApps,TourRegs,MapCmp} from './Apps.js';
 import {SupportAdmin} from './Support.js';
 import {PMapsEd} from './PMaps.js';
 import {SteamAdmin} from './Steam.js';
+import {RosterEd} from './Roster.js';
 import {ForumAdmin} from './Forum.js';
 import {useSupportBadge} from '../lib/support.js';
 
-const ORDER=['support','tapps','tregs','bracket','part','tournaments','matches','pstats','pmaps','teams','players','steam','phist','profiles','forum','titles','trophies','news','mapcmp','maps','site'];
-const TITLE={bracket:'Сетки турниров',part:'Участники турниров',support:'Поддержка',pmaps:'Статистика по картам',steam:'Steam ID игроков',forum:'Форум',tapps:'Заявки команд',tregs:'Заявки на турниры',mapcmp:'Карты для сравнения'};
-const WIDE=['kv','aibtn','srv','trsel','pal','plsel','area','md','mapsel','mapsed','vetoed','prized','h','img','imgs'];
+const ORDER=['support','tapps','tregs','bracket','part','tournaments','matches','pstats','pmaps','teams','players','roster','steam','phist','profiles','forum','titles','trophies','news','mapcmp','maps','site'];
+const TITLE={bracket:'Сетки турниров',part:'Участники турниров',support:'Поддержка',pmaps:'Статистика по картам',steam:'Steam ID игроков',forum:'Форум',tapps:'Заявки команд',tregs:'Заявки на турниры',roster:'Составы команд (запасные)',mapcmp:'Карты для сравнения'};
+const WIDE=['stk','subed','kv','aibtn','srv','trsel','pal','plsel','area','md','mapsel','mapsed','vetoed','prized','h','img','imgs'];
 
 /* ---------- универсальное поле ---------- */
 const Fld=({f,row,set,D})=>{
@@ -31,6 +32,8 @@ const Fld=({f,row,set,D})=>{
   else if(ty==='dt')i=html`<${DtEd} key=${row.id} v=${v} set=${x=>set(k,x)}/>`;
   else if(ty==='aibtn')i=html`<${AiBtn} key=${row.id} row=${row} set=${set}/>`;
   else if(ty==='kv')i=html`<${KvEd} key=${row.id} v=${v} set=${x=>set(k,x)} ph=${o&&o.slice(0,2)} long=${o&&o[2]}/>`;
+  else if(ty==='stk')i=html`<${StkEd} key=${row.id} v=${v} set=${x=>set(k,x)}/>`;
+  else if(ty==='subed')i=html`<${SubEd} v=${v} set=${x=>set(k,x)} D=${D} row=${row}/>`;
   else if(ty==='srv')i=html`<${SrvEd} key=${row.id} v=${v} set=${x=>set(k,x)}/>`;
   else if(ty==='mapsel')i=html`<${MapSel} v=${v} set=${x=>set(k,x)} D=${D}/>`;
   else if(ty==='mapsed')i=html`<${MapsEd} key=${row.id+':'+(row.ai_at||'')} v=${v} set=${x=>set(k,x)} D=${D}/>`;
@@ -40,6 +43,7 @@ const Fld=({f,row,set,D})=>{
   else if(ty==='imgs'){const list=(v||'').split('\n').filter(Boolean);i=html`<div class="up gal">${list.map((u,j)=>html`<span class="gi" key=${u+j}><img src=${u}/><button type="button" class="b d" onClick=${()=>set(k,list.filter((_,z)=>z!==j).join('\n'))}>×</button></span>`)}<input type="file" accept="image/*" multiple disabled=${ub} onChange=${async e=>{const fs=[...e.target.files];if(!fs.length)return;sub(true);try{const urls=[];for(const fl of fs){if(fl.size>5e6||!fl.type.startsWith('image/')){alert('Пропущен '+fl.name+': нужна картинка до 5 МБ');continue}urls.push(await uploadImage(fl))}set(k,[...list,...urls].join('\n'))}catch(x){alert('Ошибка загрузки: '+x.message)}sub(false);e.target.value=''}}/>${ub&&' Загрузка…'}</div>`}
   else if(ty==='img')i=html`<div class="up">${v&&html`<img src=${v}/>`}<input type="file" accept="image/*" disabled=${ub} onChange=${async e=>{const fl=e.target.files[0];if(!fl)return;if(fl.size>5e6||!fl.type.startsWith('image/'))return alert('Нужна картинка до 5 МБ');sub(true);try{set(k,await uploadImage(fl))}catch(x){alert('Ошибка загрузки: '+x.message)}sub(false)}}/>${ub&&' Загрузка…'}${v&&html`<button type="button" class="b g" onClick=${()=>set(k,'')}>Убрать</button>`}</div>`;
   else i=html`<input type=${ty==='number'?'number':ty==='color'?'color':'text'} step="any" value=${ty==='color'?(v||'#d4141c'):v} onChange=${ch}/>`;
+  if(ty==='stk'||ty==='subed')return html`<div class="wide fld-d"><span class="fld-l">${l}</span>${i}</div>`;
   return html`<label class=${WIDE.includes(ty)?'wide':''}>${l}${i}</label>`};
 
 const clean=(s,row)=>{const o={};s.f.forEach(([k,,ty,opt])=>{if(ty==='h'||ty==='aibtn')return;let v=row[k];
@@ -168,4 +172,4 @@ export const Admin=()=>{
   return html`<div class="adm"><div class="app"><div class="sb"><h2>CSTT Админ</h2>${tabs.map(([k,l])=>html`<button key=${k} class=${tab===k?'on':''} onClick=${()=>go(k)}>${l}${k==='support'&&supN>0&&html`<em class="sb-bd">${supN}</em>`}</button>`)}<a href="#/">← На сайт</a></div>
 <div class="mn">${msg&&html`<div class="msg" style=${msg[1]?{background:'#c62828'}:{}}>${msg[0]}</div>`}
 ${MISSING.length>0&&html`<div class="warn">В базе нет таблиц: ${MISSING.join(', ')}. Откройте Supabase → SQL Editor и выполните обновлённый файл supabase/schema.sql (его можно запускать повторно).</div>`}
-${tab==='home'?html`<${Home} D=${D} go=${go}/>`:tab==='bracket'?html`<${BracketEd} D=${D} reload=${reload} note=${note} open=${m=>go('matches',{...m})}/>`:tab==='part'?html`<${PartEd} D=${D} reload=${reload} note=${note}/>`:tab==='support'?html`<${SupportAdmin} note=${note}/>`:tab==='pmaps'?html`<${PMapsEd} reload=${reload} note=${note}/>`:tab==='steam'?html`<${SteamAdmin} note=${note}/>`:tab==='forum'?html`<${ForumAdmin} note=${note}/>`:tab==='tapps'?html`<${TeamApps} D=${D} reload=${reload} note=${note}/>`:tab==='tregs'?html`<${TourRegs} D=${D} reload=${reload} note=${note}/>`:tab==='mapcmp'?html`<${MapCmp} D=${D} reload=${reload} note=${note}/>`:tab==='bk'?html`<div><h1>Резервная копия</h1><p class="hint">Скачайте все данные одним JSON-файлом. Supabase также делает собственные копии базы (Database → Backups в панели Supabase).</p><button class="b" onClick=${exp}>Скачать копию</button></div>`:html`<${Crud} key=${tab+(init?init.id:'')} c=${tab} D=${D} reload=${reload} note=${note} init=${init}/>`}</div></div></div>`};
+${tab==='home'?html`<${Home} D=${D} go=${go}/>`:tab==='bracket'?html`<${BracketEd} D=${D} reload=${reload} note=${note} open=${m=>go('matches',{...m})}/>`:tab==='part'?html`<${PartEd} D=${D} reload=${reload} note=${note}/>`:tab==='support'?html`<${SupportAdmin} note=${note}/>`:tab==='pmaps'?html`<${PMapsEd} reload=${reload} note=${note}/>`:tab==='roster'?html`<${RosterEd} D=${D} reload=${reload} note=${note}/>`:tab==='steam'?html`<${SteamAdmin} note=${note}/>`:tab==='forum'?html`<${ForumAdmin} note=${note}/>`:tab==='tapps'?html`<${TeamApps} D=${D} reload=${reload} note=${note}/>`:tab==='tregs'?html`<${TourRegs} D=${D} reload=${reload} note=${note}/>`:tab==='mapcmp'?html`<${MapCmp} D=${D} reload=${reload} note=${note}/>`:tab==='bk'?html`<div><h1>Резервная копия</h1><p class="hint">Скачайте все данные одним JSON-файлом. Supabase также делает собственные копии базы (Database → Backups в панели Supabase).</p><button class="b" onClick=${exp}>Скачать копию</button></div>`:html`<${Crud} key=${tab+(init?init.id:'')} c=${tab} D=${D} reload=${reload} note=${note} init=${init}/>`}</div></div></div>`};

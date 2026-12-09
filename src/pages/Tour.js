@@ -1,23 +1,32 @@
 import {useState} from 'react';
 import {html,F} from '../lib/html.js';
 import {MS,NEWS,tour,team,pteam,player,TT,MAPS,regOpen,safeUrl} from '../lib/data.js';
-import {t,L} from '../lib/i18n.js';
+import {t,L,lang} from '../lib/i18n.js';
 import {tourTeams,playerAgg,mapStats,byTime,byRecent,f2,f1,phases} from '../lib/calc.js';
-import {Box,Rows,Row,TeamLogo,TeamLink,Bm,Empty,Tabs,Rt,Flag,MapTile,Chip,TourLogo,tourStyle,stLabel,Ico,NewsRow,mapInfo,ccCode,FlowRows} from '../components/common.js';
+import {Box,Rows,Row,TeamLogo,TeamLink,Bm,Empty,Tabs,Rt,Flag,MapTile,Chip,TourLogo,tourStyle,stLabel,Ico,NewsRow,mapInfo,ccCode,FlowRows,mapBg} from '../components/common.js';
 import {Bracket} from '../components/Brackets.js';
 import {Md} from '../components/Md.js';
 import {Winner} from '../components/Winner.js';
 import {mapKey} from '../lib/mapcmp.js';
 import {TeamsAttending} from '../components/Extra.js';
+import {StickerBoard} from '../components/Stickers.js';
 
 const medal=i=>['trophy','medal','medal'][i]||null;
-const MapPool=({o,full})=>{
-  const S=mapStats(o.id),names=(o.pool.length?o.pool:[...MAPS.filter(m=>m.active).map(m=>m.name)]).filter((n,i,a)=>a.findIndex(x=>mapKey(x)===mapKey(n))===i);
-  const extra=Object.keys(S).filter(k=>!names.some(n=>n.toLowerCase()===k.toLowerCase()));
-  if(!names.length&&!extra.length)return html`<${Empty} text=${t('none')} icon="🗺"/>`;
-  const card=n=>{const s=S[n]||Object.values(S).find(x=>x.name.toLowerCase()===n.toLowerCase())||{played:0,picked:0,banned:0,rounds:0};
-    return html`<${MapTile} key=${n} name=${n} cls=${full?'lg':''}>${full&&html`<div class="mstats"><span><b>${s.played}</b>${t('played2')}</span><span><b>${s.picked}</b>${t('picked')}</span><span><b>${s.banned}</b>${t('banned')}</span><span><b>${s.played?Math.round(s.rounds/s.played):'–'}</b>${t('avgR')}</span></div>`}<//>`};
-  return html`<${FlowRows} cls=${full?'pool lg':'pool'} max=${4} items=${[...names.map(card),...(full?extra.map(card):[])]}/>`};
+/* ---- мап-пул: все плашки одного размера, без пустых мест ----
+   число колонок подбирается так, чтобы ряды заполнялись целиком; если ряд всё равно неполный — недостающие места занимают
+   информационные плашки того же размера (итоги по пулу), а не пустота */
+export const poolGrid=n=>{if(n<=5)return [Math.max(1,n),0];let best=null;for(const c of [4,3,5,6]){const r=(c-n%c)%c;if(!best||r<best[1])best=[c,r]}return best};
+const MapPool=({o})=>{
+  const ru=lang==='ru',S=mapStats(o.id),names=(o.pool.length?o.pool:[...MAPS.filter(m=>m.active).map(m=>m.name)]).filter((n,i,a)=>a.findIndex(x=>mapKey(x)===mapKey(n))===i);
+  if(!names.length)return html`<${Empty} text=${t('none')} icon="🗺"/>`;
+  const st=n=>S[n]||Object.values(S).find(x=>x.name.toLowerCase()===n.toLowerCase())||{played:0,picked:0,banned:0,rounds:0};
+  const L=ru?['Сыграно','Выбрано','Забанено','Ср. раундов']:['Played','Picked','Banned','Avg rounds'];
+  const rows=names.map(n=>({n,s:st(n)})),[cols,fill]=poolGrid(rows.length),total=rows.reduce((a,x)=>a+x.s.played,0),top=rows.slice().sort((a,b)=>b.s.played-a.s.played)[0],odd=rows.length%2===1;
+  const card=({n,s})=>html`<div class="mpt" key=${n} style=${mapBg(n,.25)}><b class="mpt-n">${n}</b><div class="mpt-s"><span><b>${s.played}</b><em>${L[0]}</em></span><span><b>${s.picked}</b><em>${L[1]}</em></span><span><b>${s.banned}</b><em>${L[2]}</em></span><span><b>${s.played?Math.round(s.rounds/s.played):'–'}</b><em>${L[3]}</em></span></div></div>`;
+  const info=[html`<div class=${'mpt info'+(odd?' fm':'')} key="i1"><em class="mpt-k">${ru?'В мап-пуле':'In the pool'}</em><b class="mpt-v">${rows.length}</b><em class="mpt-d">${ru?'карт · сыграно '+total:'maps · '+total+' played'}</em></div>`,
+    html`<div class="mpt info" key="i2"><em class="mpt-k">${ru?'Чаще всего играли':'Most played'}</em><b class="mpt-v sm">${top&&top.s.played?top.n:'—'}</b><em class="mpt-d">${top&&top.s.played?top.s.played+(ru?' раз':' times'):(ru?'пока нет матчей':'no matches yet')}</em></div>`];
+  const extra=[...info.slice(0,fill),...(!fill&&odd?[html`<div class="mpt info only-m" key="im"><em class="mpt-k">${ru?'В мап-пуле':'In the pool'}</em><b class="mpt-v">${rows.length}</b><em class="mpt-d">${ru?'карт · сыграно '+total:'maps · '+total+' played'}</em></div>`]:[])];
+  return html`<div class="mpl" style=${{'--c':cols}}>${rows.map(card)}${extra}</div>`};
 
 const fdt=ms=>{try{return new Date(ms).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 const left=ms=>{const d=ms-Date.now();if(d<=0)return '';const m=Math.floor(d/6e4),dd=Math.floor(m/1440),h=Math.floor(m%1440/60);return dd>0?'осталось '+dd+' д '+h+' ч':h>0?'осталось '+h+' ч '+(m%60)+' мин':'осталось '+m+' мин'};
@@ -40,7 +49,7 @@ const Overview=({o,ms})=>{
   return html`<${F}>${o.announce&&html`<section class="annc"><span class="annc-i">!</span><div class="annc-t">${o.announce}</div></section>`}<${RegPlate} o=${o}/><div class="g2w"><div class="col">
 <${Box} h=${t('info')}><table class="tbl ib"><tbody>${info.map(([a,b],ri)=>html`<tr key=${ri}><td>${a}</td><td>${typeof b==='object'?b:html`<b>${b}</b>`}</td></tr>`)}</tbody></table>${L(o.ds)&&html`<div class="in desc">${L(o.ds)}</div>`}<//>
 ${o.prizes.length>0&&html`<${Box} h=${t('prizes')}><table class="tbl prz"><tbody>${o.prizes.map((r,i)=>html`<tr key=${i}><td class="pl">${medal(i)?html`<span class=${'md m'+i}><${Ico} n=${medal(i)} s=${16}/></span>`:null}${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]&&(team(+r[2]).tbd?r[2]:html`<${TeamLink} id=${+r[2]} s=${18}/>`)}</td></tr>`)}</tbody></table><//>`}
-${o.pool.length>0&&html`<${Box} h=${t('mappool')}><div class="in"><${MapPool} o=${o}/></div><//>`}
+<${StickerBoard} ent=${o} table="tournaments"/>
 ${o.sched.length>0&&html`<${Box} h=${t('schedT')}><table class="tbl sch"><tbody>${o.sched.map((r,i)=>html`<tr key=${i}><td class="sch-w">${r.k}</td><td>${r.v}</td></tr>`)}</tbody></table><//>`}
 ${o.blocks.map((b,i)=>html`<${Box} key=${'bl'+i} h=${b.k||'—'}><div class="in desc xtxt">${b.v}</div><//>`)}
 ${o.partners.length>0&&html`<${Box} h=${t('partnersT')}><div class="in prt">${o.partners.map((p,i)=>{const u=safeUrl(p.v);return u?html`<a class="prt-i" key=${i} href=${u} target="_blank" rel="noopener noreferrer">${p.k}</a>`:html`<span class="prt-i" key=${i}>${p.k}${p.v?html`<small class="mu"> · ${p.v}</small>`:''}</span>`})}</div><//>`}
@@ -64,7 +73,7 @@ export const Tour=({id,tab:tab0})=>{
     bracket:html`<${Box} h=${t('bracket')}><div class="in"><${Bracket} tid=${o.id}/></div><//>`,
     matches:html`<div class="col"><${Box} h=${t('live')+' / '+t('upc')}><${ByDate} list=${ms.filter(m=>m.st!=='fin').sort(byTime)}/><//><${Box} h=${t('res')}><${ByDate} list=${ms.filter(m=>m.st==='fin').sort(byRecent)}/><//></div>`,
     part:html`<${TeamsAttending} o=${o} teams=${teams}/>`,
-    mappool:html`<${Box} h=${t('mappool')}><div class="in"><${MapPool} o=${o} full=${1}/></div><//>`,
+    mappool:html`<${Box} h=${t('mappool')}><div class="in"><${MapPool} o=${o}/></div><//>`,
     stats:html`<${Box} h=${t('stats')}>${lb.length?html`<table class="tbl"><thead><tr><th class="num">#</th><th>${t('players')}</th><th>${t('team')}</th><th class="num">${t('maps')}</th><th class="num">K-D</th><th class="num">ADR</th><th class="num">KAST</th><th class="num">Rating</th></tr></thead><tbody>${lb.map((r,i)=>html`<tr key=${r.p.id}><td class="num mu">${i+1}</td><td><a class="plk" href=${'#/player/'+r.p.id}><${Flag} x=${r.p}/><b>${r.p.nick}</b></a></td><td><${TeamLink} id=${r.p.team} s=${18}/></td><td class="num">${r.n}</td><td class="num">${r.k}-${r.d}</td><td class="num">${f1(r.adr)}</td><td class="num">${r.kast?Math.round(r.kast)+'%':'–'}</td><td class="num"><${Rt} v=${r.rt}/></td></tr>`)}</tbody></table>`:html`<${Empty}/>`}<//>`,
     news:html`<${Box} h=${t('news')}>${nw.map(n=>html`<${NewsRow} key=${n.id} n=${n}/>`)}<//>`,
     rules:html`<${Box} h=${t('rules')}><div class="in"><${Md} text=${o.rules}/></div><//>`};

@@ -41,6 +41,12 @@ export const parsePool=s=>(s||'').split(/[,\n;]+/).map(x=>x.trim()).filter(Boole
 /* серверы турнира: строки «Москва | RU | основной» (название | код страны | пометка) */
 /* строки «Название | Значение»; ¶ в значении — перенос строки */
 export const parseKv=s=>lines(s).map(l=>{const i=l.indexOf('|');return i<0?{k:l,v:''}:{k:l.slice(0,i).trim(),v:l.slice(i+1).trim().replace(/¶/g,'\n')}}).filter(x=>x.k||x.v);
+/* стикеры: JSON [{i:ссылка на PNG, t:подпись}] — в колонке stickers у команды, игрока и турнира */
+export const parseStk=s=>{try{const a=JSON.parse(s||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.i==='string'&&x.i).slice(0,24).map(x=>({i:x.i,t:String(x.t||'').slice(0,60)})):[]}catch(e){return []}};
+export const stkToText=a=>{const l=(a||[]).filter(x=>x&&x.i).map(x=>({i:x.i,t:String(x.t||'').slice(0,60)}));return l.length?JSON.stringify(l):''};
+/* замены игроков в матче: строки «a:12>15» (сторона : id основного > id запасного). Пусто — играет основной состав */
+export const parseSubst=s=>{const o={a:{},b:{}};lines(s).forEach(l=>{const x=l.match(/^([ab])\s*:\s*(\d+)\s*>\s*(\d+)$/i);if(x)o[x[1].toLowerCase()][+x[2]]=+x[3]});return o};
+export const substToText=o=>['a','b'].flatMap(k=>Object.entries((o&&o[k])||{}).filter(([a,b])=>a&&b).map(([a,b])=>k+':'+a+'>'+b)).join('\n');
 export const safeUrl=u=>/^https?:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 export const parseServers=s=>lines(s).map(l=>{const [n,cc,note]=l.split('|').map(x=>x.trim());return n?{n,cc:(cc||'').toUpperCase(),note:note||''}:null}).filter(Boolean);
 export const serversToText=a=>a.filter(x=>x.n).map(x=>[x.n,x.cc||'',x.note||''].join(' | ').replace(/( \| )+$/,'')).join('\n');
@@ -63,14 +69,14 @@ export const when=m=>{
   const dt=new Date(y,mo-1,da,hh,mm);return isNaN(dt)?null:dt};
 
 export const load=d=>{
-  TEAMS=(d.teams||[]).map(x=>({id:x.id,name:x.name||'',tag:x.tag||(x.name||'').slice(0,3).toUpperCase(),cc:(x.cc||'').trim().toUpperCase(),col:x.col||'#445066',logo:x.logo,pts:num(x.pts),ch:num(x.ch),coach:x.coach||'',about:x.about||'',region:x.region||'',flag:x.flag,weeks:x.weeks==null||x.weeks===''?null:num(x.weeks),banner:x.banner,founded:x.founded||'',slogan:x.slogan||'',web:x.web||'',tw:x.tw||'',tg:x.tg||'',col2:x.col2||'',elo:num(x.elo),pl:[],subs:[]}));
+  TEAMS=(d.teams||[]).map(x=>({id:x.id,name:x.name||'',tag:x.tag||(x.name||'').slice(0,3).toUpperCase(),cc:(x.cc||'').trim().toUpperCase(),col:x.col||'#445066',logo:x.logo,pts:num(x.pts),ch:num(x.ch),coach:x.coach||'',about:x.about||'',region:x.region||'',flag:x.flag,weeks:x.weeks==null||x.weeks===''?null:num(x.weeks),banner:x.banner,founded:x.founded||'',slogan:x.slogan||'',web:x.web||'',tw:x.tw||'',tg:x.tg||'',col2:x.col2||'',elo:num(x.elo),stk:parseStk(x.stickers),pl:[],subs:[]}));
   _T=new Map(TEAMS.map(x=>[x.id,x]));
-  PL=(d.players||[]).map(p=>{const tm=_T.has(p.team)?p.team:null;const o={id:p.id,nick:p.nick||'',name:p.name||'',cc:(p.cc||'').trim().toUpperCase(),flag:p.flag,role:p.role||'',age:num(p.age),hs:num(p.hs),team:tm,photo:p.photo,prev:p.prev||'',banner:p.banner,about:p.about||'',since:p.since||'',tw:p.tw||'',tt:p.tt||'',ig:p.ig||'',rt:num(p.rt),kd:num(p.kd),adr:num(p.adr),kast:num(p.kast),maps:num(p.maps),kpr:num(p.kpr),dpr:num(p.dpr),imp:num(p.imp),prize:p.prize||'',bgm:p.bgm||'',bgb:p.bgb||'',bgc:p.bgc||'',bgp:p.bgp||'',elo:num(p.elo),sub:num(p.sub)?1:0};if(tm!=null)(o.sub?_T.get(tm).subs:_T.get(tm).pl).push(o);return o});
+  PL=(d.players||[]).map(p=>{const tm=_T.has(p.team)?p.team:null;const o={id:p.id,nick:p.nick||'',name:p.name||'',cc:(p.cc||'').trim().toUpperCase(),flag:p.flag,role:p.role||'',age:num(p.age),hs:num(p.hs),team:tm,photo:p.photo,prev:p.prev||'',banner:p.banner,about:p.about||'',since:p.since||'',tw:p.tw||'',tt:p.tt||'',ig:p.ig||'',rt:num(p.rt),kd:num(p.kd),adr:num(p.adr),kast:num(p.kast),maps:num(p.maps),kpr:num(p.kpr),dpr:num(p.dpr),imp:num(p.imp),prize:p.prize||'',bgm:p.bgm||'',bgb:p.bgb||'',bgc:p.bgc||'',bgp:p.bgp||'',elo:num(p.elo),sub:num(p.sub)?1:0,stk:parseStk(p.stickers)};if(tm!=null)(o.sub?_T.get(tm).subs:_T.get(tm).pl).push(o);return o});
   _P=new Map(PL.map(x=>[x.id,x]));
-  TEAMS.forEach(x=>x.pl.sort((a,b)=>b.rt-a.rt));
-  TR=(d.tournaments||[]).map(o=>({id:o.id,bgs:o.bgs||'',n:o.n||'',d:o.d||'',pr:o.pr||'',tn:num(o.tn),st:o.st||'',s:o.s||'up',img:o.img,logo:o.logo,col:o.col||'',loc:o.loc||'',fmt:o.fmt||'',organizer:o.organizer||'',tier:o.tier||'',stream:o.stream||'',rules:o.rules||'',pool:parsePool(o.mappool),sw:num(o.sw)||3,sl:num(o.sl)||3,adv:num(o.adv)||2,prizes:lines(o.prizes).map(l=>l.split('|').map(x=>x.trim())),winner:_T.has(o.winner)?o.winner:null,mvp:o.mvp,trophy:o.trophy,reg:o.reg==null||o.reg===''?1:+o.reg,regUntil:o.reg_until?new Date(o.reg_until).getTime()||0:0,fee:o.fee||'',feeNote:o.fee_note||'',servers:parseServers(o.servers),announce:(o.announce||'').trim(),extra:parseKv(o.extra_info),sched:parseKv(o.sched),links:parseKv(o.links).map(x=>({k:x.k,v:safeUrl(x.v)})).filter(x=>x.k&&x.v),partners:parseKv(o.partners),blocks:parseKv(o.blocks),ds:[o.ru||o.en||'',o.en||o.ru||'']}));
+  TEAMS.forEach(x=>{x.pl.sort((a,b)=>b.rt-a.rt);x.subs.sort((a,b)=>b.rt-a.rt||a.nick.localeCompare(b.nick))});
+  TR=(d.tournaments||[]).map(o=>({id:o.id,bgs:o.bgs||'',n:o.n||'',d:o.d||'',pr:o.pr||'',tn:num(o.tn),st:o.st||'',s:o.s||'up',img:o.img,logo:o.logo,col:o.col||'',loc:o.loc||'',fmt:o.fmt||'',organizer:o.organizer||'',tier:o.tier||'',stream:o.stream||'',rules:o.rules||'',pool:parsePool(o.mappool),sw:num(o.sw)||3,sl:num(o.sl)||3,adv:num(o.adv)||2,prizes:lines(o.prizes).map(l=>l.split('|').map(x=>x.trim())),winner:_T.has(o.winner)?o.winner:null,mvp:o.mvp,trophy:o.trophy,reg:o.reg==null||o.reg===''?1:+o.reg,regUntil:o.reg_until?new Date(o.reg_until).getTime()||0:0,fee:o.fee||'',feeNote:o.fee_note||'',servers:parseServers(o.servers),announce:(o.announce||'').trim(),extra:parseKv(o.extra_info),sched:parseKv(o.sched),links:parseKv(o.links).map(x=>({k:x.k,v:safeUrl(x.v)})).filter(x=>x.k&&x.v),partners:parseKv(o.partners),blocks:parseKv(o.blocks),stk:parseStk(o.stickers),ds:[o.ru||o.en||'',o.en||o.ru||'']}));
   _R=new Map(TR.map(x=>[x.id,x]));
-  MS=(d.matches||[]).map(m=>({id:m.id,tour:m.tour,ord:num(m.ord),rnd:num(m.rnd),grp:m.grp||'',a:_T.has(m.a)?m.a:null,b:_T.has(m.b)?m.b:null,s1:num(m.s1),s2:num(m.s2),st:m.st||'up',bo:num(m.bo)||3,d:m.d||'',tm:m.tm||'',stage:m.stage||'',note:m.note||'',blabel:(m.blabel||'').trim(),ext:(m.ext_url||'').trim(),ai:num(m.ai_watch),aiAt:m.ai_at?(Date.parse(m.ai_at)||0):0,aiErr:m.ai_err||'',stream:m.stream||'',mvp:ref(m.mvp),maps:parseMaps(m.maps),veto:parseVeto(m.veto)})).map(m=>{const w=when(m);return {...m,ts:w?+w:0}});
+  MS=(d.matches||[]).map(m=>({id:m.id,tour:m.tour,ord:num(m.ord),rnd:num(m.rnd),grp:m.grp||'',a:_T.has(m.a)?m.a:null,b:_T.has(m.b)?m.b:null,s1:num(m.s1),s2:num(m.s2),st:m.st||'up',bo:num(m.bo)||3,d:m.d||'',tm:m.tm||'',stage:m.stage||'',note:m.note||'',blabel:(m.blabel||'').trim(),ext:(m.ext_url||'').trim(),ai:num(m.ai_watch),aiAt:m.ai_at?(Date.parse(m.ai_at)||0):0,aiErr:m.ai_err||'',stream:m.stream||'',mvp:ref(m.mvp),maps:parseMaps(m.maps),veto:parseVeto(m.veto),subst:parseSubst(m.subst)})).map(m=>{const w=when(m);return {...m,ts:w?+w:0}});
   /* если админ внёс счёт только по картам — считаем счёт серии и статус сами */
   MS.forEach(m=>{const S=seriesOf(m.maps,m.bo);
     if(!S.played&&!m.maps.some(x=>x.live))return;
@@ -117,6 +123,12 @@ export const load=d=>{
   rk=[...TEAMS].sort((a,b)=>b.pts-a.pts);rk.forEach((x,i)=>x.rank=i+1);
   topP=[...PL].sort((a,b)=>b.rt-a.rt);
   applyTheme(SITE)};
+
+/* состав команды на матч: основной состав, где отмеченные игроки заменены запасными (по умолчанию — основной состав). У заменяющего есть поле subOf — кого он заменил */
+export const rosterFor=(m,side)=>{
+  const T=team(side==='a'?m.a:m.b);if(T.tbd)return [];
+  const sub=(m.subst&&m.subst[side])||{};
+  return [...T.pl].sort((a,b)=>b.rt-a.rt).slice(0,7).map(p=>{const s=sub[p.id]?T.subs.find(x=>x.id===sub[p.id]):null;return s?{...s,subOf:p}:p})};
 
 export const mainT=()=>TR.find(o=>o.s==='live')||TR.find(o=>o.s==='up')||TR[0];
 
