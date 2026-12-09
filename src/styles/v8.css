@@ -178,3 +178,64 @@
 .adm .apv-card textarea{width:100%;box-sizing:border-box}.adm .sv0{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .adm .apv-rs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 @media(max-width:1000px){.adm .apv-grid{grid-template-columns:1fr}.adm .apv-team{grid-template-columns:1fr}}
+.adm .apf{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.adm .apf-b{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:#141a27;color:#c4cde2;border:1px solid #2a3550;border-radius:6px;cursor:pointer;font:inherit;font-weight:600}
+.adm .apf-b em{font-style:normal;min-width:20px;text-align:center;padding:1px 7px;border-radius:10px;background:#2a3550;font-size:11px}
+.adm .apf-b.on{background:#e0313c;border-color:#e0313c;color:#fff}.adm .apf-b.on em{background:#0004}
+.adm .apl-w2{overflow-x:auto;max-width:100%}
+.adm .apl{min-width:900px}
+.adm .apl-t{min-width:200px}
+
+/* ===== счёт карты: «13 : 0» без полоски ===== */
+.mr-sc{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
+.mr-v{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:96px}
+.mr-v i{font-style:normal;font-size:20px;font-weight:700;color:var(--mu);line-height:1}
+.mr-v .mr-s{min-width:30px}
+@media(max-width:860px){.mr-sc{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}}
+
+/* ===== единая шапка матча (и когда команды неизвестны) ===== */
+.mhd{min-height:236px}
+.mhd .mh-main{min-height:178px}
+.mhd .mteam{min-height:170px}
+.mhd .hx-sc.ph{visibility:hidden}
+.mhd .mteam .sb em:only-child{min-width:1px}
+@media(max-width:760px){.mhd{min-height:200px}.mhd .mh-main{min-height:150px}.mhd .mteam{min-height:140px}}
+
+/* ===== карты ещё не выбраны ===== */
+.mr.ph{background:repeating-linear-gradient(135deg,var(--p2) 0 10px,var(--p) 10px 20px);border-left-color:var(--ln);border-style:dashed;border-left-style:solid;opacity:1}
+.mr.ph .mr-n{color:#566072}
+.mr-map.ph{background:transparent;border:1px dashed #3a4658;justify-content:flex-start}
+.mr-map.ph b{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mu);text-shadow:none}
+.mr.ph .mr-s{color:#566072}.mr.ph .mr-v i{color:#566072}
+.mps-w{padding:4px 12px 14px}
+.mps-h{display:flex;align-items:center;gap:8px;padding:12px 2px 8px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);border-top:1px solid var(--ln)}
+.mps-h em{font-style:normal;background:var(--p3);border-radius:10px;padding:0 7px;line-height:16px}
+.mps{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:8px}
+.mps-t{display:flex;align-items:flex-end;height:64px;padding:8px 10px;border-radius:3px;border:1px solid #ffffff1a;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.mps-t:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 20%,#000b)}
+.mps-t b{position:relative;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#fff;text-shadow:0 1px 5px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.mps{grid-template-columns:repeat(2,minmax(0,1fr))}.mps-t:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* ===== поддержка: новое сообщение пользователю ===== */
+.sup-newb{width:100%;margin-bottom:10px}
+.sup-new{padding:4px}
+.sup-nf{display:flex;flex-direction:column;gap:12px;max-width:640px;padding:6px 14px 14px}
+.sup-nf label{display:flex;flex-direction:column;gap:5px;font-weight:600;color:#c4cde2}
+.sup-nf input,.sup-nf select,.sup-nf textarea{width:100%;box-sizing:border-box;font-weight:400}
+.sup-us{min-height:36px;display:flex;align-items:center}
+.sup-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;background:#1a2338;border:1px solid #2a3550;border-radius:20px;font-weight:400}
+.sup-chip small{color:#8d99b5}.sup-chip button{border:0;background:#2a3550;color:#fff;border-radius:50%;width:22px;height:22px;padding:0;cursor:pointer}
+.sup-fnd{display:flex;flex-direction:column;border:1px solid #2a3550;border-radius:8px;overflow:hidden;margin-top:-6px}
+.sup-fnd button{display:flex;gap:10px;align-items:center;text-align:left;background:#141a27;border:0;border-bottom:1px solid #232c40;color:#dfe5f2;padding:8px 12px;cursor:pointer;font:inherit;border-radius:0}
+.sup-fnd button:hover{background:#1c2540}.sup-fnd small{color:#8d99b5}.sup-fnd em{font-style:normal;color:#ff8a90;font-size:11px}
+.sup-nb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sup-nb select{width:auto}.sup-nb .b{margin-left:auto}
+
+/* ===== распознавание скриншота статистики ===== */
+.adm .pm-ocr{background:#141a27;border:1px solid #2a3550;border-radius:10px;padding:12px 16px;margin:12px 0}
+.adm .pm-ocr>summary{cursor:pointer;font-weight:700;color:#8fb4ff}
+.adm .ocr-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.adm .ocr-prev{max-height:260px;overflow:auto;border:1px solid #232c40;border-radius:8px;background:#0f1626;padding:6px;margin:8px 0}.adm .ocr-prev img{max-width:100%;display:block}
+.adm .ocr-res{margin-top:10px;overflow-x:auto}
+.adm .ocr-res table{width:100%}.adm .ocr-res tr.skip{opacity:.55}
+.adm .ocr-res select{max-width:210px}
+.adm .ocr-w{margin:10px 0;padding:10px 14px 10px 28px;background:#3a2d08;border:1px solid #6b5313;border-radius:8px;color:#ffd98a;font-size:12px;line-height:1.5}

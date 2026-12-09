@@ -8,6 +8,56 @@ import {mapRating,roundsOf} from '../lib/agg.js';
 const FIELDS=[['k','K'],['d','D'],['a','A'],['adr','ADR'],['kast','KAST %'],['hs','HS %']];
 const num=v=>v===''||v==null||isNaN(+v)?null:+v;
 const label=m=>{const R=tour(m.tour);return team(m.a).tag+' vs '+team(m.b).tag+' · '+(m.d||'—')+(R?' · '+R.n:'')};
+
+/* ---------- распознавание таблицы по скриншоту (ИИ) ---------- */
+const nz=s=>String(s||'').toLowerCase().replace(/[^a-z0-9а-яё]/g,'');
+const lev=(a,b)=>{const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];}for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+/* сопоставление ников со скриншота с игроками матча: сначала точные совпадения, затем похожие (1–2 символа разницы) */
+const assign=(rows,roster)=>{
+  const taken=new Set(),out=rows.map(()=>null);
+  rows.forEach((r,i)=>{for(const key of [r.match,r.nick].filter(Boolean).map(nz)){const e=roster.find(p=>!taken.has(p.id)&&nz(p.nick)===key);if(e){out[i]=e.id;taken.add(e.id);break}}});
+  rows.forEach((r,i)=>{if(out[i]!=null)return;const n=nz(r.nick);let best=null,bd=99;roster.forEach(p=>{if(taken.has(p.id))return;const q=nz(p.nick),d=lev(q,n);if(d<bd){bd=d;best=p}});
+    if(best&&bd<=Math.max(1,Math.floor(Math.max(n.length,nz(best.nick).length)*.3))){out[i]=best.id;taken.add(best.id)}});
+  return out};
+const toJpeg=file=>new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,2400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.93))};
+  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Не удалось открыть картинку'))};im.src=url});
+const fnError=async e=>{let m=(e&&e.message)||String(e||'');try{if(e&&e.context&&e.context.json){const j=await e.context.json();if(j&&j.error)m=j.error}}catch(x){}
+  return /not found|404|Failed to send|NetworkError|Failed to fetch/i.test(m)&&!/Gemini|Anthropic|модель/.test(m)?'Функция распознавания не подключена на сервере. Разверните scoreboard-ocr (supabase/functions/scoreboard-ocr/README.md).':m};
+const COLS=[['k','K'],['d','D'],['a','A'],['adr','ADR'],['kast','KAST'],['hs','HS']];
+const ScoreOcr=({roster,m,mi,mp,onApply,note})=>{
+  const [img,si]=useState(''),[bz,sbz]=useState(false),[res,sr2]=useState(null),[err,se]=useState('');
+  const load=async f=>{if(!f)return;if(!/^image\//.test(f.type))return se('Нужна картинка (PNG, JPG или WebP)');se('');sr2(null);try{si(await toJpeg(f))}catch(e){se(e.message)}};
+  const onPaste=e=>{const it=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\//.test(x.type));if(it){e.preventDefault();load(it)}};
+  const run=async()=>{
+    if(!img)return;sbz(true);se('');sr2(null);
+    const r=await sb.functions.invoke('scoreboard-ocr',{body:{image:img,media_type:'image/jpeg',nicks:roster.map(p=>p.nick),map_name:mp&&mp.m||''}});
+    sbz(false);
+    if(r.error||!r.data||r.data.error)return se(await fnError(r.error||new Error(r.data&&r.data.error||'Пустой ответ')));
+    const rows=r.data.players||[],ids=assign(rows,roster);
+    sr2({map_score:r.data.map_score,notes:r.data.notes,rows:rows.map((x,i)=>({pid:ids[i]==null?'':String(ids[i]),nick:x.nick,k:x.k==null?'':String(x.k),d:x.d==null?'':String(x.d),a:x.a==null?'':String(x.a),adr:x.adr==null?'':String(x.adr),kast:x.kast==null?'':String(x.kast),hs:x.hs==null?'':String(x.hs)}))})};
+  const upd=(i,k,v)=>sr2(o=>({...o,rows:o.rows.map((x,j)=>j===i?{...x,[k]:v.replace(',','.')}:x)}));
+  const rs=res?res.rows:[],used=rs.filter(x=>x.pid),dup=used.filter((x,i)=>used.findIndex(y=>y.pid===x.pid)!==i),un=rs.filter(x=>!x.pid);
+  const sum=f=>used.reduce((a,x)=>a+(+x[f]||0),0),sk=sum('k'),sd=sum('d'),warns=[];
+  if(res){
+    if(dup.length)warns.push('Один игрок выбран в нескольких строках: '+[...new Set(dup.map(x=>(roster.find(p=>String(p.id)===x.pid)||{}).nick))].join(', '));
+    if(un.length)warns.push('Не сопоставлены ('+un.length+'): '+un.map(x=>x.nick).join(', ')+' — выберите игрока справа или оставьте строку пропущенной');
+    if(used.length&&Math.abs(sk-sd)>Math.max(6,sk*.12))warns.push('Сумма убийств ('+sk+') заметно отличается от суммы смертей ('+sd+'): возможно, цифра прочитана неверно — сверьтесь со скриншотом');
+    if(res.map_score&&mp&&mp.a!=null&&!((res.map_score[0]===mp.a&&res.map_score[1]===mp.b)||(res.map_score[0]===mp.b&&res.map_score[1]===mp.a)))warns.push('Счёт на скриншоте ('+res.map_score.join(':')+') не совпадает со счётом карты в матче ('+mp.a+':'+mp.b+'): проверьте, что выбрана нужная карта');
+    if(rs.some(x=>x.pid&&COLS.some(([f])=>x[f]==='')))warns.push('У части строк нет некоторых колонок (на скриншоте их не было): они останутся пустыми');
+    if(res.notes)warns.push('ИИ: '+res.notes)}
+  const apply=()=>{
+    if(dup.length)return note('Исправьте дубли: один игрок в нескольких строках',1);
+    if(!used.length)return note('Не выбрано ни одного игрока',1);
+    const v={};used.forEach(x=>{v[x.pid]={k:x.k,d:x.d,a:x.a,adr:x.adr,kast:x.kast,hs:x.hs}});onApply(v);sr2(null);si('')};
+  return html`<details class="pm-ocr" open=${!!(img||res)} onPaste=${onPaste}><summary>Распознать скриншот (ИИ)</summary>
+<p class="hint">Загрузите или вставьте (Ctrl+V) скриншот итоговой таблицы карты ${mp?html`<b>${mp.m}</b>`:null}. ИИ прочитает ники, K, D, A, ADR, KAST и HS, сайт сопоставит их с игроками команд. Рейтинг посчитается автоматически. Результат сначала попадёт в таблицу ниже — проверьте его и нажмите «Сохранить карту».</p>
+<div class="ocr-row"><label class="b g">${img?'Заменить скриншот':'Выбрать скриншот'}<input type="file" accept="image/*" hidden onChange=${e=>{load(e.target.files[0]);e.target.value=''}}/></label>${img&&html`<button class="b" disabled=${bz} onClick=${run}>${bz?'Распознаю…':res?'Распознать заново':'Распознать'}</button>`}${img&&!bz&&html`<button class="b g" onClick=${()=>{si('');sr2(null);se('')}}>Убрать</button>`}</div>
+${err&&html`<div class="warn">${err}</div>`}
+${img&&html`<div class="ocr-prev"><img src=${img} alt="скриншот"/></div>`}
+${res&&html`<div class="ocr-res"><table><thead><tr><th>Ник на скриншоте</th>${COLS.map(([f,l])=>html`<th key=${f}>${l}</th>`)}<th>Игрок на сайте</th></tr></thead><tbody>${rs.map((x,i)=>html`<tr key=${i} class=${x.pid?'':'skip'}><td><b>${x.nick}</b></td>${COLS.map(([f])=>html`<td key=${f}><input class="sm" inputMode="decimal" value=${x[f]} onInput=${e=>upd(i,f,e.target.value)}/></td>`)}<td><select value=${x.pid} onChange=${e=>upd(i,'pid',e.target.value)}><option value="">— пропустить —</option>${roster.map(p=>html`<option key=${p.id} value=${p.id}>${team(p.team).tag} · ${p.nick}${p.sub?' (запас)':''}</option>`)}</select></td></tr>`)}</tbody></table>
+${warns.length>0&&html`<ul class="ocr-w">${warns.map((w,i)=>html`<li key=${i}>${w}</li>`)}</ul>`}
+<div class="sv"><button class="b" onClick=${apply}>Внести в таблицу (${used.length})</button><button class="b g" onClick=${()=>sr2(null)}>Отмена</button></div></div>`}</details>`};
 export const PMapsEd=({reload,note})=>{
   const [mid,sm]=useState(null),[mi,smi]=useState(1),[q,sq]=useState(''),[rows,sr]=useState({}),[bz,sb2]=useState(false),[paste,sp]=useState(''),[ver,sv]=useState(0);
   const list=MS.filter(m=>m.a!=null&&m.b!=null&&m.st!=='up').slice().sort((a,b)=>b.ts-a.ts||b.id-a.id).filter(m=>!q||label(m).toLowerCase().includes(q.toLowerCase()));
@@ -52,6 +102,7 @@ export const PMapsEd=({reload,note})=>{
 ${m?html`<div class="pm-hd"><b>${team(m.a).name} ${m.s1}:${m.s2} ${team(m.b).name}</b><a class="ap-lk" href=${'#/match/'+m.id} target="_blank" rel="noopener noreferrer">страница матча</a></div>
 <div class="tabs ad-tabs">${Array.from({length:nMaps},(_,i)=>i+1).map(i=>{const mm=m.maps[i-1],has=pmOf(m.id,i).length;return html`<button key=${i} class=${mi===i?'on':''} onClick=${()=>smi(i)}>Карта ${i}${mm?' · '+mm.m+(mm.a!=null?' '+mm.a+':'+mm.b:''):''}<em>${has?'✓ '+has:'—'}</em></button>`})}</div>
 ${rn>0?'':html`<div class="warn">У этой карты нет счёта в матче — рейтинг автоматически не посчитается, и при сводке карты будут учтены с равным весом. Внесите счёт карты в матче (вкладка «Матчи», поле «Карты»), либо введите рейтинг вручную.</div>`}
+<${ScoreOcr} roster=${roster} m=${m} mi=${mi} mp=${mp} note=${note} onApply=${v=>{sr(o=>{const n={...o};Object.entries(v).forEach(([pid,x])=>{n[pid]={k:'',d:'',a:'',adr:'',kast:'',hs:'',...(n[pid]||{}),...x,rt:''}});return n});note('Статистика внесена в таблицу — проверьте и нажмите «Сохранить карту»')}}/>
 <div class="pm-two">${T(m.a)}${T(m.b)}</div>
 <details class="pm-paste"><summary>Быстрая вставка таблицы</summary><p class="hint">Строка на игрока: ник K D A ADR KAST HS [Rating]. Например: <code>s1mple 22 14 3 85.2 78 45</code></p><textarea rows="6" value=${paste} onInput=${e=>sp(e.target.value)} placeholder="s1mple 22 14 3 85.2 78 45"></textarea><button class="b g" onClick=${doPaste} disabled=${!paste.trim()}>Заполнить таблицу</button></details>
 <div class="sv"><button class="b" disabled=${bz} onClick=${save}>${bz?'Сохранение…':'Сохранить карту '+mi}</button></div>`:html`<p class="hint">Выберите матч, чтобы внести статистику по его картам.</p>`}</div>`};

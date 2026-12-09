@@ -19,7 +19,7 @@ const useRows=(table,reloadKey)=>{
     const nick={},prof={};(p.data||[]).forEach(x=>{nick[x.id]=x.nick;prof[x.id]=x});ss({rows:a.data,nick,prof,err:''})};
   useEffect(()=>{load()},[reloadKey]);return [s,load]};
 
-const Filter=({cur,on,rows})=>html`<div class="tabs ad-tabs">${FILTERS.map(([k,l])=>html`<button key=${k} class=${cur===k?'on':''} onClick=${()=>on(k)}>${l}<em>${rows.filter(r=>inF(k,r)).length}</em></button>`)}</div>`;
+const Filter=({cur,on,rows})=>html`<div class="apf">${FILTERS.map(([k,l])=>html`<button type="button" key=${k} class=${'apf-b'+(cur===k?' on':'')} onClick=${()=>on(k)}>${l}<em>${rows.filter(r=>inF(k,r)).length}</em></button>`)}</div>`;
 
 /* ---------- заявки команд ---------- */
 const lc=v=>String(v==null?'':v).toLowerCase();
@@ -31,7 +31,7 @@ const REASONS=['Логотип не подходит (фон, качество �
 const whoLine=(prof,uid)=>{const p=prof[uid];return p?(p.nick||'—')+(p.pid?' · ID '+p.pid:''):'—'};
 
 export const TeamApps=({D,reload,note})=>{
-  const [s,load]=useRows('team_apps'),[f,sf]=useState('pending'),[q,sq]=useState(''),[so,sso]=useState('new'),[open,sopen]=useState(null);
+  const [s,load]=useRows('team_apps'),[f,sf]=useState('all'),[q,sq]=useState(''),[so,sso]=useState('new'),[open,sopen]=useState(null);
   if(s.rows===null)return html`<div><h1>Заявки команд</h1><p class="hint">Загрузка…</p></div>`;
   if(s.err)return html`<div><h1>Заявки команд</h1><div class="warn">${s.err}</div></div>`;
   const hay=r=>lc([r.name,r.tag,r.cc,r.coach,r.about,whoLine(s.prof,r.uid),...plOf(r).map(p=>[p.nick,p.name,p.steam,p.role].join(' '))].join(' '));
@@ -46,11 +46,11 @@ export const TeamApps=({D,reload,note})=>{
   return html`<div><h1>Заявки команд</h1><p class="hint">Заявки со страницы «Регистрация команды». Откройте заявку: там вся анкета, проверка данных перед одобрением, заметки для админов. Одобрение создаёт команду и игроков (основа и запасные), отклонение — с причиной, которую увидит заявитель.</p>
 <${Filter} cur=${f} on=${sf} rows=${s.rows}/>
 <div class="tools"><input class="srch" placeholder="Поиск: команда, тег, тренер, ник игрока, Steam ID, заявитель…" value=${q} onInput=${e=>sq(e.target.value)}/><select value=${so} onChange=${e=>sso(e.target.value)}><option value="new">Сначала новые</option><option value="old">Сначала старые</option><option value="name">По названию</option><option value="elo">По AVG ELO</option></select><button class="b g" onClick=${load}>Обновить</button><button class="b g" disabled=${!list.length} onClick=${csv}>Скачать CSV</button><span class="hint">Показано ${list.length} из ${s.rows.length}</span></div>
-<table class="apl"><thead><tr><th>№</th><th>Дата</th><th>Команда</th><th>Состав</th><th>Тренер</th><th>ELO</th><th>Подал</th><th>Данные</th><th>Статус</th><th></th></tr></thead><tbody>${list.map(r=>{const P=plOf(r),n=wcount(r);
+<div class="apl-w2"><table class="apl"><thead><tr><th>№</th><th>Дата</th><th>Команда</th><th>Состав</th><th>Тренер</th><th>ELO</th><th>Подал</th><th>Данные</th><th>Статус</th><th></th></tr></thead><tbody>${list.map(r=>{const P=plOf(r),n=wcount(r);
 return html`<tr key=${r.id} class=${'apl-r '+r.status} onDoubleClick=${()=>sopen(r.id)}><td>${r.id}</td><td>${fmt(r.created_at)}</td>
 <td class="apl-t"><span class="chk apl-lg">${r.logo&&html`<img src=${r.logo} alt=""/>`}</span><span><b>${r.name}</b> <span class="hint">[${r.tag}]</span> <${Flag} cc=${r.cc}/> <small class="hint">${r.cc}</small>${r.about&&html`<small class="apl-ab">${r.about.length>90?r.about.slice(0,90)+'…':r.about}</small>`}</span></td>
 <td><b>${P.filter(p=>!p.sub).length}</b>+${P.filter(p=>p.sub).length}<small class="apl-ab">${P.slice(0,5).map(p=>p.nick).join(', ')}${P.length>5?'…':''}</small></td><td>${r.coach||'—'}</td><td>${r.elo||'—'}</td><td>${whoLine(s.prof,r.uid)}</td>
-<td>${n>0?html`<span class="apl-w" title="Замечания к данным">⚠ ${n}</span>`:html`<span class="apl-g">✓</span>`}</td><td><${Status} s=${r.status}/>${r.status==='rejected'&&r.reason&&html`<small class="apl-ab">${r.reason}</small>`}</td><td class="act"><button class="b" onClick=${()=>sopen(r.id)}>Открыть</button></td></tr>`})}</tbody></table>${!list.length&&html`<p class="hint">Заявок по этому фильтру нет.</p>`}</div>`};
+<td>${n>0?html`<span class="apl-w" title="Замечания к данным">⚠ ${n}</span>`:html`<span class="apl-g">✓</span>`}</td><td><${Status} s=${r.status}/>${r.status==='rejected'&&r.reason&&html`<small class="apl-ab">${r.reason}</small>`}</td><td class="act"><button class="b" onClick=${()=>sopen(r.id)}>Открыть</button></td></tr>`})}</tbody></table></div>${!list.length&&html`<p class="hint">Заявок по этому фильтру нет.</p>`}</div>`};
 
 /* проверка заявки перед одобрением: ok / warn / bad */
 const runChecks=(a,x,rows,D,steam)=>{
@@ -129,7 +129,7 @@ ${rej&&html`<div class="ad-rej"><label>Причина отклонения (ув
 
 /* ---------- заявки на турниры ---------- */
 export const TourRegs=({D,reload,note})=>{
-  const [s,load]=useRows('tour_regs'),[f,sf]=useState('pending'),[tr,st]=useState(''),[q,sq]=useState(''),[bz,sb2]=useState(0),[rej,sr]=useState(null),[why,sw]=useState('');
+  const [s,load]=useRows('tour_regs'),[f,sf]=useState('all'),[tr,st]=useState(''),[q,sq]=useState(''),[bz,sb2]=useState(0),[rej,sr]=useState(null),[why,sw]=useState('');
   if(s.rows===null)return html`<div><h1>Заявки на турниры</h1><p class="hint">Загрузка…</p></div>`;
   if(s.err)return html`<div><h1>Заявки на турниры</h1><div class="warn">${s.err}</div></div>`;
   const T=id=>D.teams.find(x=>x.id===id),O=id=>D.tournaments.find(x=>x.id===id),roster=id=>(D.players||[]).filter(p=>p.team===id);
@@ -140,10 +140,10 @@ export const TourRegs=({D,reload,note})=>{
   const reopen=async r=>{if(!confirm('Вернуть заявку на рассмотрение?'))return;const e=await sb.from('tour_regs').update({status:'pending',reason:null,reviewed_at:null,reviewed_by:null}).eq('id',r.id);if(e.error)return note('Ошибка: '+e.error.message,1);load()};
   return html`<div><h1>Заявки на турниры</h1><p class="hint">Команды, подавшие заявку на участие со страницы турнира. После одобрения команда автоматически появляется в «Участниках турнира» (там же задаются посев и группа).</p>
 <${Filter} cur=${f} on=${sf} rows=${s.rows}/><div class="tools"><input class="srch" placeholder="Поиск: команда, тренер, игрок, турнир, заявитель…" value=${q} onInput=${e=>sq(e.target.value)}/><select value=${tr} onChange=${e=>st(e.target.value)}><option value="">Все турниры</option>${D.tournaments.map(o=>html`<option key=${o.id} value=${o.id}>${o.n}</option>`)}</select><button class="b g" onClick=${load}>Обновить</button><span class="hint">Показано ${list.length} из ${s.rows.length}</span></div>
-<table class="apl"><thead><tr><th>№</th><th>Дата</th><th>Турнир</th><th>Команда</th><th>Состав</th><th>Подал</th><th>Статус</th><th></th></tr></thead><tbody>${list.map(r=>{const t=T(r.team),o=O(r.tour),pl=t?roster(t.id):[];return html`<tr key=${r.id} class=${'apl-r '+r.status}><td>${r.id}</td><td>${fmt(r.created_at)}</td><td>${o?o.n:'#'+r.tour}</td>
+<div class="apl-w2"><table class="apl"><thead><tr><th>№</th><th>Дата</th><th>Турнир</th><th>Команда</th><th>Состав</th><th>Подал</th><th>Статус</th><th></th></tr></thead><tbody>${list.map(r=>{const t=T(r.team),o=O(r.tour),pl=t?roster(t.id):[];return html`<tr key=${r.id} class=${'apl-r '+r.status}><td>${r.id}</td><td>${fmt(r.created_at)}</td><td>${o?o.n:'#'+r.tour}</td>
 <td class="apl-t"><span class="chk apl-lg">${t&&t.logo&&html`<img src=${t.logo} alt=""/>`}</span><span><b>${t?t.name:'#'+r.team}</b>${t&&html` <span class="hint">[${t.tag}]</span> <${Flag} cc=${t.cc}/>`}<small class="apl-ab">${t&&t.coach?'Тренер: '+t.coach+' · ':''}${t&&t.elo?'ELO '+t.elo:''}</small></span></td>
 <td><b>${pl.filter(p=>!+p.sub).length}</b>+${pl.filter(p=>+p.sub).length}<small class="apl-ab">${pl.slice(0,6).map(p=>p.nick).join(', ')}</small></td><td>${whoLine(s.prof,r.uid)}</td><td><${Status} s=${r.status}/>${r.reason&&html`<small class="apl-ab">${r.reason}</small>`}</td>
-<td class="act">${r.status==='pending'?(rej===r.id?html`<span class="ad-inl"><input placeholder="Причина" value=${why} onInput=${e=>sw(e.target.value)}/><button class="b d" disabled=${bz===r.id} onClick=${()=>no(r)}>Отклонить</button><button class="b g" onClick=${()=>sr(null)}>×</button></span>`:html`<button class="b ad-ok" disabled=${bz===r.id} onClick=${()=>ok(r)}>Одобрить</button><button class="b d" onClick=${()=>{sr(r.id);sw('')}}>Отклонить…</button>`):html`${r.status==='rejected'&&html`<button class="b g" onClick=${()=>reopen(r)}>Вернуть</button>`}<button class="b g" onClick=${()=>del(r)}>Удалить</button>`}</td></tr>`})}</tbody></table>${!list.length&&html`<p class="hint">Заявок по этому фильтру нет.</p>`}</div>`};
+<td class="act">${r.status==='pending'?(rej===r.id?html`<span class="ad-inl"><input placeholder="Причина" value=${why} onInput=${e=>sw(e.target.value)}/><button class="b d" disabled=${bz===r.id} onClick=${()=>no(r)}>Отклонить</button><button class="b g" onClick=${()=>sr(null)}>×</button></span>`:html`<button class="b ad-ok" disabled=${bz===r.id} onClick=${()=>ok(r)}>Одобрить</button><button class="b d" onClick=${()=>{sr(r.id);sw('')}}>Отклонить…</button>`):html`${r.status==='rejected'&&html`<button class="b g" onClick=${()=>reopen(r)}>Вернуть</button>`}<button class="b g" onClick=${()=>del(r)}>Удалить</button>`}</td></tr>`})}</tbody></table></div>${!list.length&&html`<p class="hint">Заявок по этому фильтру нет.</p>`}</div>`};
 
 /* ---------- карты для сравнения команд (единый список) ---------- */
 export const MapCmp=({D,reload,note})=>{

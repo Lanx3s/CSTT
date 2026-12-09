@@ -10,7 +10,7 @@ import {MapCompare} from '../components/MapCompare.js';
 import {winner,h2h,byRecent,byTime,f2} from '../lib/calc.js';
 import {Box,Empty,TeamLogo,Flag,Bm,Rt,mapBg,flagSrc,MapTile,TourLogo,Chip,Row,PlayerPic,Tabs,FlowRows} from '../components/common.js';
 
-const Side=({id,right,sc,cl})=>{const T=team(id),inner=html`<${F}><span class="mt-lg"><${TeamLogo} x=${T} s=${92}/></span><b class="nm" title=${T.name}>${T.name}</b>${sc!=null?html`<b class=${'hx-sc '+(cl||'')}>${sc}</b>`:null}<span class="sb"><${Flag} x=${T}/>${T.rank?html`<em>#${T.rank}</em>`:''}</span><//>`;
+const Side=({id,right,sc,cl})=>{const T=team(id),inner=html`<${F}><span class="mt-lg"><${TeamLogo} x=${T} s=${92}/></span><b class="nm" title=${T.name}>${T.name}</b>${sc!=null?html`<b class=${'hx-sc '+(cl||'')}>${sc}</b>`:html`<b class="hx-sc ph">\u00a0</b>`}<span class="sb"><${Flag} x=${T}/>${T.rank?html`<em>#${T.rank}</em>`:html`<em>\u00a0</em>`}</span><//>`;
   return T.tbd?html`<div class=${'mteam '+(right?'r':'')}>${inner}</div>`:html`<a class=${'mteam '+(right?'r':'')} href=${'#/team/'+T.id}>${inner}</a>`};
 
 /* карты матча: одна карта — одна строка (№ · карта · кто выбрал · счёт с полоской · половины) */
@@ -22,9 +22,17 @@ const MapRow=({x,i,m,pk})=>{
 <span class="mr-n">${i+1}</span>
 <div class="mr-map" style=${mapBg(x.m,.4)}><b>${x.m}</b></div>
 <div class="mr-p">${pick}</div>
-${has?html`<div class="mr-sc"><span class="mr-tm"><${TeamLogo} x=${A} s=${22}/><em>${A.tag}</em></span><b class=${'mr-s'+(wa?' w':wb?' l':'')}>${x.a}</b><span class="mr-bar"><i style=${{flexGrow:Math.max(x.a,.4),background:A.col||'#5b6b82'}}></i><i style=${{flexGrow:Math.max(x.b,.4),background:B.col||'#5b6b82'}}></i></span><b class=${'mr-s'+(wb?' w':wa?' l':'')}>${x.b}</b><span class="mr-tm r"><em>${B.tag}</em><${TeamLogo} x=${B} s=${22}/></span></div>`:html`<div class="mr-sc wait"><span>${t('mapWait')}</span></div>`}
+${has?html`<div class="mr-sc"><span class="mr-tm"><${TeamLogo} x=${A} s=${22}/><em>${A.tag}</em></span><span class="mr-v"><b class=${'mr-s'+(wa?' w':wb?' l':'')}>${x.a}</b><i>:</i><b class=${'mr-s'+(wb?' w':wa?' l':'')}>${x.b}</b></span><span class="mr-tm r"><em>${B.tag}</em><${TeamLogo} x=${B} s=${22}/></span></div>`:html`<div class="mr-sc wait"><span>${t('mapWait')}</span></div>`}
 <div class="mr-h">${x.live?html`<span class="live">LIVE</span>`:h||html`<i class="mu">—</i>`}</div></div>`};
 const MapRows=({items,m,pk})=>{const ru=lang==='ru';return html`<div class="mrs"><div class="mr-hd"><span>#</span><span>${t('map')}</span><span>${t('pick')}</span><span class="c">${ru?'Счёт':'Score'}</span><span>${t('halves')}</span></div>${items.map(([x,i])=>html`<${MapRow} key=${i} x=${x} i=${i} m=${m} pk=${pk}/>`)}</div>`};
+
+/* карты, которые ещё не выбраны: те же строки, что и у сыгранных, но в спокойном «ожидающем» виде */
+const MapHd=()=>{const ru=lang==='ru';return html`<div class="mr-hd"><span>#</span><span>${t('map')}</span><span>${t('pick')}</span><span class="c">${ru?'Счёт':'Score'}</span><span>${t('halves')}</span></div>`};
+const SlotRows=({idx,decider})=>{const ru=lang==='ru';
+  return html`<div class="mrs"><${MapHd}/>${idx.map(i=>html`<div class="mr ph" key=${i}><span class="mr-n">${i+1}</span><div class="mr-map ph"><b>${ru?'Карта не выбрана':'Map not picked'}</b></div><div class="mr-p">${decider&&i===idx[idx.length-1]&&idx.length>1?html`<span class="mr-dc">${t('decider')}</span>`:html`<i class="mu">—</i>`}</div><div class="mr-sc"><span class="mr-tm"></span><span class="mr-v"><b class="mr-s">–</b><i>:</i><b class="mr-s">–</b></span><span class="mr-tm r"></span></div><div class="mr-h"><i class="mu">—</i></div></div>`)}</div>`};
+/* мап-пул турнира: ровная строка плашек одного размера */
+const PoolStrip=({pool})=>{const ru=lang==='ru',n=pool.length,c=n<=7?n:4;
+  return html`<div class="mps-w"><div class="mps-h"><span>${t('mappool')}</span><em>${n}</em></div><div class="mps" style=${{'--c':c}}>${pool.map(p=>html`<div class="mps-t" key=${p} style=${mapBg(p,.3)}><b>${p}</b></div>`)}</div></div>`};
 
 /* плашка матчрума: ссылка на лобби матча на FASTCUP / Cybershoke / другой площадке */
 const Matchroom=({room,m})=>{
@@ -72,10 +80,10 @@ export const Match=({id})=>{
 <div class="mh-main"><${Side} id=${m.a} sc=${m.st==='up'?null:m.s1} cl=${f?(w===m.a?'w':w===m.b?'l':''):''}/>
 <div class="mcenter"><div class=${'hx-time'+(m.tm?'':' nd')}>${m.tm||m.d||'—'}</div>${m.tm&&m.d&&html`<div class="hx-date">${m.d}</div>`}${R&&html`<a class="hx-ev" href=${'#/tournament/'+R.id}>${R.n}</a>`}<div class=${'hx-st '+m.st}>${m.st==='live'?'● LIVE':f?t('finished'):'BO'+m.bo}</div>${m.st!=='up'&&html`<span class="bo">BO${m.bo}</span>`}</div>
 <${Side} id=${m.b} right=${1} sc=${m.st==='up'?null:m.s2} cl=${f?(w===m.b?'w':w===m.a?'l':''):''}/></div>
-${(m.note||(f&&w!=null))&&html`<div class="mh-note">${m.note}${f&&w!=null&&html`<${F}> <b>${team(w).name}</b> ${t('winner').toLowerCase()}<//>`}</div>`}</section>
+${m.note&&html`<div class="mh-note">${m.note}</div>`}</section>
 ${room&&html`<${Matchroom} room=${room} m=${m}/>`}
 <div class="mgrid2"><div class="col">
-<${Box} h=${t('maps')} right=${f&&m.maps.length?html`<span class="hint">${t('mapsPlayed')}: ${m.maps.length}</span>`:null}>${slots.length?html`<${F}>${filled.length>0&&html`<${MapRows} items=${filled} m=${m} pk=${pk}/>`}${free.length>0&&html`<div class="mslots"><span class="mslots-l">${filled.length?t('moreMaps'):t('noMapsYet')}</span>${free.map(i=>html`<span class="mslot" key=${i}>${t('map')} ${i+1}<em>TBD</em></span>`)}</div>`}<//>`:html`<${Empty} text=${t('noMapsYet')} icon="🗺"/>`}${!m.maps.length&&pool.length>0&&html`<div class="poolrow"><small>${t('mappool')}</small><div>${pool.map(p=>html`<${MapTile} key=${p} name=${p} cls="sm"/>`)}</div></div>`}<//>
+<${Box} h=${t('maps')} right=${f&&m.maps.length?html`<span class="hint">${t('mapsPlayed')}: ${m.maps.length}</span>`:!m.maps.length?html`<span class="hint">BO${m.bo}</span>`:null}>${slots.length?html`<${F}>${filled.length>0&&html`<${MapRows} items=${filled} m=${m} pk=${pk}/>`}${free.length>0&&(filled.length?html`<div class="mslots"><span class="mslots-l">${t('moreMaps')}</span>${free.map(i=>html`<span class="mslot" key=${i}>${t('map')} ${i+1}<em>TBD</em></span>`)}</div>`:html`<${SlotRows} idx=${free} decider=${m.bo%2===1&&m.bo>1}/>`)}<//>`:html`<${Empty} text=${t('noMapsYet')} icon="🗺"/>`}${!m.maps.length&&pool.length>0&&html`<${PoolStrip} pool=${pool}/>`}<//>
 <${Compare} m=${m}/>
 <${Lineups} m=${m}/>
 <${Veto} m=${m}/>

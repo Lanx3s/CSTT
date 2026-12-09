@@ -660,3 +660,19 @@ create table if not exists team_app_notes(
   note text, updated_at timestamptz default now());
 alter table team_app_notes enable row level security;
 drop policy if exists "tan adm" on team_app_notes; create policy "tan adm" on team_app_notes for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+/* ---------- v8.1: администратор пишет пользователю от имени поддержки ---------- */
+create or replace function public.support_admin_start(p_uid uuid,p_subject text,p_category text,p_body text) returns bigint language plpgsql security definer set search_path=public as $$
+declare me uuid:=auth.uid(); sj text:=btrim(coalesce(p_subject,'')); bd text:=btrim(coalesce(p_body,'')); cat text:=coalesce(nullif(p_category,''),'other'); tid bigint;
+begin
+  if not public.is_admin() then raise exception 'Нет прав администратора'; end if;
+  if not exists(select 1 from auth.users where id=p_uid) then raise exception 'Пользователь не найден'; end if;
+  if char_length(sj) not between 3 and 80 then raise exception 'Тема: от 3 до 80 символов'; end if;
+  if cat not in ('team','tour','account','bug','other') then raise exception 'Выберите категорию'; end if;
+  if char_length(bd) not between 1 and 2000 then raise exception 'Сообщение: от 1 до 2000 символов'; end if;
+  insert into support_threads(uid,subject,category,last_from,last_body,user_unread,assignee) values(p_uid,sj,cat,'admin',left(bd,140),true,me) returning id into tid;
+  insert into support_messages(thread,uid,role,body) values(tid,me,'admin',bd);
+  return tid;
+end $$;
+grant execute on function public.support_admin_start(uuid,text,text,text) to authenticated;
+
