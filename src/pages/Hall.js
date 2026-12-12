@@ -15,7 +15,7 @@ const endTs=o=>{const re=/(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?/g,s=String(o.d||'')
 export const yearOf=o=>{const m=String(o.d||'').match(/20\d\d/g);return m?m[m.length-1]:''};
 export const editions=()=>TR.filter(o=>o.s==='fin'&&o.winner!=null).map(o=>({o,w:team(o.winner)})).filter(e=>!e.w.tbd).sort((a,b)=>endTs(b.o)-endTs(a.o)||b.o.id-a.o.id);
 
-const details=e=>{
+export const details=e=>{
   const {o,w}=e,tr=TROPH.find(x=>x.tour===o.id&&x.team===w.id);
   const ids=a=>(a||[]).map(player).filter(Boolean);
   const roster=tr&&tr.pl.length?ids(tr.pl):w.pl.slice(0,5),subs=tr&&(tr.pl.length||tr.subs.length)?ids(tr.subs):(w.subs||[]).slice(0,3);
@@ -23,13 +23,13 @@ const details=e=>{
   const mine=MS.filter(m=>m.tour===o.id&&m.st==='fin'&&m.s1!==m.s2&&(m.a===w.id||m.b===w.id)).sort((x,y)=>((x.ts||0)-(y.ts||0))||(x.id-y.id));
   const W=mine.filter(m=>(m.s1>m.s2?m.a:m.b)===w.id).length,fin=mine.filter(m=>m.stage==='Grand Final').pop()||mine[mine.length-1]||null;
   let f=null;if(fin){const sd=fin.a===w.id,op=sd?fin.b:fin.a;f={my:sd?fin.s1:fin.s2,op:sd?fin.s2:fin.s1,opp:op!=null?team(op):null,id:fin.id}}
-  return {tr,roster,subs,coach,W,L:mine.length-W,f,prize:(tr&&tr.prize)||(o.prizes[0]&&o.prizes[0][1])||'',mvp:o.mvp!=null?player(o.mvp):null,year:yearOf(o)}};
+  return {tr,roster,subs,coach,W,L:mine.length-W,f,prize:(tr&&tr.prize)||(o.prizes[0]&&o.prizes[0][1])||'',mvp:o.mvp!=null?player(o.mvp):null,year:(tr&&tr.year&&String(tr.year).trim())||yearOf(o)}};
 
 const wins=(n,ru)=>ru?(n%10===1&&n%100!==11?'победа':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'победы':'побед'):(n===1?'win':'wins');
 const money=s=>{const n=Number(String(s).replace(/[^\d.]/g,''));return isFinite(n)?n:0};
 
 /* ---------- золотой кубок (если у турнира нет своего фото кубка) ---------- */
-const Cup=({big})=>html`<svg class=${'hl-cupsvg'+(big?' big':'')} viewBox="0 0 200 270" aria-hidden="true">
+export const Cup=({big})=>html`<svg class=${'hl-cupsvg'+(big?' big':'')} viewBox="0 0 200 270" aria-hidden="true">
 <defs><linearGradient id="hg1" x1="0" x2="1"><stop offset="0" stop-color="#8a6516"/><stop offset=".22" stop-color="#f6e08b"/><stop offset=".5" stop-color="#d4af37"/><stop offset=".78" stop-color="#fff1b0"/><stop offset="1" stop-color="#8a6516"/></linearGradient>
 <linearGradient id="hg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#7a5710"/></linearGradient>
 <linearGradient id="hg3" x1="0" x2="1"><stop offset="0" stop-color="#5a0b10"/><stop offset=".5" stop-color="#d4141c"/><stop offset="1" stop-color="#5a0b10"/></linearGradient></defs>
@@ -68,23 +68,25 @@ const Sparks=({burst,anchor})=>{
 
 /* ---------- редактор чемпионского состава (только администратор): основа, запасные, тренер ---------- */
 const SquadEditor=({e,d,onDone})=>{
-  const ru=lang==='ru',[m,sm]=useState(d.roster.map(p=>p.id)),[sb2,ssb]=useState(d.subs.map(p=>p.id)),[co,sco]=useState(d.coach||''),[add,sad]=useState(''),[bz,sbz]=useState(false),[err,se]=useState('');
+  const ru=lang==='ru',[m,sm]=useState(d.roster.map(p=>p.id)),[sb2,ssb]=useState(d.subs.map(p=>p.id)),[co,sco]=useState(d.coach||''),[bg,sbg]=useState((d.tr&&d.tr.bg)||''),[yr,syr]=useState(d.year||''),[add,sad]=useState(''),[bz,sbz]=useState(false),[err,se]=useState('');
   const P=id=>player(id),all=[...PL].sort((a,b)=>a.nick.localeCompare(b.nick)),used=new Set([...m,...sb2]);
   const chip=(id,grp)=>{const p=P(id);return p?html`<span class="se-c" key=${id}><${PlayerPic} p=${p}/><b>${p.nick}</b><button type="button" title=${grp==='m'?'В запасные':'В основу'} onClick=${()=>{if(grp==='m'){sm(m.filter(x=>x!==id));ssb([...sb2,id])}else{ssb(sb2.filter(x=>x!==id));sm([...m,id])}}}>${grp==='m'?'↓':'↑'}</button><button type="button" title="Убрать" onClick=${()=>{grp==='m'?sm(m.filter(x=>x!==id)):ssb(sb2.filter(x=>x!==id))}}>×</button></span>`:null};
   const save=async()=>{
-    sbz(true);se('');const o={pl:m.join(', ')||null,subs:sb2.join(', ')||null,coach:co.trim()||null};
+    sbz(true);se('');const o={pl:m.join(', ')||null,subs:sb2.join(', ')||null,coach:co.trim()||null,year:yr.trim()||null};
     let r;if(d.tr)r=await sb.from('trophies').update(o).eq('id',d.tr.id).select().maybeSingle();
-    else r=await sb.from('trophies').insert({team:e.w.id,tour:e.o.id,title:e.o.n,place:ru?'1 место':'1st place',year:d.year||null,...o}).select().maybeSingle();
+    else r=await sb.from('trophies').insert({team:e.w.id,tour:e.o.id,title:e.o.n,place:ru?'1 место':'1st place',...o}).select().maybeSingle();
     sbz(false);
     if(r.error)return se(r.error.message+(/column|schema/i.test(r.error.message)?' — выполните обновлённый supabase/schema.sql':''));
-    if(d.tr){d.tr.pl=[...m];d.tr.subs=[...sb2];d.tr.coach=co.trim()}else if(r.data)TROPH.push({id:r.data.id,team:e.w.id,tour:e.o.id,title:e.o.n,place:'1',year:d.year||'',prize:'',img:null,pl:[...m],subs:[...sb2],coach:co.trim()});
+    if(d.tr){d.tr.pl=[...m];d.tr.subs=[...sb2];d.tr.coach=co.trim();d.tr.year=yr.trim()}else if(r.data)TROPH.push({id:r.data.id,team:e.w.id,tour:e.o.id,title:e.o.n,place:'1',year:yr.trim(),prize:'',img:null,pl:[...m],subs:[...sb2],coach:co.trim(),bg:bg.trim()});
     onDone()};
   return html`<div class="se"><div class="se-h"><b>${ru?'Чемпионский состав':'Champion squad'}</b><span>${e.w.name} · ${e.o.n}</span></div>
 <div class="se-g"><small>${ru?'Основной состав':'Main roster'}</small><div class="se-r">${m.map(id=>chip(id,'m'))}${!m.length&&html`<i>${ru?'пусто':'empty'}</i>`}</div></div>
 <div class="se-g"><small>${ru?'Запасные':'Substitutes'}</small><div class="se-r">${sb2.map(id=>chip(id,'s'))}${!sb2.length&&html`<i>${ru?'пусто':'empty'}</i>`}</div></div>
 <div class="se-f"><select value=${add} onChange=${ev=>sad(ev.target.value)}><option value="">${ru?'Добавить игрока…':'Add player…'}</option>${all.filter(p=>!used.has(p.id)).map(p=>html`<option key=${p.id} value=${p.id}>${p.nick}${p.team!=null?' · '+team(p.team).tag:''}</option>`)}</select>
 <button type="button" disabled=${!add} onClick=${()=>{sm([...m,+add]);sad('')}}>${ru?'В основу':'To main'}</button><button type="button" disabled=${!add} onClick=${()=>{ssb([...sb2,+add]);sad('')}}>${ru?'В запас':'To subs'}</button></div>
+<label class="se-co"><small>${ru?'Год на фоне и во вкладке':'Year in the background and tab'}</small><input maxLength="8" placeholder=${ru?'Например: 2026':'e.g. 2026'} value=${yr} onInput=${ev=>syr(ev.target.value)}/></label>
 <label class="se-co"><small>${ru?'Тренер':'Coach'}</small><input maxLength="40" placeholder=${ru?'Никнейм или имя тренера':'Coach nickname or name'} value=${co} onInput=${ev=>sco(ev.target.value)}/></label>
+<label class="se-co"><small>${ru?'Год (или слово) на заднем плане':'Background year (or word)'}</small><input maxLength="12" placeholder=${d.year||'2026'} value=${bg} onInput=${ev=>sbg(ev.target.value)}/></label>
 ${err&&html`<div class="se-e">${err}</div>`}
 <div class="se-b"><button type="button" class="p" disabled=${bz} onClick=${save}>${bz?'…':ru?'Сохранить':'Save'}</button><button type="button" disabled=${bz} onClick=${()=>onDone(1)}>${ru?'Отмена':'Cancel'}</button></div></div>`};
 
@@ -107,7 +109,7 @@ export const Hall=({id})=>{
   const e=E[i],d=D[i],o=e.o,w=e.w,fl=d.f,swipe={onTouchStart:ev=>{tx.current=ev.touches[0].clientX},onTouchEnd:ev=>{if(tx.current==null)return;const dx=ev.changedTouches[0].clientX-tx.current;tx.current=null;if(Math.abs(dx)>50)go(i+(dx<0?1:-1))}};
   const facts=[o.d&&[ru?'Даты':'Dates',o.d],d.prize&&[ru?'Награда':'Prize',d.prize,'g'],!d.prize&&o.pr&&[ru?'Призовой фонд':'Prize pool',o.pr],fl&&[ru?'Финал':'Final',html`<span><a href=${'#/match/'+fl.id}>${fl.my}:${fl.op}</a>${fl.opp&&!fl.opp.tbd?html`<span class="hl-vs">${'\u00a0'+(ru?'против ':'vs ')+fl.opp.name}</span>`:null}</span>`],d.W>0&&[ru?'Путь':'Road',d.W+' '+wins(d.W,ru)+(d.L===0?' · '+(ru?'без поражений':'undefeated'):' · '+d.L+' '+(ru?'пор.':'losses')),d.L===0?'r':'']].filter(Boolean);
   return html`<div class="hall" style=${o.col?{'--tc':o.col}:null}>
-<div class="hl-bg" aria-hidden="true"><i class="hl-yr" key=${'y'+i}>${d.year||''}</i><i class="hl-glow a"></i><i class="hl-glow b"></i><i class="hl-slash"></i></div>
+<div class="hl-bg" aria-hidden="true"><i class="hl-yr" key=${'y'+i}>${d.bgyear||''}</i><i class="hl-glow a"></i><i class="hl-glow b"></i><i class="hl-slash"></i></div>
 <${Sparks} burst=${tick} anchor=${ped}/>
 <div class="hl-in" ...${swipe}>
 ${head}

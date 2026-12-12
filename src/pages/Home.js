@@ -5,7 +5,8 @@ import {byTime,byRecent,formOf,f2} from '../lib/calc.js';
 import {Box,Rows,TeamLogo,Bm,Empty,NewsRow,NewsMini,NewsThumb,TourLogo,tourStyle,stLabel,artBg,Flag,Rt} from '../components/common.js';
 import {GrandFinal,Socials} from '../components/Extra.js';
 import {ForumBox} from './Forum.js';
-import {editions,yearOf} from './Hall.js';
+import {HallWidget} from '../components/HallWidget.js';
+import {UpcomingBox} from '../components/Upcoming.js';
 
 const on=k=>SITE[k]!=='0';
 
@@ -22,19 +23,13 @@ const EventHero=({o})=>{
   return o.img?html`<a class="evhero img" href=${'#/tournament/'+o.id}><span class="evb" style=${{backgroundImage:'url("'+o.img+'")'}}></span><span class="evi">${info}</span></a>`:html`<a class="evhero" style=${tourStyle(o)} href=${'#/tournament/'+o.id}>${info}</a>`};
 
 
-/* золотой баннер: вход в «Зал славы» с последним чемпионом */
-const HallBanner=()=>{
-  const E=editions(),e=E[0];if(!e)return null;const ru=lang==='ru';
-  return html`<a class="hbn" href="#/hall"><span class="hbn-cup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z M5 4H3v2a3 3 0 0 0 3 3 M19 4h2v2a3 3 0 0 1-3 3 M12 13v4 M8 21h8 M10 17h4v4h-4z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
-<span class="hbn-t"><small>${ru?'Зал славы':'Hall of Fame'}</small><b>${ru?'Чемпионы турниров CSTT':'CSTT tournament champions'}</b></span>
-<span class="hbn-w"><small>${ru?'Последний чемпион':'Latest champion'}${yearOf(e.o)?' · '+yearOf(e.o):''}</small><span><${TeamLogo} x=${e.w} s=${26}/><b>${e.w.name}</b></span></span><span class="hbn-go">${ru?'Открыть зал':'Enter'} →</span></a>`};
-
 export const Home=()=>{
   const mt=mainT(),lv=MS.filter(m=>m.st==='live'),up=MS.filter(m=>m.st==='up').sort(byTime),fin=MS.filter(m=>m.st==='fin').sort(byRecent);
   if(!TR.length&&!MS.length&&!TEAMS.length)return html`<div class="bx"><${Empty} text=${t('noData')}/></div>`;
   const heroMode=SITE.hero||'news';
   return html`<div class="g3">
 <aside class="al">
+<${HallWidget}/>
 ${on('s_rank')&&html`<${Box} h=${t('rank')} href="#/rankings">${rk.slice(0,10).map(x=>html`<a class="rk1" key=${x.id} href=${'#/team/'+x.id}><span class="mu">${x.rank}</span><${TeamLogo} x=${x} s=${22}/><span class="tn">${x.name}</span><em>${x.pts}</em><i class=${x.ch>0?'up':x.ch<0?'dn':'mu'}>${x.ch>0?'▲'+x.ch:x.ch<0?'▼'+Math.abs(x.ch):'–'}</i></a>`)}<//>`}
 <a class="regbtn" href="#/apply"><i>+</i><span><b>Зарегистрировать команду</b><small>Подать заявку на профиль команды</small></span></a>
 ${on('s_ann')&&html`<${Box} h=${t('ann')} href="#/tournaments">${TR.filter(o=>o.s!=='fin').slice(0,5).map(o=>html`<a class="ev1" key=${o.id} href=${'#/tournament/'+o.id}><${TourLogo} o=${o} s=${34}/><span><b>${o.n}</b><small>${[o.d,o.pr].filter(Boolean).join(' · ')}</small></span></a>`)}${!TR.some(o=>o.s!=='fin')&&html`<${Empty}/>`}<//>`}
@@ -44,12 +39,12 @@ ${SITE.ban_img&&html`<a class="adbn" href=${SITE.ban_url||'#'} target=${SITE.ban
 <${GrandFinal}/>
 ${heroMode==='event'&&mt?html`<${EventHero} o=${mt}/>`:heroMode==='news'&&on('s_feat')?html`<${Featured}/>`:null}
 ${heroMode==='news'&&mt&&html`<${EventHero} o=${mt}/>`}
-<${HallBanner}/>
 ${on('s_live')&&lv.length>0&&html`<${Box} h=${t('live')} cls="livebox"><div class="mgrid">${lv.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div><//>`}
 ${on('s_news')&&html`<${Box} h=${t('latest')} href="#/news">${NEWS.length?NEWS.slice(heroMode==='news'&&on('s_feat')?4:0,heroMode==='news'&&on('s_feat')?12:8).map(n=>html`<${NewsRow} key=${n.id} n=${n}/>`):html`<${Empty} text=${t('noNews')}/>`}<//>`}
 <div class="g2">${on('s_res')&&html`<${Box} h=${t('res')} href="#/matches"><div class="mlist">${fin.slice(0,6).map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>${!fin.length&&html`<${Empty}/>`}<//>`}
-${on('s_up')&&html`<${Box} h=${t('upc')} href="#/matches"><div class="mlist">${up.slice(0,6).map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>${!up.length&&html`<${Empty}/>`}<//>`}</div></div>
+</div></div>
 <aside class="ar">
+${on('s_up')&&html`<${UpcomingBox} list=${up}/>`}
 ${on('s_top')&&PL.length>0&&html`<${Box} h=${t('top')} href="#/players">${topP.slice(0,8).map((p,i)=>html`<a class="tp1" key=${p.id} href=${'#/player/'+p.id}><span class="mu">${i+1}</span><${Flag} x=${p}/><b>${p.nick}</b><span class="mu">${pteam(p).tag}</span><${Rt} v=${p.rt}/></a>`)}<//>`}
 ${on('s_ev')&&html`<${Box} h=${t('tournaments')} href="#/tournaments">${[...TR].sort((a,b)=>({live:0,up:1,fin:2})[a.s]-({live:0,up:1,fin:2})[b.s]).slice(0,5).map(o=>html`<a class="ev1" key=${o.id} href=${'#/tournament/'+o.id}><${TourLogo} o=${o} s=${34}/><span><b>${o.n}</b><small>${o.d}</small></span><em class=${'badge sm '+o.s}>${stLabel(o.s)}</em></a>`)}<//>`}
 ${on('s_pop')&&NEWS.length>0&&html`<${Box} h=${t('pop')} href="#/news">${NEWS.slice(0,6).map(n=>html`<${NewsMini} key=${n.id} n=${n}/>`)}<//>`}

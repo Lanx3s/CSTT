@@ -190,3 +190,25 @@ html:has(.hall){overflow-x:clip}
 .hl-xn{display:inline-flex;align-items:center;gap:3px}
 .hl-rs{display:flex;flex-direction:column;gap:12px}
 @media(max-width:600px){.hl-slash{display:none}}
+
+/* ===== Зал славы на главной (левая колонка) ===== */
+.hw{position:relative;overflow:hidden;margin-bottom:14px;border:1px solid #d4af3755;border-top:2px solid #d4af37;background:radial-gradient(120% 70% at 50% 0%,#2a2208,#0a0804 60%,#050506)}
+.hw-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hw-bg i{position:absolute;right:-6px;bottom:20px;font-style:normal;font-size:100px;line-height:.8;font-weight:800;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px #d4af3733}
+.hw:before{content:"";position:absolute;left:-30%;top:0;width:160%;height:100%;background:linear-gradient(105deg,transparent 42%,#f6e08b1a 50%,transparent 58%);background-size:260% 100%;animation:hlShine 6.5s ease-in-out infinite;pointer-events:none}
+.hw-h{position:relative;display:flex;align-items:center;justify-content:space-between;padding:11px 14px 0;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#f6e08b}
+.hw-h b{color:#d4141c;margin-right:4px}
+.hw-nv{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.06em}.hw-nv em{font-style:normal;color:#8d8570}
+.hw-nv button{width:22px;height:22px;border:1px solid #d4af3766;border-radius:50%;background:none;color:#f6e08b;font-size:15px;line-height:1;padding:0;cursor:pointer}.hw-nv button:hover{background:#d4af37;color:#120d02}
+.hw-b{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 14px 10px;color:#e9e2cb;text-align:center}
+.hw-cup{display:flex;align-items:flex-end;justify-content:center;height:112px;margin-top:4px;filter:drop-shadow(0 8px 12px #000c) drop-shadow(0 0 16px #d4af3744);animation:hlFloat 6s ease-in-out infinite}
+.hw-cup svg,.hw-cup img{height:100%;width:auto;max-width:100%;object-fit:contain}
+.hw-k{font-size:10px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:#a38a43}
+.hw-tm{display:flex;align-items:center;gap:10px;max-width:100%}
+.hw-tm b{font-size:21px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;background:linear-gradient(180deg,#fff2b8,#d4af37 70%,#9a7420);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hw-tn{font-size:12px;color:#cfc6aa;letter-spacing:.04em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hw-ros{display:flex;justify-content:center;margin-top:4px;padding-left:8px}
+.hw-p{width:30px;height:30px;margin-left:-8px;border-radius:50%;overflow:hidden;border:2px solid #0a0804;box-shadow:0 0 0 1px #d4af37;background:#14110a}
+.hw-p .ppic{width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#a38a43}
+.hw-go{position:relative;display:block;padding:10px 14px;border-top:1px solid #d4af3733;text-align:center;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#f6e08b;background:#d4af3710}
+.hw-go:hover{background:#d4af37;color:#120d02}

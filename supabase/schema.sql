@@ -680,3 +680,7 @@ grant execute on function public.support_admin_start(uuid,text,text,text) to aut
 alter table trophies add column if not exists subs text;
 alter table trophies add column if not exists coach text;
 
+/* ---------- v8.4: звёзды важности матча и год на фоне в Зале славы ---------- */
+alter table matches add column if not exists stars int default 0;
+alter table trophies add column if not exists bg text;
+

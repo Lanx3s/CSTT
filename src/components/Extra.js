@@ -60,7 +60,7 @@ ${rows.map(([k,l,fm,dir])=>{const c=best(k,dir);return html`<div class="lu2-r" k
 
 /* информация о матче */
 export const MatchInfo=({m})=>{
-  const R=tour(m.tour),x=extSrc(m.ext),sw=['a','b'].flatMap(k=>rosterFor(m,k).filter(p=>p.subOf).map(p=>p.nick+' ← '+p.subOf.nick)),rows=[[t('tournaments'),R&&html`<a href=${'#/tournament/'+R.id}>${R.n}</a>`],[t('stage'),(t(m.stage)||m.stage)+(m.grp?' · '+m.grp:'')+(m.rnd&&['Swiss','GSL','Group stage'].includes(m.stage)?' · '+t('round')+' '+m.rnd:'')],[t('fmtM'),'BO'+m.bo],[t('dates'),[m.d,m.tm].filter(Boolean).join(' · ')],[t('status'),m.st==='live'?'LIVE':m.st==='fin'?t('finished'):t('soonT')],[lang==='ru'?'Замены':'Substitutes',sw.join(', ')]].filter(r=>r[1]);
+  const R=tour(m.tour),x=extSrc(m.ext),sw=['a','b'].flatMap(k=>rosterFor(m,k).filter(p=>p.subOf).map(p=>p.nick+' ← '+p.subOf.nick)),rows=[[t('tournaments'),R&&html`<a href=${'#/tournament/'+R.id}>${R.n}</a>`],[t('stage'),(t(m.stage)||m.stage)+(m.grp?' · '+m.grp:'')+(m.rnd&&['Swiss','GSL','Group stage'].includes(m.stage)?' · '+t('round')+' '+m.rnd:'')],[t('fmtM'),'BO'+m.bo],[t('dates'),[m.d,m.tm].filter(Boolean).join(' · ')],[t('status'),m.st==='live'?'LIVE':m.st==='fin'?t('finished'):t('soonT')],[lang==='ru'?'Замены':'Substitutes',sw.join(', ')],[lang==='ru'?'Важность':'Importance',m.stars>0?'★'.repeat(m.stars)+'☆'.repeat(5-m.stars):'']].filter(r=>r[1]);
   return html`<${Box} h=${t('info')}><table class="tbl ib"><tbody>${rows.map(([a,b])=>html`<tr key=${a}><td>${a}</td><td><b>${b}</b></td></tr>`)}</tbody></table><//>`};
 
 
