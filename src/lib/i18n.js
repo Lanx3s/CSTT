@@ -1,7 +1,7 @@
 /* ===== i18n: [русский, English] ===== */
 export const X={
   /* меню и общие */
-  news:['Новости','News'],tournaments:['Турниры','Events'],matches:['Матчи','Matches'],rankings:['Рейтинг','Ranking'],teams:['Команды','Teams'],players:['Игроки','Players'],stats:['Статистика','Stats'],search:['Поиск','Search'],signin:['Войти','Sign in'],register:['Регистрация','Register'],logout:['Выйти','Log out'],profile:['Профиль','Profile'],adminPanel:['Админ-панель','Admin panel'],
+  news:['Новости','News'],tournaments:['Турниры','Events'],hall:['Зал славы','Hall of Fame'],matches:['Матчи','Matches'],rankings:['Рейтинг','Ranking'],teams:['Команды','Teams'],players:['Игроки','Players'],stats:['Статистика','Stats'],search:['Поиск','Search'],signin:['Войти','Sign in'],register:['Регистрация','Register'],logout:['Выйти','Log out'],profile:['Профиль','Profile'],adminPanel:['Админ-панель','Admin panel'],
   all:['Все','All'],none:['Пока ничего нет','Nothing here yet'],open:['Открыть','Open'],more:['Подробнее','More'],back:['Назад','Back'],
   /* главная */
   latest:['Последние новости','Latest news'],ann:['Анонсы турниров','Event announcements'],res:['Результаты','Results'],upc:['Ближайшие матчи','Upcoming matches'],live:['Live','Live'],top:['Лучшие игроки','Top players'],pop:['Популярные новости','Popular news'],rank:['Рейтинг команд','Team ranking'],ci:['CSTT в цифрах','CSTT in numbers'],featured:['Главное','Featured'],ongoing:['Идут сейчас','Ongoing events'],upcomingEv:['Скоро','Upcoming events'],finishedEv:['Завершённые','Finished events'],
@@ -32,4 +32,4 @@ export let lang='ru';try{lang=localStorage.lang||'ru'}catch(e){}
 export const setLang=v=>{lang=v;try{localStorage.lang=v}catch(e){}document.documentElement.lang=v};
 export const t=k=>X[k]?X[k][lang==='ru'?0:1]:k;
 export const L=a=>a?a[lang==='ru'?0:1]:'';
-export const NAV=[['news','news'],['tournaments','tournaments'],['matches','matches'],['rankings','rankings'],['teams','teams'],['players','players'],['stats','stats'],['forum','forum']];
+export const NAV=[['news','news'],['tournaments','tournaments'],['hall','hall'],['matches','matches'],['rankings','rankings'],['teams','teams'],['players','players'],['stats','stats'],['forum','forum']];

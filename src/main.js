@@ -10,6 +10,7 @@ import './styles/admin.css';
 import './styles/v7.css';
 import './styles/mobile.css';
 import './styles/v8.css';
+import './styles/hall.css';
 
 const Root=()=>{
   const [s,ss]=useState('load'),[e,se]=useState('');

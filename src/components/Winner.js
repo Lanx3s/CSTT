@@ -19,6 +19,7 @@ ${o.trophy&&html`<img class="wnr-cup" src=${o.trophy} alt=""/>`}
 <div class="wnr-hd"><i></i><span><b aria-hidden="true">★</b>${ru?'Чемпион турнира':'Tournament champion'}<b aria-hidden="true">★</b></span><i></i></div>
 ${win&&html`<a class="wnr-tm" href=${'#/team/'+win.id}><span class="wnr-lg"><${TeamLogo} x=${win} s=${84}/></span><h2>${win.name}</h2></a>`}
 <div class="wnr-sub">${o.n}${o.d?' · '+o.d:''}</div>
+${win&&html`<a class="wnr-hall" href=${'#/hall/'+o.id}>${ru?'Зал славы':'Hall of Fame'} →</a>`}
 ${S&&(S.W>0||S.f)&&html`<div class="wnr-ch">
 ${S.W>0&&html`<span class="wnr-c"><b>${S.W}</b>${ru?(S.W%10===1&&S.W%100!==11?' победа':(S.W%10>=2&&S.W%10<=4&&(S.W%100<10||S.W%100>=20)?' победы':' побед')):(S.W===1?' win':' wins')}</span>`}
 ${S.W>0&&S.L===0&&html`<span class="wnr-c g">${ru?'Без поражений':'Undefeated'}</span>`}
