@@ -1,0 +1,74 @@
+import {useState,useEffect} from 'react';
+import {html} from './lib/html.js';
+import {SITE,MS,DEMO,team,refreshMatch,match as matchById} from './lib/data.js';
+import {useAuth} from './lib/auth.js';
+import {lang,setLang,t,NAV,L} from './lib/i18n.js';
+import {byTime,byRecent} from './lib/calc.js';
+import {TeamLogo} from './components/common.js';
+import {SearchBox} from './components/SearchBox.js';
+import LOGO from './assets/logo.png';
+import {Login,Profile} from './pages/Account.js';
+import {User,Users} from './pages/User.js';
+import {Home} from './pages/Home.js';
+import {News,NewsPost} from './pages/News.js';
+import {Match} from './pages/Match.js';
+import {Matches} from './pages/Matches.js';
+import {Tours} from './pages/Tours.js';
+import {Tour} from './pages/Tour.js';
+import {Rank} from './pages/Rank.js';
+import {Teams} from './pages/Teams.js';
+import {Team} from './pages/Team.js';
+import {Players} from './pages/Players.js';
+import {Player} from './pages/Player.js';
+import {Stats} from './pages/Stats.js';
+import {Search} from './pages/Search.js';
+import {Forum} from './pages/Forum.js';
+import {TeamApply} from './pages/TeamApply.js';
+import {PlayerStats} from './pages/PlayerStats.js';
+import {Reset} from './pages/Reset.js';
+import {Support} from './pages/Support.js';
+import {useSupportBadge} from './lib/support.js';
+import {TourReg} from './pages/TourReg.js';
+import {Hall} from './pages/Hall.js';
+import {GrandFinal,Socials} from './components/Extra.js';
+import {Admin} from './admin/Admin.js';
+
+const parse=()=>location.hash.replace(/^#\/?/,'').split('/');
+const ROUTES={'':Home,news:News,matches:Matches,match:Match,tournaments:Tours,tournament:Tour,rankings:Rank,teams:Teams,team:Team,players:Players,player:Player,stats:Stats,search:Search,forum:Forum,apply:TeamApply,pcard:PlayerStats,reset:Reset,support:Support,tourreg:TourReg,login:Login,profile:Profile,user:User,users:Users,hall:Hall};
+
+const Ticker=()=>{
+  const live=MS.filter(m=>m.st==='live'),up=MS.filter(m=>m.st==='up').sort(byTime).slice(0,8),fin=MS.filter(m=>m.st==='fin').sort(byRecent).slice(0,6);
+  const l=[...live,...up,...fin];if(!l.length)return null;
+  return html`<div class="strip"><div class="wrap sw">${l.map(m=>{const A=team(m.a),B=team(m.b),f=m.st==='fin';return html`<a class=${'tk '+m.st} key=${m.id} href=${'#/match/'+m.id}><div class="tkh"><span class=${m.st==='live'?'live':''}>${m.st==='live'?'LIVE':m.st==='fin'?t('finished'):[m.d,m.tm].filter(Boolean).join(' ')}</span><span>BO${m.bo}</span></div><div class=${f&&m.s1>m.s2?'w':''}><${TeamLogo} x=${A} s=${16}/><span class="tn">${A.tag}</span><b>${m.st==='up'?'–':m.s1}</b></div><div class=${f&&m.s2>m.s1?'w':''}><${TeamLogo} x=${B} s=${16}/><span class="tn">${B.tag}</span><b>${m.st==='up'?'–':m.s2}</b></div></a>`})}</div></div>`};
+
+const ToTop=()=>{const [v,sv]=useState(false);useEffect(()=>{const h=()=>sv(scrollY>700);addEventListener('scroll',h,{passive:true});return()=>removeEventListener('scroll',h)},[]);return v?html`<button class="totop" title="Наверх" onClick=${()=>scrollTo({top:0,behavior:'smooth'})}>↑</button>`:null};
+
+export const App=()=>{
+  const au=useAuth(),[,f]=useState(0),[r,sr]=useState(parse()),supN=useSupportBadge(au);
+  useEffect(()=>{const h=()=>{sr(parse());scrollTo(0,0)};addEventListener('hashchange',h);return()=>removeEventListener('hashchange',h)},[]);
+  useEffect(()=>{document.title=(SITE.nm||'CSTT')+' — Counter-Strike 2'},[]);
+  /* высота шапки для мобильной версии (шапка там зафиксирована, контент сдвигается на её высоту) */
+  useEffect(()=>{const set=()=>{const h=document.querySelector('header.top');h&&document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};set();addEventListener('resize',set);const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(set):null,h=document.querySelector('header.top');ro&&h&&ro.observe(h);return()=>{removeEventListener('resize',set);ro&&ro.disconnect()}},[r[0]==='admin']);
+  /* навигация шапки: активный пункт сам прокручивается в видимую область; колесо мыши над меню листает его влево-вправо */
+  useEffect(()=>{const n=document.querySelector('.hnav');if(!n)return;const on=n.querySelector('a.on');if(on){const l=on.offsetLeft-(n.clientWidth-on.offsetWidth)/2;n.scrollLeft=Math.max(0,l)}
+    const w=e=>{if(n.scrollWidth>n.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){n.scrollLeft+=e.deltaY;e.preventDefault()}};n.addEventListener('wheel',w,{passive:false});return()=>n.removeEventListener('wheel',w)},[r[0],lang]);
+  /* страница идущего матча сама перечитывает его раз в 15 секунд (счёт, карты, статус) */
+  const mid=r[0]==='match'?+r[1]:0,mlive=mid&&(()=>{const m=matchById(mid);return !!m&&m.st!=='fin'&&(m.st==='live'||m.ai>0)})();
+  useEffect(()=>{if(!mlive)return;let on=true;const i=setInterval(async()=>{if(document.hidden)return;if(await refreshMatch(mid)&&on)f(x=>x+1)},15000);return()=>{on=false;clearInterval(i)}},[mid,mlive]);
+  const setL=v=>{setLang(v);f(x=>x+1)};
+  if(r[0]==='admin')return html`<${Admin}/>`;
+  const P=(r[0]==='news'&&r[1])?NewsPost:ROUTES[r[0]]||Home,hide=(SITE.nav_hide||'').split(',').map(x=>x.trim());
+    return html`<div class="app">
+${SITE.ann_text&&html`<div class="annbar" style=${SITE.ann_col?{background:SITE.ann_col}:{}}>${SITE.ann_url?html`<a href=${SITE.ann_url}>${SITE.ann_text}</a>`:SITE.ann_text}</div>`}
+${DEMO&&html`<div class="annbar demo">${t('demo')}</div>`}
+<header class="top"><div class="wrap hin"><a class="logo" href="#/"><img src=${SITE.logo||LOGO} alt=""/><b>${SITE.nm||'CSTT'}</b></a>
+<nav class="hnav">${NAV.filter(([k])=>!hide.includes(k)).map(([k,h])=>html`<a key=${k} href=${'#/'+h} class=${r[0]===h||(h==='tournaments'&&r[0]==='tournament')||(h==='matches'&&r[0]==='match')||(h==='teams'&&r[0]==='team')||(h==='players'&&r[0]==='player')?'on':''}>${t(k)}</a>`)}</nav>
+<div class="tools"><${SearchBox}/>
+<a class=${'sup-ic'+(supN>0?' has':'')} href=${au.admin?'#/admin/support':'#/support'} title=${lang==='ru'?'Поддержка':'Support'} aria-label=${lang==='ru'?'Поддержка':'Support'}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.2" fill="currentColor"/><circle cx="12" cy="11" r="1.2" fill="currentColor"/><circle cx="16" cy="11" r="1.2" fill="currentColor"/></svg>${supN>0&&html`<b>${supN>9?'9+':supN}</b>`}</a>
+<div class="lang"><button class=${lang==='ru'?'on':''} onClick=${()=>setL('ru')}>RU</button><button class=${lang==='en'?'on':''} onClick=${()=>setL('en')}>EN</button></div>
+${au.user?html`<a class="usr" href="#/profile">${au.profile&&au.profile.avatar?html`<img src=${au.profile.avatar} alt=""/>`:html`<i>${((au.profile&&au.profile.nick)||'?')[0]}</i>`}<span>${(au.profile&&au.profile.nick)||''}</span></a>`:html`<a class="btn" href="#/login">${t('signin')}</a>`}</div></div></header>
+${SITE.s_strip!=='0'&&html`<${Ticker}/>`}
+<main class="wrap"><div class="pg" key=${r.join('/')}><${P} id=${r[1]} q=${r[1]} tab=${r[2]}/></div></main>
+<footer><div class="wrap"><div class="fl0"><img src=${SITE.logo||LOGO} alt=""/><b>${SITE.nm||'CSTT'}</b></div>${SITE.about&&html`<p class="fa">${SITE.about}</p>`}
+<${Socials}/><div class="fl"><a href="#/support">${lang==='ru'?'Поддержка':'Support'}</a>${SITE.email&&html`<a href=${'mailto:'+SITE.email}>${SITE.email}</a>`}</div>
+<div class="mu">${SITE.ft||'© 2026 CSTT · Counter-Strike 2'}</div></div></footer><${ToTop}/></div>`};

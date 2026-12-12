@@ -1,0 +1,241 @@
+/* v8: мап-пул, карты и бан-пик матча строками, участники, стикеры, запасные игроки */
+
+/* ===== мап-пул турнира: плашки одного размера, ряды заполнены целиком ===== */
+.mpl{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:10px}
+.mpt{position:relative;container-type:inline-size;display:flex;flex-direction:column;justify-content:flex-end;min-height:182px;padding:12px 14px;border-radius:3px;border:1px solid #ffffff1c;background-size:cover;background-position:center;overflow:hidden;color:#fff;box-sizing:border-box}
+.mpt:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 12%,#000c)}
+.mpt>*{position:relative}
+.mpt-n{display:block;font-size:clamp(17px,9.5cqw,24px);line-height:1.15;text-transform:uppercase;letter-spacing:.06em;font-weight:800;text-shadow:0 1px 8px #000;margin-bottom:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpt-s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding-top:9px;border-top:1px solid #ffffff30}
+.mpt-s span{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+.mpt-s b{flex:none;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+.mpt-s em{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#cfd8e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (min-width:270px){.mpt-s{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mpt.info{align-items:center;justify-content:center;text-align:center;background:linear-gradient(160deg,var(--p2),var(--p));border-color:var(--ln);gap:2px}
+.mpt.info:before{display:none}
+.mpt-k{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.mpt-v{font-size:46px;line-height:1.1;font-weight:800;color:var(--tx);margin:6px 0 2px}
+.mpt-v.sm{font-size:24px;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 6px}
+.mpt-d{font-style:normal;font-size:11px;color:#9aa6b8}
+.mpt.info.only-m{display:none}
+@media(max-width:760px){
+  .mpl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mpt{min-height:170px}
+  .mpt.info{display:none}.mpt.info.fm,.mpt.info.only-m{display:flex}
+}
+
+/* ===== участники турнира: ровная сетка, неполный последний ряд по центру ===== */
+.tal{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.tal>.tal-c{flex:0 0 calc((100% - (var(--c,4) - 1) * 12px) / var(--c,4) - .5px);width:auto;min-width:0;box-sizing:border-box}
+@media(max-width:900px){.tal>.tal-c{flex-basis:calc((100% - 24px) / 3 - .5px)}}
+@media(max-width:600px){.tal>.tal-c{flex-basis:calc((100% - 12px) / 2 - .5px)}}
+
+/* ===== карты матча: одна карта — одна строка ===== */
+.mrs{display:flex;flex-direction:column;gap:6px;padding:12px}
+.mr-hd,.mr{display:grid;grid-template-columns:34px minmax(150px,1fr) 104px minmax(270px,2fr) 150px;align-items:center;gap:12px}
+.mr-hd{padding:0 15px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.mr-hd .c{text-align:center}
+.mr{position:relative;min-height:58px;padding:7px 14px 7px 12px;background:var(--p2);border:1px solid var(--ln);border-left:3px solid var(--wc,#3a4658);border-radius:3px;box-sizing:border-box}
+.mr.live{border-left-color:var(--r);box-shadow:inset 0 0 0 1px #d4141c44}
+.mr-n{text-align:center;font-size:15px;font-weight:800;color:var(--mu);font-variant-numeric:tabular-nums}
+.mr-map{position:relative;display:flex;align-items:center;height:44px;padding:0 12px;border-radius:3px;border:1px solid #ffffff14;background-size:cover;background-position:center;overflow:hidden;min-width:0}
+.mr-map b{font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr-p{min-width:0}
+.mr-pk{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.03em}
+.mr-dc{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:2px;background:var(--p3);border:1px solid var(--ln);color:#d6deea}
+.mr-sc{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(70px,1.2fr) 36px minmax(0,1fr);align-items:center;gap:8px}
+.mr-tm{display:flex;align-items:center;gap:8px;min-width:0}.mr-tm.r{justify-content:flex-end}
+.mr-tm em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.04em;color:#d6deea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr-s{text-align:center;font-size:22px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;color:#ffffffb8}
+.mr-s.w{color:#5ee27f}.mr-s.l{color:#ffffff6a}
+.mr-bar{display:flex;gap:2px;height:5px;border-radius:2px;overflow:hidden;background:#0007}
+.mr-bar i{display:block;flex-basis:0;min-width:2px}
+.mr-sc.wait{display:flex;justify-content:center;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.mr-h{text-align:right;font-size:12px;color:#b6c2d4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mr.up{opacity:.88}
+@media(max-width:860px){
+  .mr-hd{display:none}
+  .mr{grid-template-columns:28px minmax(0,1fr) auto;grid-template-areas:"n m p" "s s s" "h h h";row-gap:9px;column-gap:10px}
+  .mr-n{grid-area:n}.mr-map{grid-area:m}.mr-p{grid-area:p}.mr-sc{grid-area:s}.mr-h{grid-area:h;text-align:left}
+  .mr-sc{grid-template-columns:minmax(0,1fr) 32px minmax(40px,.8fr) 32px minmax(0,1fr)}
+}
+
+/* ===== бан-пик: одно действие — одна строка ===== */
+.vrs{display:flex;flex-direction:column;gap:5px;padding:12px}
+.vr{display:grid;grid-template-columns:34px 84px minmax(150px,1.2fr) minmax(150px,1fr);align-items:center;gap:12px;min-height:46px;padding:5px 14px 5px 12px;background:var(--p2);border:1px solid var(--ln);border-left:3px solid #3a4658;border-radius:3px;box-sizing:border-box}
+.vr.ban{border-left-color:var(--rd)}.vr.pick{border-left-color:var(--gr)}.vr.left{border-left-color:#8a919d}
+.vr-n{text-align:center;font-size:14px;font-weight:800;color:var(--mu);font-variant-numeric:tabular-nums}
+.vr-k{justify-self:start;font-size:10px;font-weight:800;letter-spacing:.1em;padding:3px 9px;border-radius:2px;background:#4a5262;color:#fff;white-space:nowrap}
+.vr.ban .vr-k{background:var(--rd)}.vr.pick .vr-k{background:#1e9a42}
+.vr-map{display:flex;align-items:center;height:34px;padding:0 12px;border-radius:3px;border:1px solid #ffffff14;background-size:cover;background-position:center;overflow:hidden;min-width:0}
+.vr-map b{font-size:14px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#fff;text-shadow:0 1px 5px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr.ban .vr-map{filter:grayscale(.85) brightness(.75)}
+.vr.ban .vr-map b{text-decoration:line-through;text-decoration-color:var(--rd);text-decoration-thickness:2px}
+.vr-t{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px}
+.vr-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){
+  .vr{grid-template-columns:26px 64px minmax(0,1fr);row-gap:6px;column-gap:9px}
+  .vr-t{grid-column:2/-1}
+}
+
+/* ===== запасные игроки ===== */
+.bench{display:flex;align-items:center;gap:14px;padding:8px 12px;background:var(--p);border:1px solid var(--ln);border-radius:var(--rad)}
+.bench-l{flex:none;display:flex;align-items:center;gap:7px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.bench-l em{font-style:normal;background:var(--p3);border-radius:10px;padding:0 7px;font-size:10px;line-height:16px}
+.bench-r{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.bn1{display:flex;align-items:center;gap:9px;padding:4px 14px 4px 4px;background:var(--p2);border:1px solid var(--ln);border-radius:var(--rad);color:var(--tx)}
+.bn1:hover{border-color:var(--r);color:var(--tx)}
+.bn1 .ppic{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:center top;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--p3);color:var(--mu);flex:none}
+.bn-i{display:flex;flex-direction:column;gap:1px;line-height:1.2;min-width:0}
+.bn-i b{display:flex;align-items:center;gap:6px;font-size:13px}
+.bn-i small{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--mu)}
+@media(max-width:760px){.bench{flex-direction:column;align-items:flex-start;gap:8px}}
+.sbd{font-style:normal;margin-left:6px;padding:1px 5px;border-radius:2px;background:#e8a317;color:#1a1204;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
+.lu2-sub{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:2px 6px;border-radius:2px;background:#e8a317;color:#1a1204;font-size:8px;font-weight:800;letter-spacing:.07em;text-decoration:none;white-space:nowrap}
+.lu2-so{display:block;margin-top:6px;text-align:center;font-size:11px;color:#e8a317}
+
+/* ===== стикеры: квадратные рамки с PNG и подписью снизу ===== */
+.stk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:16px 14px;align-items:start}
+.stk{margin:0;min-width:0}
+.stk-f{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;box-sizing:border-box;padding:14%;background:radial-gradient(circle at 50% 30%,var(--p3),var(--p2) 72%);border:1px solid var(--ln);border-radius:var(--rad);transition:border-color .15s,transform .15s}
+.stk:hover .stk-f{border-color:var(--r);transform:translateY(-2px)}
+.stk-f img{display:block;max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px #0009)}
+.stk-c{margin-top:8px;min-height:15px;text-align:center;font-size:12px;font-weight:700;line-height:1.25;color:var(--tx);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.stk-e{min-width:0}
+.stk-f.edit{cursor:pointer;border-style:dashed;overflow:hidden}
+.stk-f.edit:hover{border-color:var(--r)}
+.stk-f.empty span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--mu)}
+.stk-f.empty b{font-size:30px;line-height:1;font-weight:400}
+.stk-bz{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000b;font-style:normal;font-size:11px;color:#fff}
+.stk-t{display:block;width:100%;box-sizing:border-box;margin-top:8px;text-align:center;font-size:12px}
+.stk-b{display:flex;justify-content:center;gap:4px;margin-top:6px}
+.stk-b .b,.stk-b button{padding:3px 10px;font-size:12px}
+.stk-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1/1;border:1px dashed var(--ln);background:transparent;color:var(--mu);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--rad)}
+.stk-add b{font-size:28px;line-height:1;font-weight:400}
+.stk-add:hover{border-color:var(--r);color:var(--tx)}
+.stk-err{margin-top:10px;padding:8px 12px;border-radius:var(--rad);background:#4a1519;border:1px solid #7a2a30;color:#ffb3b8;font-size:12px}
+.stk-sv{display:flex;gap:8px;margin-top:14px}
+.stkbox .b{padding:7px 16px;font:700 12px var(--font);border-radius:var(--rad);cursor:pointer;background:var(--r);border:1px solid var(--r);color:#fff}
+.stkbox .b.g{background:var(--p2);border-color:var(--ln);color:var(--tx)}
+.stkbox .b.d{background:#7d1d25;border-color:#7d1d25}
+.stkbox .b[disabled]{opacity:.5;cursor:default}
+.stkbox .hint{display:block;margin-top:8px;font-size:11px;color:var(--mu)}
+@media(max-width:600px){.stk-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 10px}}
+
+/* ===== админка: замены игроков, составы, стикеры, заявки команд ===== */
+.adm .fm .fld-d{grid-column:1/-1;margin-bottom:12px}
+.adm .fld-l{display:block;margin-bottom:6px;font-weight:600;color:#c4cde2}
+.adm .sube{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.adm .sube-t{background:#0f1626;border:1px solid #232c40;border-radius:8px;padding:12px}
+.adm .sube-t h5{margin:0 0 10px;font-size:13px;color:#fff}.adm .sube-t h5 em{font-style:normal;margin-left:6px;font-size:11px;color:#e8a317}
+.adm .sube-r{display:grid;grid-template-columns:90px 20px 1fr;align-items:center;gap:6px;margin-bottom:6px}
+.adm .sube-r b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adm .sube-r span{color:#7d89a6;text-align:center}
+.adm .sube-r.on select{border-color:#e8a317;color:#ffd98a}
+.adm .fm .sube-r select{margin:0}
+@media(max-width:760px){.adm .sube{grid-template-columns:1fr}}
+.adm .stke .stk-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.adm .stke .stk-f{background:#0f1626;border-color:#2a3550}
+.adm .stke .stk-t{background:#0f1626}
+.adm .ro-t{margin-bottom:6px}.adm .ro-ph img,.adm .ro-ph span{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:top;display:flex;align-items:center;justify-content:center;background:#1a2338;color:#7d89a6;font-size:12px;font-weight:800}
+.adm .ro-add{margin-top:18px;background:#141a27;border:1px solid #232c40;border-radius:10px;padding:14px 16px}
+.adm .ro-add h4{margin:0 0 10px;color:#8fb4ff}
+.adm .ro-new{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.adm .ro-new input{width:auto;min-width:120px}.adm .ro-new input.sm{width:96px;min-width:0}
+.adm .ro-pic{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:1px dashed #3a4868;overflow:hidden;cursor:pointer;color:#7d89a6;font-size:10px}.adm .ro-pic img{width:100%;height:100%;object-fit:cover;object-position:top}
+.adm .ro-fa{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+
+.adm .chk{background-color:#1b2233;background-image:linear-gradient(45deg,#2a3348 25%,transparent 25%,transparent 75%,#2a3348 75%),linear-gradient(45deg,#2a3348 25%,transparent 25%,transparent 75%,#2a3348 75%);background-size:14px 14px;background-position:0 0,7px 7px}
+.adm .apl{width:100%}.adm .apl td{vertical-align:top}
+.adm .apl-r.approved{opacity:.8}.adm .apl-r.rejected td:first-child{box-shadow:inset 3px 0 0 #7d1d25}.adm .apl-r.pending td:first-child{box-shadow:inset 3px 0 0 #c99a2e}.adm .apl-r.approved td:first-child{box-shadow:inset 3px 0 0 #1f8a3b}
+.adm .apl-t{display:flex;gap:10px;align-items:flex-start;min-width:230px}
+.adm .apl-lg{flex:none;width:44px;height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}.adm .apl-lg img{max-width:100%;max-height:100%;object-fit:contain}
+.adm .apl-ab{display:block;margin-top:3px;font-size:11px;line-height:1.35;color:#8d99b5;max-width:340px}
+.adm .apl-w{display:inline-block;padding:2px 8px;border-radius:10px;background:#5a3b00;color:#ffd98a;font-size:11px;font-weight:700}.adm .apl-g{color:#4cc46b;font-weight:700}
+.adm .apv-nav{margin-left:auto;display:inline-flex;gap:8px;align-items:center}
+.adm .apv-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.adm .apv-card{background:#141a27;border:1px solid #232c40;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.adm .apv-card h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#8fb4ff;font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+.adm .apv-team{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start}
+.adm .apv-logo{width:200px;height:200px;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}.adm .apv-logo img{max-width:92%;max-height:92%;object-fit:contain}
+.adm .apv-kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #1f2738;font-size:13px}.adm .apv-kv span{color:#8d99b5}.adm .apv-kv b{color:#fff;text-align:right}
+.adm .apv-sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #ffffff40;vertical-align:-2px;margin-right:6px}
+.adm .apv-ab{margin-top:14px}.adm .apv-ab span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#8d99b5}.adm .apv-ab p{margin:6px 0 0;white-space:pre-wrap;line-height:1.5;color:#dfe5f2;background:#0f1626;border:1px solid #232c40;border-radius:8px;padding:10px 12px}
+.adm .apv-lg{margin-top:10px}
+.adm .apv-pls{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.adm .apv-p{display:flex;gap:12px;background:#141a27;border:1px solid #232c40;border-radius:10px;padding:12px}.adm .apv-p.sub{border-style:dashed}
+.adm .apv-ph{flex:none;width:84px;height:104px;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#7d89a6;font-weight:800}.adm .apv-ph img{width:100%;height:100%;object-fit:contain}
+.adm .apv-pi{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px}.adm .apv-pi small{color:#9aa6c0;overflow-wrap:anywhere}
+.adm .apv-pn{display:flex;align-items:center;gap:8px}.adm .apv-pn b{font-size:15px;color:#fff}
+.adm .apv-bd{font-style:normal;padding:1px 7px;border-radius:10px;background:#1f8a3b;color:#fff;font-size:10px;font-weight:700;text-transform:uppercase}.adm .apv-bd.s{background:#8a6516}
+.adm .apv-st code{font-size:11px;color:#dfe5f2;background:#0f1626;padding:1px 5px;border-radius:3px}
+.adm .apv-ck{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.adm .apv-ck li{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.4;color:#c4cde2}
+.adm .apv-ck i{flex:none;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;color:#fff}
+.adm .apv-ck .ok i{background:#1f8a3b}.adm .apv-ck .warn i{background:#b98512}.adm .apv-ck .bad i{background:#c62828}
+.adm .apv-ck .bad{color:#ffb3b8}
+.adm .apv-n{font-style:normal;margin-left:auto;padding:1px 8px;border-radius:10px;font-size:11px;color:#fff}.adm .apv-n.ok{background:#1f8a3b}.adm .apv-n.warn{background:#b98512}.adm .apv-n.bad{background:#c62828}
+.adm .apv-oth{margin-top:10px;display:flex;flex-direction:column;gap:6px}.adm .apv-oth>span{font-size:11px;color:#8d99b5;text-transform:uppercase;letter-spacing:.06em}
+.adm .apv-o{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:#0f1626;border:1px solid #232c40;color:#dfe5f2;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;font-size:12px}
+.adm .apv-card textarea{width:100%;box-sizing:border-box}.adm .sv0{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.adm .apv-rs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+@media(max-width:1000px){.adm .apv-grid{grid-template-columns:1fr}.adm .apv-team{grid-template-columns:1fr}}
+.adm .apf{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.adm .apf-b{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:#141a27;color:#c4cde2;border:1px solid #2a3550;border-radius:6px;cursor:pointer;font:inherit;font-weight:600}
+.adm .apf-b em{font-style:normal;min-width:20px;text-align:center;padding:1px 7px;border-radius:10px;background:#2a3550;font-size:11px}
+.adm .apf-b.on{background:#e0313c;border-color:#e0313c;color:#fff}.adm .apf-b.on em{background:#0004}
+.adm .apl-w2{overflow-x:auto;max-width:100%}
+.adm .apl{min-width:900px}
+.adm .apl-t{min-width:200px}
+
+/* ===== счёт карты: «13 : 0» без полоски ===== */
+.mr-sc{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
+.mr-v{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:96px}
+.mr-v i{font-style:normal;font-size:20px;font-weight:700;color:var(--mu);line-height:1}
+.mr-v .mr-s{min-width:30px}
+@media(max-width:860px){.mr-sc{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}}
+
+/* ===== единая шапка матча (и когда команды неизвестны) ===== */
+.mhd{min-height:236px}
+.mhd .mh-main{min-height:178px}
+.mhd .mteam{min-height:170px}
+.mhd .hx-sc.ph{visibility:hidden}
+.mhd .mteam .sb em:only-child{min-width:1px}
+@media(max-width:760px){.mhd{min-height:200px}.mhd .mh-main{min-height:150px}.mhd .mteam{min-height:140px}}
+
+/* ===== карты ещё не выбраны ===== */
+.mr.ph{background:repeating-linear-gradient(135deg,var(--p2) 0 10px,var(--p) 10px 20px);border-left-color:var(--ln);border-style:dashed;border-left-style:solid;opacity:1}
+.mr.ph .mr-n{color:#566072}
+.mr-map.ph{background:transparent;border:1px dashed #3a4658;justify-content:flex-start}
+.mr-map.ph b{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mu);text-shadow:none}
+.mr.ph .mr-s{color:#566072}.mr.ph .mr-v i{color:#566072}
+.mps-w{padding:4px 12px 14px}
+.mps-h{display:flex;align-items:center;gap:8px;padding:12px 2px 8px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);border-top:1px solid var(--ln)}
+.mps-h em{font-style:normal;background:var(--p3);border-radius:10px;padding:0 7px;line-height:16px}
+.mps{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:8px}
+.mps-t{display:flex;align-items:flex-end;height:64px;padding:8px 10px;border-radius:3px;border:1px solid #ffffff1a;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.mps-t:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 20%,#000b)}
+.mps-t b{position:relative;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#fff;text-shadow:0 1px 5px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.mps{grid-template-columns:repeat(2,minmax(0,1fr))}.mps-t:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* ===== поддержка: новое сообщение пользователю ===== */
+.sup-newb{width:100%;margin-bottom:10px}
+.sup-new{padding:4px}
+.sup-nf{display:flex;flex-direction:column;gap:12px;max-width:640px;padding:6px 14px 14px}
+.sup-nf label{display:flex;flex-direction:column;gap:5px;font-weight:600;color:#c4cde2}
+.sup-nf input,.sup-nf select,.sup-nf textarea{width:100%;box-sizing:border-box;font-weight:400}
+.sup-us{min-height:36px;display:flex;align-items:center}
+.sup-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;background:#1a2338;border:1px solid #2a3550;border-radius:20px;font-weight:400}
+.sup-chip small{color:#8d99b5}.sup-chip button{border:0;background:#2a3550;color:#fff;border-radius:50%;width:22px;height:22px;padding:0;cursor:pointer}
+.sup-fnd{display:flex;flex-direction:column;border:1px solid #2a3550;border-radius:8px;overflow:hidden;margin-top:-6px}
+.sup-fnd button{display:flex;gap:10px;align-items:center;text-align:left;background:#141a27;border:0;border-bottom:1px solid #232c40;color:#dfe5f2;padding:8px 12px;cursor:pointer;font:inherit;border-radius:0}
+.sup-fnd button:hover{background:#1c2540}.sup-fnd small{color:#8d99b5}.sup-fnd em{font-style:normal;color:#ff8a90;font-size:11px}
+.sup-nb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sup-nb select{width:auto}.sup-nb .b{margin-left:auto}
+
+/* ===== распознавание скриншота статистики ===== */
+.adm .pm-ocr{background:#141a27;border:1px solid #2a3550;border-radius:10px;padding:12px 16px;margin:12px 0}
+.adm .pm-ocr>summary{cursor:pointer;font-weight:700;color:#8fb4ff}
+.adm .ocr-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.adm .ocr-prev{max-height:260px;overflow:auto;border:1px solid #232c40;border-radius:8px;background:#0f1626;padding:6px;margin:8px 0}.adm .ocr-prev img{max-width:100%;display:block}
+.adm .ocr-res{margin-top:10px;overflow-x:auto}
+.adm .ocr-res table{width:100%}.adm .ocr-res tr.skip{opacity:.55}
+.adm .ocr-res select{max-width:210px}
+.adm .ocr-w{margin:10px 0;padding:10px 14px 10px 28px;background:#3a2d08;border:1px solid #6b5313;border-radius:8px;color:#ffd98a;font-size:12px;line-height:1.5}
