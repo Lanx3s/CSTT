@@ -1,10 +1,11 @@
 import {html,F} from '../lib/html.js';
 import {MS,TR,TEAMS,PL,NEWS,SITE,rk,topP,mainT,team,pteam,tour} from '../lib/data.js';
-import {t,L} from '../lib/i18n.js';
+import {t,L,lang} from '../lib/i18n.js';
 import {byTime,byRecent,formOf,f2} from '../lib/calc.js';
 import {Box,Rows,TeamLogo,Bm,Empty,NewsRow,NewsMini,NewsThumb,TourLogo,tourStyle,stLabel,artBg,Flag,Rt} from '../components/common.js';
 import {GrandFinal,Socials} from '../components/Extra.js';
 import {ForumBox} from './Forum.js';
+import {editions,yearOf} from './Hall.js';
 
 const on=k=>SITE[k]!=='0';
 
@@ -19,6 +20,14 @@ const Featured=()=>{
 const EventHero=({o})=>{
   const info=html`<${F}><${TourLogo} o=${o} s=${o.img?48:72}/><div class="eh-i"><span class=${'badge '+o.s}>${o.s==='live'?'● ':''}${stLabel(o.s)}</span><h2>${o.n}</h2><div class="eh-m">${[o.d,o.loc,o.pr&&t('prize')+' '+o.pr].filter(Boolean).map((x,i)=>html`<span key=${i}>${x}</span>`)}</div>${L(o.ds)&&html`<p>${L(o.ds)}</p>`}</div><span class="btn">${t('bracket')} →</span><//>`;
   return o.img?html`<a class="evhero img" href=${'#/tournament/'+o.id}><span class="evb" style=${{backgroundImage:'url("'+o.img+'")'}}></span><span class="evi">${info}</span></a>`:html`<a class="evhero" style=${tourStyle(o)} href=${'#/tournament/'+o.id}>${info}</a>`};
+
+
+/* золотой баннер: вход в «Зал славы» с последним чемпионом */
+const HallBanner=()=>{
+  const E=editions(),e=E[0];if(!e)return null;const ru=lang==='ru';
+  return html`<a class="hbn" href="#/hall"><span class="hbn-cup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0z M5 4H3v2a3 3 0 0 0 3 3 M19 4h2v2a3 3 0 0 1-3 3 M12 13v4 M8 21h8 M10 17h4v4h-4z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
+<span class="hbn-t"><small>${ru?'Зал славы':'Hall of Fame'}</small><b>${ru?'Чемпионы турниров CSTT':'CSTT tournament champions'}</b></span>
+<span class="hbn-w"><small>${ru?'Последний чемпион':'Latest champion'}${yearOf(e.o)?' · '+yearOf(e.o):''}</small><span><${TeamLogo} x=${e.w} s=${26}/><b>${e.w.name}</b></span></span><span class="hbn-go">${ru?'Открыть зал':'Enter'} →</span></a>`};
 
 export const Home=()=>{
   const mt=mainT(),lv=MS.filter(m=>m.st==='live'),up=MS.filter(m=>m.st==='up').sort(byTime),fin=MS.filter(m=>m.st==='fin').sort(byRecent);
@@ -35,6 +44,7 @@ ${SITE.ban_img&&html`<a class="adbn" href=${SITE.ban_url||'#'} target=${SITE.ban
 <${GrandFinal}/>
 ${heroMode==='event'&&mt?html`<${EventHero} o=${mt}/>`:heroMode==='news'&&on('s_feat')?html`<${Featured}/>`:null}
 ${heroMode==='news'&&mt&&html`<${EventHero} o=${mt}/>`}
+<${HallBanner}/>
 ${on('s_live')&&lv.length>0&&html`<${Box} h=${t('live')} cls="livebox"><div class="mgrid">${lv.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div><//>`}
 ${on('s_news')&&html`<${Box} h=${t('latest')} href="#/news">${NEWS.length?NEWS.slice(heroMode==='news'&&on('s_feat')?4:0,heroMode==='news'&&on('s_feat')?12:8).map(n=>html`<${NewsRow} key=${n.id} n=${n}/>`):html`<${Empty} text=${t('noNews')}/>`}<//>`}
 <div class="g2">${on('s_res')&&html`<${Box} h=${t('res')} href="#/matches"><div class="mlist">${fin.slice(0,6).map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>${!fin.length&&html`<${Empty}/>`}<//>`}

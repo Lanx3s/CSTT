@@ -676,3 +676,7 @@ begin
 end $$;
 grant execute on function public.support_admin_start(uuid,text,text,text) to authenticated;
 
+/* ---------- v8.3: чемпионский состав в Зале славы: запасные и тренер ---------- */
+alter table trophies add column if not exists subs text;
+alter table trophies add column if not exists coach text;
+

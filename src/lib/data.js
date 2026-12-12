@@ -88,7 +88,7 @@ export const load=d=>{
   NEWS=(d.news||[]).map(n=>({id:n.id,bgs:n.bgs||'',c:n.c||'#b3261e',tag:n.tag||'CSTT',d:n.d||'',img:n.img,bg:n.bg,author:n.author||'',layout:n.layout||'hltv',gallery:(n.gallery||'').split('\n').map(x=>x.trim()).filter(Boolean),pin:num(n.pin),tour:ref(n.tour),team:ref(n.team),ti:sp(n.ru,n.en),sub:sp(n.sub_ru,n.sub_en),body:sp(n.body_ru,n.body_en)})).reverse();
   NEWS.sort((a,b)=>b.pin-a.pin);   // закреплённые вверху, внутри — новые первыми
   _N=new Map(NEWS.map(x=>[x.id,x]));
-  TROPH=(d.trophies||[]).filter(x=>_T.has(x.team)).map(x=>({id:x.id,team:x.team,tour:x.tour,title:x.title||'',place:x.place||'',year:x.year||'',prize:x.prize||'',img:x.img,pl:(x.pl||'').split(/[\s,;]+/).filter(Boolean).map(Number)})).reverse();
+  TROPH=(d.trophies||[]).filter(x=>_T.has(x.team)).map(x=>({id:x.id,team:x.team,tour:x.tour,title:x.title||'',place:x.place||'',year:x.year||'',prize:x.prize||'',img:x.img,pl:(x.pl||'').split(/[\s,;]+/).filter(Boolean).map(Number),subs:(x.subs||'').split(/[\s,;]+/).filter(Boolean).map(Number),coach:(x.coach||'').trim()})).reverse();
   const rawPS=(d.pstats||[]).map(x=>({m:x.match,p:x.player,k:num(x.k),d:num(x.d),a:num(x.a),adr:num(x.adr),kast:num(x.kast),hs:num(x.hs),rt:num(x.rt)}));
   /* статистика по картам -> итог матча; затем профили игроков пересчитываются из всех матчей автоматически */
   PM=(d.pmaps||[]).filter(x=>_M.has(x.match)&&_P.has(x.player)).map(x=>({id:x.id,match:x.match,map:num(x.map),player:x.player,k:num(x.k),d:num(x.d),a:num(x.a),adr:num(x.adr),kast:num(x.kast),hs:num(x.hs),rt:num(x.rt)}));
