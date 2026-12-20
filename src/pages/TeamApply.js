@@ -5,7 +5,7 @@ import {sb} from '../lib/supabase.js';
 import {useAuth} from '../lib/auth.js';
 import {Box,Flag,TeamLogo} from '../components/common.js';
 import {Field,ImgPick,srvErr} from '../components/Forms.js';
-import {V,ROLES,LIM,emptyApp,emptyPlayer,validateApp,toPayload} from '../lib/validate.js';
+import {V,ROLES,LIM,NMAIN,NSUB,emptyApp,emptyPlayer,validateApp,toPayload} from '../lib/validate.js';
 import {COUNTRIES} from '../lib/countries.js';
 
 const ST={pending:['На рассмотрении','pd'],approved:['Одобрена','ok'],rejected:['Отклонена','no']};
@@ -25,7 +25,9 @@ export const TeamApply=()=>{
   useEffect(loadMine,[au.user&&au.user.id,done]);
   const mainsN=a.players.filter(p=>!p.sub).length,subs=a.players.map((p,i)=>[p,i]).filter(([p])=>p.sub);
   const avg=()=>{const v=a.players.filter(p=>!p.sub&&p.elo).map(p=>+p.elo);if(v.length)setF('elo',String(Math.round(v.reduce((s,x)=>s+x,0)/v.length)))};
-  const addSub=()=>sa(x=>x.players.filter(p=>p.sub).length>=LIM.subs?x:{...x,players:[...x.players,emptyPlayer(true)]});
+  const MN=NMAIN[a.mode]||5,SM=NSUB[a.mode]!=null?NSUB[a.mode]:LIM.subs;
+  const setMode=m=>{if(m===a.mode)return;if(a.players.some(p=>p.nick||p.steam)&&!confirm('Состав будет очищен. Сменить формат?'))return;sa(x=>({...emptyApp(m),name:x.name,tag:x.tag,cc:x.cc,coach:x.coach,logo:x.logo,col:x.col,col2:x.col2,about:x.about}))};
+  const addSub=()=>sa(x=>x.players.filter(p=>p.sub).length>=SM?x:{...x,players:[...x.players,emptyPlayer(true)]});
   const delSub=i=>sa(x=>({...x,players:x.players.filter((_,j)=>j!==i)}));
   const send=async()=>{
     if(lock.current)return;ss(true);se('');
@@ -38,7 +40,7 @@ export const TeamApply=()=>{
     if(r.error){lock.current=false;return se(srvErr(r.error)||'Не удалось отправить заявку')}
     sd(r.data&&r.data.id||true);top.current&&top.current.scrollIntoView({behavior:'smooth'})};
   const [ok1,s1]=useState(false),[ok2,s2]=useState(false);
-  const reset=()=>{sa(emptyApp());ss(false);st({});sd(null);se('');lock.current=false;s1(false);s2(false);key.current=newKey()};
+  const reset=()=>{sa(emptyApp(a.mode));ss(false);st({});sd(null);se('');lock.current=false;s1(false);s2(false);key.current=newKey()};
 
   if(!sb)return html`<div class="ap"><${Box} h="Регистрация команды"><div class="in"><p>Подача заявок работает после подключения Supabase (см. README). Сейчас сайт показывает демо-данные.</p></div><//></div>`;
   if(!au.ready)return html`<div class="ap"><${Box}><div class="in mu">Загрузка…</div><//></div>`;
@@ -49,20 +51,21 @@ ${mine.length>0&&html`<${Mine} list=${mine}/>`}</div>`;
   return html`<div class="ap" ref=${top}>
 <div class="crumb"><a href="#/teams">Команды</a><i>›</i><span>Регистрация команды</span></div>
 <div class="ap-hd"><h1>Регистрация команды</h1><p class="mu">Заполните анкету. Заявка попадёт к администраторам со статусом «На рассмотрении»; после одобрения профиль команды и игроков появится на сайте. Поля со звёздочкой обязательны.</p></div>
+<div class="fmt-sw"><span>Формат команды:</span><button type="button" class=${'ch '+(a.mode!=='2x2'?'on':'')} onClick=${()=>setMode('5x5')}>5x5 · 5 игроков</button><button type="button" class=${'ch '+(a.mode==='2x2'?'on':'')} onClick=${()=>setMode('2x2')}>2x2 · Wingman, 2 игрока</button></div>
 <datalist id="ap-cc">${COUNTRIES.map(([c,n])=>html`<option key=${c} value=${c}>${n}</option>`)}</datalist>
 <${Box} h="Информация о команде"><div class="ap-g">
 <${Field} l="Полное название" req err=${show('name')} hint="Латиница, цифры и пробелы"><input maxLength="32" value=${a.name} onInput=${e=>setF('name',e.target.value)} onBlur=${tc('name')} placeholder="Team Spirit"/><//>
 <${Field} l="Сокращение" req err=${show('tag')} hint="Строго 2–4 символа"><input maxLength="4" value=${a.tag} onInput=${e=>setF('tag',e.target.value.replace(/[^A-Za-z0-9]/g,'').toUpperCase())} onBlur=${tc('tag')} placeholder="TS"/><//>
 <${Cc} v=${a.cc} set=${v=>setF('cc',v)} err=${show('cc')} onBlur=${tc('cc')}/>
 <${Field} l="Тренер" err=${show('coach')} hint="Формат: Имя «Ник» Фамилия"><input maxLength="60" value=${a.coach} onInput=${e=>setF('coach',e.target.value)} onBlur=${tc('coach')} placeholder="Ivan «Coach» Petrov"/><//>
-<${Field} l="AVG ELO основного состава" req=${!(mainsN===5&&a.players.every(p=>p.sub||p.elo))} err=${show('elo')} hint="Среднее FACEIT ELO пятёрки"><input inputMode="numeric" maxLength="4" value=${a.elo} onInput=${e=>setF('elo',e.target.value.replace(/\D/g,''))} onBlur=${tc('elo')} placeholder="2500"/><button type="button" class="ap-lk ap-calc" onClick=${avg}>Посчитать по ELO игроков</button><//>
+<${Field} l="AVG ELO основного состава" req=${!(mainsN===MN&&a.players.every(p=>p.sub||p.elo))} err=${show('elo')} hint=${MN===2?'Среднее FACEIT ELO дуэта':'Среднее FACEIT ELO пятёрки'}><input inputMode="numeric" maxLength="4" value=${a.elo} onInput=${e=>setF('elo',e.target.value.replace(/\D/g,''))} onBlur=${tc('elo')} placeholder="2500"/><button type="button" class="ap-lk ap-calc" onClick=${avg}>Посчитать по ELO игроков</button><//>
 <div class="ap-cols"><${Field} l="Основной цвет" err=${show('col')} hint="Необязательно"><span class="ap-col"><input type="color" value=${a.col||'#d4141c'} onInput=${e=>setF('col',e.target.value)}/><code>${a.col||'не задан'}</code>${a.col&&html`<button type="button" class="ap-lk d" onClick=${()=>setF('col','')}>сбросить</button>`}</span><//>
 <${Field} l="Дополнительный цвет" err=${show('col2')} hint="Необязательно"><span class="ap-col"><input type="color" value=${a.col2||'#ffffff'} onInput=${e=>setF('col2',e.target.value)}/><code>${a.col2||'не задан'}</code>${a.col2&&html`<button type="button" class="ap-lk d" onClick=${()=>setF('col2','')}>сбросить</button>`}</span><//></div>
 <div class="ap-logo"><${ImgPick} label="Логотип команды" req value=${a.logo} onChange=${v=>setF('logo',v)} onBusy=${busy} err=${show('logo')} name=${(a.tag||'team')+'-logo'} mb=${LIM.logoMB} hint=${'PNG или WebP БЕЗ ФОНА (прозрачный), от '+LIM.minPx+'×'+LIM.minPx+' px. Загружается без потери качества. Без политики, религии, 18+ и оскорблений.'}/></div>
 <${Field} l=${'Описание команды'} err=${show('about')} cls="wide" hint=${a.about.length+' / '+LIM.about+' · без контактов, ссылок и личных данных'}><textarea rows="4" maxLength=${LIM.about} value=${a.about} onInput=${e=>setF('about',e.target.value)} onBlur=${tc('about')}></textarea><//>
 </div><//>
-<${Box} h=${'Основной состав · '+mainsN+' из 5'}><div class="in ap-note">Фото игрока можно не загружать: администратор добавит его позже, а пока на сайте будет заглушка. Если загружаете — PNG или WebP с вырезанным фоном (прозрачный фон); однотонный фон можно убрать автоматически при загрузке.</div><div class="ap-pl">${a.players.map((p,i)=>!p.sub&&html`<${PRow} key=${i} i=${i} p=${p} setP=${setP} show=${show} tc=${tc} busy=${busy} n=${i+1}/>`)}</div><//>
-<${Box} h=${'Запасные игроки · '+subs.length+' из '+LIM.subs} right=${subs.length<LIM.subs&&html`<button type="button" class="b g ap-add" onClick=${addSub}>+ Добавить запасного</button>`}>${subs.length?html`<div class="ap-pl">${subs.map(([p,i],n)=>html`<${PRow} key=${i} i=${i} p=${p} setP=${setP} show=${show} tc=${tc} busy=${busy} n=${'З'+(n+1)} del=${()=>delSub(i)}/>`)}</div>`:html`<div class="in mu">Необязательно. Можно добавить до ${LIM.subs} запасных — поля те же, что у основного состава.</div>`}<//>
+<${Box} h=${'Основной состав · '+mainsN+' из '+MN}><div class="in ap-note">Фото игрока можно не загружать: администратор добавит его позже, а пока на сайте будет заглушка. Если загружаете — PNG или WebP с вырезанным фоном (прозрачный фон); однотонный фон можно убрать автоматически при загрузке.</div><div class="ap-pl">${a.players.map((p,i)=>!p.sub&&html`<${PRow} key=${i} i=${i} p=${p} setP=${setP} show=${show} tc=${tc} busy=${busy} n=${i+1}/>`)}</div><//>
+<${Box} h=${'Запасные игроки · '+subs.length+' из '+SM} right=${subs.length<SM&&html`<button type="button" class="b g ap-add" onClick=${addSub}>+ Добавить запасного</button>`}>${subs.length?html`<div class="ap-pl">${subs.map(([p,i],n)=>html`<${PRow} key=${i} i=${i} p=${p} setP=${setP} show=${show} tc=${tc} busy=${busy} n=${'З'+(n+1)} del=${()=>delSub(i)}/>`)}</div>`:html`<div class="in mu">Необязательно. Можно добавить до ${LIM.subs} запасных — поля те же, что у основного состава.</div>`}<//>
 <${Box} h="Подтверждение"><div class="in ap-ck">
 <label><input type="checkbox" checked=${ok1} onChange=${e=>s1(e.target.checked)}/> Логотип и фотографии не содержат политического, религиозного, расистского, порнографического и иного запрещённого контента.</label>
 <label><input type="checkbox" checked=${ok2} onChange=${e=>s2(e.target.checked)}/> В анкете нет личной информации игроков, кроме имени, фамилии и возраста. Я согласен(на) на проверку заявки администратором.</label>

@@ -1,16 +1,18 @@
 import {useState,useEffect} from 'react';
 import {sb} from './supabase.js';
 
-export const auth={user:null,profile:null,admin:false,ready:false};
+export const auth={user:null,profile:null,admin:false,org:[],ready:false};
 const subs=new Set(),emit=()=>subs.forEach(f=>f({...auth}));
 
 export const refreshAuth=async()=>{
   if(!sb){auth.ready=true;emit();return}
   const {data}=await sb.auth.getSession(),u=data.session?.user||null;
-  auth.user=u;auth.profile=null;auth.admin=false;
+  auth.user=u;auth.profile=null;auth.admin=false;auth.org=[];
   if(u){
     const [p,a]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).maybeSingle(),sb.from('admins').select('uid').eq('uid',u.id).maybeSingle()]);
-    auth.profile=p.data;auth.admin=!!a.data}
+    auth.profile=p.data;auth.admin=!!a.data;
+    /* права организатора (если SQL v11 ещё не выполнен — таблицы нет, ошибку игнорируем) */
+    try{const o=await sb.from('org_members').select('tour').eq('uid',u.id).eq('status','active');if(!o.error)auth.org=(o.data||[]).map(x=>x.tour)}catch(e){}}
   auth.ready=true;emit()};
 if(sb)sb.auth.onAuthStateChange(()=>{setTimeout(refreshAuth,0)});
 export const useAuth=()=>{const [s,ss]=useState({...auth});useEffect(()=>{subs.add(ss);ss({...auth});return()=>subs.delete(ss)},[]);return s};

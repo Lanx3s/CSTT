@@ -128,7 +128,7 @@ ${rej&&html`<div class="ad-rej"><label>Причина отклонения (ув
 :html`<div class="sv">${a.status==='rejected'&&html`<button class="b g" disabled=${busy} onClick=${reopen}>Вернуть на рассмотрение</button>`}<button class="b g" disabled=${busy} onClick=${del}>Удалить заявку</button></div>`}</div>`};
 
 /* ---------- заявки на турниры ---------- */
-export const TourRegs=({D,reload,note})=>{
+export const TourRegs=({D,reload,note,org})=>{
   const [s,load]=useRows('tour_regs'),[f,sf]=useState('all'),[tr,st]=useState(''),[q,sq]=useState(''),[bz,sb2]=useState(0),[rej,sr]=useState(null),[why,sw]=useState('');
   if(s.rows===null)return html`<div><h1>Заявки на турниры</h1><p class="hint">Загрузка…</p></div>`;
   if(s.err)return html`<div><h1>Заявки на турниры</h1><div class="warn">${s.err}</div></div>`;
@@ -143,7 +143,7 @@ export const TourRegs=({D,reload,note})=>{
 <div class="apl-w2"><table class="apl"><thead><tr><th>№</th><th>Дата</th><th>Турнир</th><th>Команда</th><th>Состав</th><th>Подал</th><th>Статус</th><th></th></tr></thead><tbody>${list.map(r=>{const t=T(r.team),o=O(r.tour),pl=t?roster(t.id):[];return html`<tr key=${r.id} class=${'apl-r '+r.status}><td>${r.id}</td><td>${fmt(r.created_at)}</td><td>${o?o.n:'#'+r.tour}</td>
 <td class="apl-t"><span class="chk apl-lg">${t&&t.logo&&html`<img src=${t.logo} alt=""/>`}</span><span><b>${t?t.name:'#'+r.team}</b>${t&&html` <span class="hint">[${t.tag}]</span> <${Flag} cc=${t.cc}/>`}<small class="apl-ab">${t&&t.coach?'Тренер: '+t.coach+' · ':''}${t&&t.elo?'ELO '+t.elo:''}</small></span></td>
 <td><b>${pl.filter(p=>!+p.sub).length}</b>+${pl.filter(p=>+p.sub).length}<small class="apl-ab">${pl.slice(0,6).map(p=>p.nick).join(', ')}</small></td><td>${whoLine(s.prof,r.uid)}</td><td><${Status} s=${r.status}/>${r.reason&&html`<small class="apl-ab">${r.reason}</small>`}</td>
-<td class="act">${r.status==='pending'?(rej===r.id?html`<span class="ad-inl"><input placeholder="Причина" value=${why} onInput=${e=>sw(e.target.value)}/><button class="b d" disabled=${bz===r.id} onClick=${()=>no(r)}>Отклонить</button><button class="b g" onClick=${()=>sr(null)}>×</button></span>`:html`<button class="b ad-ok" disabled=${bz===r.id} onClick=${()=>ok(r)}>Одобрить</button><button class="b d" onClick=${()=>{sr(r.id);sw('')}}>Отклонить…</button>`):html`${r.status==='rejected'&&html`<button class="b g" onClick=${()=>reopen(r)}>Вернуть</button>`}<button class="b g" onClick=${()=>del(r)}>Удалить</button>`}</td></tr>`})}</tbody></table></div>${!list.length&&html`<p class="hint">Заявок по этому фильтру нет.</p>`}</div>`};
+<td class="act">${r.status==='pending'?(rej===r.id?html`<span class="ad-inl"><input placeholder="Причина" value=${why} onInput=${e=>sw(e.target.value)}/><button class="b d" disabled=${bz===r.id} onClick=${()=>no(r)}>Отклонить</button><button class="b g" onClick=${()=>sr(null)}>×</button></span>`:html`<button class="b ad-ok" disabled=${bz===r.id} onClick=${()=>ok(r)}>Одобрить</button><button class="b d" onClick=${()=>{sr(r.id);sw('')}}>Отклонить…</button>`):html`${r.status==='rejected'&&html`${!org&&html`<button class="b g" onClick=${()=>reopen(r)}>Вернуть</button>`}`}${!org&&html`<button class="b g" onClick=${()=>del(r)}>Удалить</button>`}`}</td></tr>`})}</tbody></table></div>${!list.length&&html`<p class="hint">Заявок по этому фильтру нет.</p>`}</div>`};
 
 /* ---------- карты для сравнения команд (единый список) ---------- */
 export const MapCmp=({D,reload,note})=>{

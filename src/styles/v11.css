@@ -1,0 +1,19 @@
+/* v11: форма и кабинет организатора, формат 2x2, цвета турнира (3 основных + 2 дополнительных) */
+.fmt-sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.fmt-sw>span{color:var(--mu,#8b93a3);font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
+.fmt-sw .ch{background:var(--p2,#14161b);color:inherit;border:1px solid var(--ln,#262a33);border-radius:3px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:700}
+.fmt-sw .ch.on{background:var(--r,#d4141c);border-color:var(--r,#d4141c);color:#fff}
+.adm.orgf{min-height:0;background:transparent;font-size:13px}
+.adm.orgf .fm{max-width:none;background:transparent;border:0;padding:0}
+.adm.orgf .fm label{color:inherit}
+.adm.orgf .fm .fh{margin:14px 0 4px;padding:6px 0;border-bottom:1px solid var(--ln,#262a33);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.orgf-pg .ap-mine .ap-m{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.adm .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.adm .card{display:flex;flex-direction:column;gap:4px;text-align:left;background:#141a27;border:1px solid #232c40;border-radius:8px;padding:14px;color:#dfe5f2;cursor:pointer;font:inherit}
+.adm .card:hover{border-color:#d4141c}.adm .card b{font-size:15px}.adm .card span{color:#8e9ab5;font-size:12px}
+.adm .lg a.b{display:inline-block;margin:6px 6px 0 0}
+/* цвета турнира: полоса из трёх основных цветов под шапкой и акценты из дополнительных */
+.thd{position:relative}
+.thd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--c) 0 34%,var(--c2) 34% 67%,var(--c3) 67% 100%)}
+.thd .th-t .chip,.thd .th-t .badge.up{border-color:var(--x1,var(--c))}
+.tabs a.on,.tabs button.on{border-bottom-color:var(--x2,var(--r))}

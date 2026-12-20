@@ -10,6 +10,8 @@ import LOGO from './assets/logo.png';
 import {Login,Profile} from './pages/Account.js';
 import {User,Users} from './pages/User.js';
 import {Home} from './pages/Home.js';
+import {OrgApply} from './pages/OrgApply.js';
+import {OrgCabinet} from './admin/Org.js';
 import {News,NewsPost} from './pages/News.js';
 import {Match} from './pages/Match.js';
 import {Matches} from './pages/Matches.js';
@@ -34,7 +36,7 @@ import {GrandFinal,Socials} from './components/Extra.js';
 import {Admin} from './admin/Admin.js';
 
 const parse=()=>location.hash.replace(/^#\/?/,'').split('/');
-const ROUTES={'':Home,news:News,matches:Matches,match:Match,tournaments:Tours,tournament:Tour,rankings:Rank,teams:Teams,team:Team,players:Players,player:Player,stats:Stats,search:Search,forum:Forum,apply:TeamApply,pcard:PlayerStats,reset:Reset,support:Support,tourreg:TourReg,login:Login,profile:Profile,user:User,users:Users,hall:Hall};
+const ROUTES={'':Home,news:News,matches:Matches,match:Match,tournaments:Tours,tournament:Tour,rankings:Rank,teams:Teams,team:Team,players:Players,player:Player,stats:Stats,search:Search,forum:Forum,apply:TeamApply,organizer:OrgApply,pcard:PlayerStats,reset:Reset,support:Support,tourreg:TourReg,login:Login,profile:Profile,user:User,users:Users,hall:Hall};
 
 const Ticker=()=>{
   const live=MS.filter(m=>m.st==='live'),up=MS.filter(m=>m.st==='up').sort(byTime).slice(0,8),fin=MS.filter(m=>m.st==='fin').sort(byRecent).slice(0,6);
@@ -57,6 +59,7 @@ export const App=()=>{
   useEffect(()=>{if(!mlive)return;let on=true;const i=setInterval(async()=>{if(document.hidden)return;if(await refreshMatch(mid)&&on)f(x=>x+1)},15000);return()=>{on=false;clearInterval(i)}},[mid,mlive]);
   const setL=v=>{setLang(v);f(x=>x+1)};
   if(r[0]==='admin')return html`<${Admin}/>`;
+  if(r[0]==='org')return html`<${OrgCabinet}/>`;
   const P=(r[0]==='news'&&r[1])?NewsPost:ROUTES[r[0]]||Home,hide=(SITE.nav_hide||'').split(',').map(x=>x.trim());
     return html`<div class="app">
 ${SITE.ann_text&&html`<div class="annbar" style=${SITE.ann_col?{background:SITE.ann_col}:{}}>${SITE.ann_url?html`<a href=${SITE.ann_url}>${SITE.ann_text}</a>`:SITE.ann_text}</div>`}
@@ -70,5 +73,5 @@ ${au.user?html`<a class="usr" href="#/profile">${au.profile&&au.profile.avatar?h
 ${SITE.s_strip!=='0'&&html`<${Ticker}/>`}
 <main class="wrap"><div class="pg" key=${r.join('/')}><${P} id=${r[1]} q=${r[1]} tab=${r[2]}/></div></main>
 <footer><div class="wrap"><div class="fl0"><img src=${SITE.logo||LOGO} alt=""/><b>${SITE.nm||'CSTT'}</b></div>${SITE.about&&html`<p class="fa">${SITE.about}</p>`}
-<${Socials}/><div class="fl"><a href="#/support">${lang==='ru'?'Поддержка':'Support'}</a>${SITE.email&&html`<a href=${'mailto:'+SITE.email}>${SITE.email}</a>`}</div>
+<${Socials}/><div class="fl"><a href="#/support">${lang==='ru'?'Поддержка':'Support'}</a><a href="#/organizer">${lang==='ru'?'Стать организатором':'Become an organizer'}</a>${au.org&&au.org.length>0&&html`<a href="#/org">${lang==='ru'?'Кабинет организатора':'Organizer panel'}</a>`}${SITE.email&&html`<a href=${'mailto:'+SITE.email}>${SITE.email}</a>`}</div>
 <div class="mu">${SITE.ft||'© 2026 CSTT · Counter-Strike 2'}</div></div></footer><${ToTop}/></div>`};

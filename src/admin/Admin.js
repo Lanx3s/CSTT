@@ -14,13 +14,14 @@ import {SteamAdmin} from './Steam.js';
 import {RosterEd} from './Roster.js';
 import {ForumAdmin} from './Forum.js';
 import {useSupportBadge} from '../lib/support.js';
+import {OrgApps,NewsSubs,OrgMembers} from './Orgs.js';
 
-const ORDER=['support','tapps','tregs','bracket','part','tournaments','matches','pstats','pmaps','teams','players','roster','steam','phist','profiles','forum','titles','trophies','news','mapcmp','maps','site'];
-const TITLE={bracket:'Сетки турниров',part:'Участники турниров',support:'Поддержка',pmaps:'Статистика по картам',steam:'Steam ID игроков',forum:'Форум',tapps:'Заявки команд',tregs:'Заявки на турниры',roster:'Составы команд (запасные)',mapcmp:'Карты для сравнения'};
+const ORDER=['support','oapps','nsubs','orgs','tapps','tregs','bracket','part','tournaments','matches','pstats','pmaps','teams','players','roster','steam','phist','profiles','forum','titles','trophies','news','mapcmp','maps','site'];
+const TITLE={oapps:'Заявки организаторов',nsubs:'Новости организаторов',orgs:'Организаторы и журнал',bracket:'Сетки турниров',part:'Участники турниров',support:'Поддержка',pmaps:'Статистика по картам',steam:'Steam ID игроков',forum:'Форум',tapps:'Заявки команд',tregs:'Заявки на турниры',roster:'Составы команд (запасные)',mapcmp:'Карты для сравнения'};
 const WIDE=['stk','subed','kv','aibtn','srv','trsel','pal','plsel','area','md','mapsel','mapsed','vetoed','prized','h','img','imgs'];
 
 /* ---------- универсальное поле ---------- */
-const Fld=({f,row,set,D})=>{
+export const Fld=({f,row,set,D})=>{
   const [k,l,ty,o]=f,v=row[k]??'',ch=e=>set(k,e.target.value),[ub,sub]=useState(false);let i;
   if(ty==='h')return html`<h4 class="fh">${l}</h4>`;
   if(ty==='area')i=html`<textarea rows="4" value=${v} onChange=${ch}/>`;
@@ -53,8 +54,9 @@ const clean=(s,row)=>{const o={};s.f.forEach(([k,,ty,opt])=>{if(ty==='h'||ty==='
   o[k]=v});return o};
 
 /* ---------- CRUD ---------- */
-export const Crud=({c,D,reload,note,init})=>{
-  const s=S[c],rows=D[c],one=!!s.one,[row,sr]=useState(init||(one?(rows[0]||{id:1}):null)),[busy,sbz]=useState(false),[q,sq]=useState(''),set=(k,v)=>sr(r=>({...r,[k]:v}));
+export const Crud=({c,D,reload,note,init,lim})=>{
+  /* lim — ограничения для кабинета организатора: hide (скрытые поля), def (значения по умолчанию), noadd, nodel */
+  const s0=S[c],s=lim?{...s0,...lim,f:s0.f.filter(f=>!(lim.hide||[]).includes(f[0]))}:s0,rows=D[c],one=!!s.one,[row,sr]=useState(init||(one?(rows[0]||{id:1}):null)),[busy,sbz]=useState(false),[q,sq]=useState(''),set=(k,v)=>sr(r=>({...r,[k]:v}));
   useEffect(()=>{if(c!=='site'||!row)return;applyTheme(row);return()=>applyTheme(SITE)},[row]);
   const save=async()=>{sbz(true);let o=clean(s,row),dropped=[],r;
     if(c==='matches'&&o.maps){const S=seriesOf(parseMaps(o.maps),o.bo||3);if(S.played&&!(+o.s1||+o.s2)){o.s1=S.a;o.s2=S.b}if(S.played&&S.done&&o.st!=='fin')o.st='fin'}
@@ -75,7 +77,7 @@ ${c==='site'&&html`<div class="pvbox"><button type="button" class="b g" onClick=
 <div class="fm">${s.f.map((f,i)=>html`<${Fld} key=${f[0]+'_'+i} f=${f} row=${row} set=${set} D=${D}/>`)}</div>
 <div class="sv"><button class="b" disabled=${busy} onClick=${save}>${busy?'Сохранение…':'Сохранить'}</button>${!one&&html`<button class="b g" onClick=${()=>sr(null)}>Отмена</button>`}</div></div>`;
   const list=[...rows].reverse().filter(r=>!q||s.f.some(f=>f[2]!=='img'&&f[2]!=='h'&&val(f[0],r).toLowerCase().includes(q.toLowerCase())));
-  return html`<div><h1>${s.t}</h1><div class="tools">${!s.noadd&&html`<button class="b" onClick=${()=>sr({})}>+ Добавить</button>`}<input class="srch" placeholder="Поиск по таблице…" value=${q} onChange=${e=>sq(e.target.value)}/><span class="hint">Всего: ${rows.length}</span></div>
+  return html`<div><h1>${s.t}</h1><div class="tools">${!s.noadd&&html`<button class="b" onClick=${()=>sr({...(lim&&lim.def||{})})}>+ Добавить</button>`}<input class="srch" placeholder="Поиск по таблице…" value=${q} onChange=${e=>sq(e.target.value)}/><span class="hint">Всего: ${rows.length}</span></div>
 <table><thead><tr>${s.cols.map(k=>html`<th key=${k}>${s.f.find(x=>x[0]===k)[1].split('(')[0]}</th>`)}<th></th></tr></thead><tbody>${list.map(r=>html`<tr key=${r.id}>${s.cols.map(k=>html`<td key=${k}>${show(k,r)}</td>`)}<td class="act"><button class="b" onClick=${()=>sr({...r})}>Изменить</button>${!s.noadd&&html`<button class="b g" title="Создать копию" onClick=${()=>sr({...r,id:undefined})}>Копия</button>`}${!s.nodel&&html`<button class="b d" onClick=${()=>del(r)}>Удалить</button>`}</td></tr>`)}</tbody></table>${!list.length&&html`<p class="hint">Ничего нет. Нажмите «Добавить».</p>`}</div>`};
 
 /* ---------- карточка матча в редакторе сетки ---------- */
@@ -172,4 +174,4 @@ export const Admin=()=>{
   return html`<div class="adm"><div class="app"><div class="sb"><h2>CSTT Админ</h2>${tabs.map(([k,l])=>html`<button key=${k} class=${tab===k?'on':''} onClick=${()=>go(k)}>${l}${k==='support'&&supN>0&&html`<em class="sb-bd">${supN}</em>`}</button>`)}<a href="#/">← На сайт</a></div>
 <div class="mn">${msg&&html`<div class="msg" style=${msg[1]?{background:'#c62828'}:{}}>${msg[0]}</div>`}
 ${MISSING.length>0&&html`<div class="warn">В базе нет таблиц: ${MISSING.join(', ')}. Откройте Supabase → SQL Editor и выполните обновлённый файл supabase/schema.sql (его можно запускать повторно).</div>`}
-${tab==='home'?html`<${Home} D=${D} go=${go}/>`:tab==='bracket'?html`<${BracketEd} D=${D} reload=${reload} note=${note} open=${m=>go('matches',{...m})}/>`:tab==='part'?html`<${PartEd} D=${D} reload=${reload} note=${note}/>`:tab==='support'?html`<${SupportAdmin} note=${note}/>`:tab==='pmaps'?html`<${PMapsEd} reload=${reload} note=${note}/>`:tab==='roster'?html`<${RosterEd} D=${D} reload=${reload} note=${note}/>`:tab==='steam'?html`<${SteamAdmin} note=${note}/>`:tab==='forum'?html`<${ForumAdmin} note=${note}/>`:tab==='tapps'?html`<${TeamApps} D=${D} reload=${reload} note=${note}/>`:tab==='tregs'?html`<${TourRegs} D=${D} reload=${reload} note=${note}/>`:tab==='mapcmp'?html`<${MapCmp} D=${D} reload=${reload} note=${note}/>`:tab==='bk'?html`<div><h1>Резервная копия</h1><p class="hint">Скачайте все данные одним JSON-файлом. Supabase также делает собственные копии базы (Database → Backups в панели Supabase).</p><button class="b" onClick=${exp}>Скачать копию</button></div>`:html`<${Crud} key=${tab+(init?init.id:'')} c=${tab} D=${D} reload=${reload} note=${note} init=${init}/>`}</div></div></div>`};
+${tab==='home'?html`<${Home} D=${D} go=${go}/>`:tab==='bracket'?html`<${BracketEd} D=${D} reload=${reload} note=${note} open=${m=>go('matches',{...m})}/>`:tab==='part'?html`<${PartEd} D=${D} reload=${reload} note=${note}/>`:tab==='support'?html`<${SupportAdmin} note=${note}/>`:tab==='pmaps'?html`<${PMapsEd} reload=${reload} note=${note}/>`:tab==='roster'?html`<${RosterEd} D=${D} reload=${reload} note=${note}/>`:tab==='steam'?html`<${SteamAdmin} note=${note}/>`:tab==='forum'?html`<${ForumAdmin} note=${note}/>`:tab==='oapps'?html`<${OrgApps} D=${D} reload=${reload} note=${note}/>`:tab==='nsubs'?html`<${NewsSubs} D=${D} reload=${reload} note=${note}/>`:tab==='orgs'?html`<${OrgMembers} D=${D} reload=${reload} note=${note}/>`:tab==='tapps'?html`<${TeamApps} D=${D} reload=${reload} note=${note}/>`:tab==='tregs'?html`<${TourRegs} D=${D} reload=${reload} note=${note}/>`:tab==='mapcmp'?html`<${MapCmp} D=${D} reload=${reload} note=${note}/>`:tab==='bk'?html`<div><h1>Резервная копия</h1><p class="hint">Скачайте все данные одним JSON-файлом. Supabase также делает собственные копии базы (Database → Backups в панели Supabase).</p><button class="b" onClick=${exp}>Скачать копию</button></div>`:html`<${Crud} key=${tab+(init?init.id:'')} c=${tab} D=${D} reload=${reload} note=${note} init=${init}/>`}</div></div></div>`};

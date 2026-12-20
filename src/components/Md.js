@@ -7,7 +7,7 @@ import {match,team,player,tour,news} from '../lib/data.js';
 import {L} from '../lib/i18n.js';
 import {Row,TeamLogo,PlayerCard,TourLogo,NewsRow,Flag} from './common.js';
 
-const safe=u=>/^(https?:\/\/|#\/|mailto:|\/)/i.test(u)?u:'#';
+const safe=u=>/^(https?:\/\/|#\/|mailto:|\/(?!\/))/i.test(u)?u:'#';
 const inline=(s,k='')=>{
   const out=[],re=/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g;let last=0,m,i=0;
   while((m=re.exec(s))){

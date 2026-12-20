@@ -44,7 +44,7 @@ const ServerList=({list})=>html`<span class="srv">${list.map((x,i)=>{const k=ccC
 const Overview=({o,ms})=>{
   const teams=tourTeams(o.id),mvp=o.s==='fin'?player(o.mvp):null,win=o.s==='fin'&&o.winner!=null?team(o.winner):null,top=playerAgg(o.id).slice(0,5);
   const S={up:t('soonT'),live:t('goingT'),fin:t('finished')};
-  const info=[[t('prize'),o.pr],[t('dates'),o.d],[t('loc'),o.loc],[t('organizer'),o.organizer],[t('tier'),o.tier],[t('fmt'),o.fmt],[t('teamsN'),o.tn||teams.length],[t('servers'),o.servers.length>0&&html`<${ServerList} list=${o.servers}/>`],[t('stage'),o.st&&t(o.st)],[t('status'),S[o.s]],...o.extra.map(x=>[x.k,x.v])].filter(r=>r[1]);
+  const info=[[t('prize'),o.pr],[t('dates'),o.d],[t('loc'),o.loc],[t('organizer'),o.organizer],[t('tier'),o.tier],[t('fmt'),o.fmt],['Режим',o.mode==='2x2'?'2x2 (Wingman)':'5x5'],[t('teamsN'),o.tn||teams.length],[t('servers'),o.servers.length>0&&html`<${ServerList} list=${o.servers}/>`],[t('stage'),o.st&&t(o.st)],[t('status'),S[o.s]],...o.extra.map(x=>[x.k,x.v])].filter(r=>r[1]);
   const lv=ms.filter(m=>m.st!=='fin').sort(byTime),fin=ms.filter(m=>m.st==='fin').sort(byRecent);
   return html`<${F}>${o.announce&&html`<section class="annc"><span class="annc-i">!</span><div class="annc-t">${o.announce}</div></section>`}<${RegPlate} o=${o}/><div class="g2w"><div class="col">
 <${Box} h=${t('info')}><table class="tbl ib"><tbody>${info.map(([a,b],ri)=>html`<tr key=${ri}><td>${a}</td><td>${typeof b==='object'?b:html`<b>${b}</b>`}</td></tr>`)}</tbody></table>${L(o.ds)&&html`<div class="in desc">${L(o.ds)}</div>`}<//>
@@ -78,7 +78,7 @@ export const Tour=({id,tab:tab0})=>{
     news:html`<${Box} h=${t('news')}>${nw.map(n=>html`<${NewsRow} key=${n.id} n=${n}/>`)}<//>`,
     rules:html`<${Box} h=${t('rules')}><div class="in"><${Md} text=${o.rules}/></div><//>`};
   return html`<div class="col tpage">
-<section class="thd" style=${tourStyle(o)}><${TourLogo} o=${o} s=${96}/><div class="th-i"><div class="th-t"><span class=${'badge '+o.s}>${o.s==='live'?'● ':''}${stLabel(o.s)}</span>${o.tier&&html`<${Chip}>${o.tier}<//>`}${o.organizer&&html`<span class="mu">${o.organizer}</span>`}</div><h1>${o.n}</h1>
+<section class="thd" style=${tourStyle(o)}><${TourLogo} o=${o} s=${96}/><div class="th-i"><div class="th-t"><span class=${'badge '+o.s}>${o.s==='live'?'● ':''}${stLabel(o.s)}</span>${o.tier&&html`<${Chip}>${o.tier}<//>`}${o.mode==='2x2'&&html`<${Chip}>2x2<//>`}${o.organizer&&html`<span class="mu">${o.organizer}</span>`}</div><h1>${o.n}</h1>
 <div class="kv"><div><b>${o.pr||'–'}</b><span>${t('prize')}</span></div><div><b>${o.d||'–'}</b><span>${t('dates')}</span></div><div><b>${o.tn||teams.length||'–'}</b><span>${t('teamsN')}</span></div><div><b>${o.loc||'–'}</b><span>${t('loc')}</span></div>${o.fmt&&html`<div><b>${o.fmt}</b><span>${t('fmt')}</span></div>`}</div>${regOpen(o)&&!(o.fee||o.feeNote||o.regUntil)&&html`<a class="btn th-reg" href=${'#/tourreg/'+o.id}>${t('regTeam')}</a>`}</div>
 </section>
 ${(win||mvp)&&html`<${Winner} o=${o} win=${win} mvp=${mvp}/>`}

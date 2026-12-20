@@ -13,7 +13,7 @@ export const TourReg=({id})=>{
   const loadMine=()=>{if(!sb||!au.user||!o)return;sb.from('tour_regs').select('id,team,status,reason,created_at').eq('uid',au.user.id).eq('tour',o.id).order('id',{ascending:false}).then(r=>{if(!r.error)sm(r.data||[])})};
   useEffect(loadMine,[au.user&&au.user.id,done,o&&o.id]);
   if(!o)return html`<div class="bx"><${Empty} text="404"/></div>`;
-  const closed=!regOpen(o),expired=o.s!=='fin'&&o.reg!==0&&o.regUntil>0&&Date.now()>=o.regUntil,teams=[...TEAMS].sort((a,b)=>a.name.localeCompare(b.name));
+  const closed=!regOpen(o),expired=o.s!=='fin'&&o.reg!==0&&o.regUntil>0&&Date.now()>=o.regUntil,teams=TEAMS.filter(x=>(x.mode||'5x5')===(o.mode||'5x5')).sort((a,b)=>a.name.localeCompare(b.name));
   const taken=new Set(mine.filter(x=>x.status!=='rejected').map(x=>x.team));
   const ready=team&&r1&&r2&&!taken.has(+team);
   const send=async()=>{
@@ -35,7 +35,7 @@ export const TourReg=({id})=>{
   const T=x=>TEAMS.find(t=>t.id===x);
   return html`<div class="ap">${head}
 <${Box} h="Заявка команды"><div class="in ap-tr">
-<${Field} l="Команда" req hint="Только команды, уже зарегистрированные на сайте. Нет вашей команды? Сначала подайте заявку на создание профиля.">
+<${Field} l="Команда" req hint=${"Только команды формата "+(o.mode||"5x5")+", уже зарегистрированные на сайте. Нет вашей команды? Сначала подайте заявку на создание профиля."}>
 <select value=${team} onChange=${e=>st(e.target.value)}><option value="">— выберите команду —</option>${teams.map(x=>html`<option key=${x.id} value=${x.id} disabled=${taken.has(x.id)}>${x.name} [${x.tag}]${taken.has(x.id)?' — заявка уже подана':''}</option>`)}</select><//>
 ${team&&T(+team)&&html`<div class="ap-pick"><${TeamLogo} x=${T(+team)} s=${40}/><b>${T(+team).name}</b></div>`}
 <div class="ap-fee"><b>Вступительный взнос${o.fee?': '+o.fee:''}</b><p>${o.feeNote||'По вопросам вступительного взноса обращайтесь в Discord.'}</p>${o.regUntil>0&&html`<p class="mu">Регистрация до ${new Date(o.regUntil).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p>`}</div>

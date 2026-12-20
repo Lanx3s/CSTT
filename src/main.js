@@ -11,12 +11,13 @@ import './styles/v7.css';
 import './styles/mobile.css';
 import './styles/v8.css';
 import './styles/hall.css';
+import './styles/v11.css';
 
 const Root=()=>{
   const [s,ss]=useState('load'),[e,se]=useState('');
   const go=()=>{ss('load');fetchAll().then(d=>{load(d);ss('ok')}).catch(x=>{se(x.message);ss('err')})};
   useEffect(go,[]);
-  if(s==='ok'||location.hash.startsWith('#/admin'))return html`<${App}/>`;
+  if(s==='ok'||(location.hash.startsWith('#/admin')||location.hash.startsWith('#/org/')||location.hash==='#/org'))return html`<${App}/>`;
   const ru=lang==='ru';
   return html`<div class="boot">${s==='load'?(ru?'Загрузка…':'Loading…'):html`<div><p>${(ru?'Не удалось загрузить данные: ':'Failed to load data: ')+e}</p><button onClick=${go}>${ru?'Повторить':'Retry'}</button></div>`}</div>`};
 refreshAuth();

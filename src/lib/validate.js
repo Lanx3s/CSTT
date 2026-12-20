@@ -92,13 +92,14 @@ export const removeBg=file=>new Promise(res=>{
 
 /* ---- вся заявка ---- */
 export const emptyPlayer=sub=>({nick:'',role:'',cc:'',name:'',age:'',elo:'',steam:'',photo:null,sub:!!sub});
-export const emptyApp=()=>({name:'',tag:'',cc:'',coach:'',logo:null,col:'',col2:'',elo:'',about:'',players:[0,1,2,3,4].map(()=>emptyPlayer(false))});
+export const NMAIN={'5x5':5,'2x2':2},NSUB={'5x5':LIM.subs,'2x2':1};
+export const emptyApp=(mode='5x5')=>({mode,name:'',tag:'',cc:'',coach:'',logo:null,col:'',col2:'',elo:'',about:'',players:Array.from({length:NMAIN[mode]},()=>emptyPlayer(false))});
 /* возвращает {поле: ошибка}; пустой объект — всё в порядке */
 export const validateApp=a=>{
   const E={},set=(k,m)=>{if(m)E[k]=m};
   set('name',V.name(a.name));set('tag',V.tag(a.tag));set('cc',V.cc(a.cc));set('coach',V.coach(a.coach));set('about',V.about(a.about));
   set('col',V.color(a.col));set('col2',V.color(a.col2));
-  const mains=a.players.filter(p=>!p.sub),all5=mains.length===5&&mains.every(p=>String(p.elo||'').trim());
+  const mains=a.players.filter(p=>!p.sub),all5=mains.length===(NMAIN[a.mode]||5)&&mains.every(p=>String(p.elo||'').trim());
   set('elo',V.elo(a.elo,!all5));
   if(!a.logo)E.logo='Загрузите логотип команды';
   const seen=new Set(),seenS=new Set();
@@ -107,8 +108,8 @@ export const validateApp=a=>{
     m('steam',V.steam(p.steam));
     const n=String(p.nick||'').trim().toLowerCase();if(n){if(seen.has(n))E[k+'nick']='Этот ник уже указан';seen.add(n)}
     const s64=toSteam64(p.steam);if(s64){if(seenS.has(s64))E[k+'steam']='Этот Steam ID уже указан у другого игрока';seenS.add(s64)}});
-  if(a.players.filter(p=>p.sub).length>LIM.subs)E.players='Запасных — не больше '+LIM.subs;
+  const ms=NSUB[a.mode]!=null?NSUB[a.mode]:LIM.subs;if(a.players.filter(p=>p.sub).length>ms)E.players='Запасных — не больше '+ms;
   return E};
 /* данные для отправки в базу */
-export const toPayload=(a,key)=>({key,name:a.name.trim(),tag:a.tag.trim().toUpperCase(),cc:(a.cc||'').trim().toUpperCase()||'EU',coach:(a.coach||'').trim(),logo:a.logo,col:a.col||'',col2:a.col2||'',elo:String(a.elo||'').trim(),about:(a.about||'').trim(),
+export const toPayload=(a,key)=>({key,mode:a.mode==='2x2'?'2x2':'5x5',name:a.name.trim(),tag:a.tag.trim().toUpperCase(),cc:(a.cc||'').trim().toUpperCase()||'EU',coach:(a.coach||'').trim(),logo:a.logo,col:a.col||'',col2:a.col2||'',elo:String(a.elo||'').trim(),about:(a.about||'').trim(),
   players:a.players.map(p=>({nick:p.nick.trim(),role:p.role.trim(),cc:(p.cc||'').trim().toUpperCase()||'EU',name:(p.name||'').trim(),age:String(p.age||'').trim(),elo:String(p.elo||'').trim(),steam:toSteam64(p.steam),photo:p.photo,sub:!!p.sub}))});
