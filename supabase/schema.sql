@@ -1244,3 +1244,17 @@ end $$;
 grant execute on function public.submit_team_app(jsonb) to authenticated;
 grant execute on function public.approve_team_app(bigint) to authenticated;
 grant execute on function public.submit_tour_reg(bigint,bigint,boolean,boolean) to authenticated;
+
+
+/* ===================== права доступа ролей (нужны в новых проектах Supabase) =====================
+   В новых проектах таблицы, созданные через SQL Editor, не доступны ролям anon/authenticated, пока права не выданы.
+   Что именно можно читать и менять, по-прежнему решают политики RLS выше: без подходящей политики доступа нет. Запускать можно повторно. */
+grant usage on schema public to anon, authenticated;
+grant select on all tables in schema public to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+grant execute on all functions in schema public to anon, authenticated;
+alter default privileges in schema public grant select on tables to anon;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public grant usage, select on sequences to anon, authenticated;
+alter default privileges in schema public grant execute on functions to anon, authenticated;
