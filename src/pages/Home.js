@@ -42,8 +42,8 @@ ${heroMode==='event'&&mt?html`<${EventHero} o=${mt}/>`:heroMode==='news'&&on('s_
 ${heroMode==='news'&&mt&&html`<${EventHero} o=${mt}/>`}
 ${on('s_live')&&lv.length>0&&html`<${Box} h=${t('live')} cls="livebox"><div class="mgrid">${lv.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div><//>`}
 ${on('s_news')&&html`<${Box} h=${t('latest')} href="#/news">${NEWS.length?NEWS.slice(heroMode==='news'&&on('s_feat')?4:0,heroMode==='news'&&on('s_feat')?12:8).map(n=>html`<${NewsRow} key=${n.id} n=${n}/>`):html`<${Empty} text=${t('noNews')}/>`}<//>`}
-<div class="g2">${on('s_res')&&html`<${Box} h=${t('res')} href="#/matches"><div class="mlist">${fin.slice(0,6).map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>${!fin.length&&html`<${Empty}/>`}<//>`}
-</div></div>
+${on('s_res')&&html`<${Box} h=${t('res')} href="#/matches"><div class="mlist two">${fin.slice(0,6).map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>${!fin.length&&html`<${Empty}/>`}<//>`}
+</div>
 <aside class="ar">
 ${on('s_up')&&html`<${UpcomingBox} list=${up}/>`}
 ${on('s_top')&&PL.length>0&&html`<${Box} h=${t('top')} href="#/players">${topP.slice(0,8).map((p,i)=>html`<a class="tp1" key=${p.id} href=${'#/player/'+p.id}><span class="mu">${i+1}</span><${Flag} x=${p}/><b>${p.nick}</b><span class="mu">${pteam(p).tag}</span><${Rt} v=${p.rt}/></a>`)}<//>`}

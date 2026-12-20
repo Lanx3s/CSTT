@@ -22,3 +22,16 @@
 .orgban b{display:block;font-size:15px}.orgban span{opacity:.75}.orgban .btn{font-style:normal}
 .top .orgb{white-space:nowrap}
 @media(max-width:900px){.top .orgb{display:none}}
+
+/* единый промежуток между плашками: только gap контейнера (14px) */
+.regbtn,.orgban,.adbn{margin:0!important}
+aside>*,.col>*{margin-top:0;margin-bottom:0}
+.col>.sec{margin:6px 0 0}
+.mlist.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.mlist.two{grid-template-columns:1fr}}
+
+/* верхние панели: без горизонтальной прокрутки */
+.strip .sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));overflow:visible}
+.strip .tk{min-width:0;border-bottom:1px solid var(--ln)}
+@media(min-width:1000px){.top .hnav{overflow:visible}}
+@media(max-width:760px){.strip .sw{grid-template-columns:repeat(2,minmax(0,1fr))}}
