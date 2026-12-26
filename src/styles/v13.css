@@ -62,3 +62,19 @@ main img:not(.hero *),.tlogo,.pcard:hover *,.lu2-p:hover *,.tcard:hover *,.ev1:h
 .gfb{max-width:none}
 .emb-full{margin:24px 0;padding-block:16px;border-block:1px solid var(--ln);min-width:0;overflow-x:auto}.emb-h{display:block;font-weight:700;margin-bottom:12px}
 .brw.po{flex-direction:row!important;flex-wrap:nowrap!important;justify-content:safe center}
+/* v19: кнопки, карточки и логотипы не двигаются, только подсветка */
+main a:hover,main button:hover,main a:hover *,main button:hover *,.strip a:hover,.strip a:hover *,.hero-cta a,.hero-cta a *,.bm,.bm *,.mrow,.mrow *,.tlogo{transform:none!important;translate:none!important;scale:none!important;rotate:none!important}
+main a:hover *,main button:hover *,.strip a:hover *,.mrow *,.tlogo{animation:none!important}
+.bm:hover,.mrow:hover{box-shadow:0 0 0 1px var(--r)!important}
+main .orgban .btn{border-radius:999px!important}
+/* плей-офф: слева, ровные заголовки колонок */
+.brw,.brx{justify-content:flex-start!important;margin-inline:0!important}
+.bracket .brc>h4{height:40px;margin:0 0 6px;padding:0 4px;display:flex;align-items:center;justify-content:center;font-size:11px!important;line-height:14px;text-align:center;overflow:hidden}
+.pox{display:flex;flex-direction:column;align-items:flex-start;gap:24px;overflow-x:auto}
+.pox-row{display:flex;gap:28px;align-items:center}
+.po-below,.po-top,.po-right{display:flex;flex-direction:column;gap:20px}
+.po-b{width:208px}.po-b h4{font-size:13px;border-bottom:2px solid #38383b;padding-bottom:8px;margin-bottom:10px}
+/* меню админки */
+.adm .sb h6{margin:16px 12px 6px;font-size:11px;font-weight:700;color:#77777a}
+.adm .sb .sb-g button{display:flex;justify-content:space-between;align-items:center}
+@media(max-width:760px){.adm .sb .sb-g{display:flex;align-items:center;flex:none}.adm .sb h6{margin:0 6px 0 14px;white-space:nowrap}.adm .sb .sb-g button{gap:6px}}

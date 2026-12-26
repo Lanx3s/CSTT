@@ -1301,3 +1301,7 @@ begin
 end $$;
 revoke all on function public.submit_team_edit(bigint,jsonb),public.review_team_edit(bigint,boolean,text) from public;
 grant execute on function public.submit_team_edit(bigint,jsonb),public.review_team_edit(bigint,boolean,text) to authenticated;
+
+/* ---------- v19: расположение гранд-финала и матча за 3 место ---------- */
+alter table tournaments add column if not exists gfpos text;
+alter table tournaments add column if not exists p3pos text;

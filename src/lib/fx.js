@@ -13,11 +13,11 @@ const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* что плавно проявляется при появлении в окне */
 const RV='.bx,.mrow,.fsm,.fbig,.evhero,.tcard,.rcard,.nrow,.nmini,.card,.tcd,.pcd,.pcard,.mcard,.bm,.rk1,.tp1,.ev1,.aw,.gf2,.hw,.regbtn,.adbn,.ach1,.tr1,.fr,.frow,.spl,.mtile,.vc,.grp,.gsl,.swb,.sw5-b,.stt,.thd,.mhd,.pf-h,.prof2,.post .pbody>*,.pgrid>*,.tbl tbody tr,.rkr,.pr,.cmp-r,.lu2-p,.hero-chip,.sec,.pnav a,.orgban,.auth,.fm>*,.sup-l,.sup-c,.wnr,.crumb,.tabs,.toolbar,.pills,.empty,.hex';
 /* что наклоняется за курсором (только небольшие карточки) */
-const TILT='.regbtn,.adbn';
+const TILT='.fx-none';
 /* что подсвечивается пятном под курсором */
 const GLOW='.bx,.mrow,.fsm,.fbig,.evhero,.tcard,.rcard,.nrow,.nmini,.card,.tcd,.pcd,.pcard,.mcard,.bm,.rk1,.tp1,.ev1,.aw,.gf2,.hw,.regbtn,.tk,.spl,.mtile,.thd,.hero-chip,.stt,.post,.auth';
-const MAG='.hero-cta a';
-const RIP='.hero-cta a';
+const MAG='.fx-none';
+const RIP='.fx-none';
 
 let started=false;
 export const initFx=()=>{

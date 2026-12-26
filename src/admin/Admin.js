@@ -137,9 +137,11 @@ export const BracketEd=({D,reload,note,open})=>{
     if(!confirm('Расставить команды в '+slots.length+' матчах первого раунда? Текущие команды в них будут заменены.'))return;
     for(let i=0;i<slots.length;i++){const {error}=await sb.from('matches').update({a:pairs[i][0]??null,b:pairs[i][1]??null}).eq('id',slots[i].id);if(error)return note('Ошибка: '+error.message,1)}
     await reload();note('Команды распределены')};
+  const place=async(k,v)=>{const {error}=await sb.from('tournaments').update({[k]:v||null}).eq('id',Number(tid));if(error)return note('Ошибка: '+error.message+' — выполните новый supabase/schema.sql',1);await reload();note('Расположение сохранено')};
   const present=STAGES.filter(([k])=>ms.some(m=>m.stage===k));
   return html`<div><h1>Сетки турниров</h1><p class="hint">Выберите турнир → «Создать сетку» (Swiss, группы, GSL, single/double elimination) → заполняйте команды, счёт и статус. На сайте всё обновляется автоматически.</p>
 <div class="tools"><select value=${tid} onChange=${e=>st(e.target.value)}>${D.tournaments.map(x=>html`<option key=${x.id} value=${x.id}>${x.n}</option>`)}</select><button class="b g" onClick=${advance}>Авто-продвижение победителей по сетке</button><select value=${sm} onChange=${e=>ssm(e.target.value)}><option value="seed">По посеву</option><option value="pts">По очкам рейтинга</option><option value="rand">Случайно</option></select><button class="b" onClick=${spread}>Распределить участников</button></div>
+<div class="gen"><h4>Расположение финальных матчей</h4><div class="tools">${[['gfpos','Гранд-финал'],['p3pos','Матч за 3 место']].map(([k,l])=>html`<label key=${k}>${l} <select value=${(o&&o[k])||''} onChange=${e=>place(k,e.target.value)}><option value="">По умолчанию</option><option value="below">Снизу</option><option value="right">Справа</option><option value="top">Сверху</option></select></label>`)}</div></div>
 <div class="gen"><h4>Генератор сетки</h4><div class="grid">
 <label>Формат<select value=${g.kind} onChange=${e=>setg('kind',e.target.value)}><option value="single">Single elimination (плей-офф)</option><option value="double">Double elimination</option><option value="swiss">Швейцарская система</option><option value="groups">Группы (круговая)</option><option value="gsl">Группы GSL</option></select></label>
 ${(g.kind==='single'||g.kind==='double')&&html`<label>Команд<select value=${g.n} onChange=${e=>setg('n',e.target.value)}>${(g.kind==='double'?[8,16]:[4,8,16,32]).map(x=>html`<option key=${x}>${x}</option>`)}</select></label>`}
@@ -172,6 +174,7 @@ export const PartEd=({D,reload,note})=>{
 <div class="tools"><select value=${tid} onChange=${e=>st(e.target.value)}>${D.tournaments.map(x=>html`<option key=${x.id} value=${x.id}>${x.n}</option>`)}</select><button class="b g" onClick=${autoSeed}>Посев по рейтингу</button><button class="b" disabled=${bz} onClick=${save}>${bz?'Сохранение…':'Сохранить'}</button></div>
 <table><thead><tr><th>В турнире</th><th>Команда</th><th>Посев</th><th>Группа</th><th>Подпись на карточке (VRS (Europe)…)</th></tr></thead><tbody>${D.teams.map(t=>{const e=ed[t.id]||{};return html`<tr key=${t.id}><td><input type="checkbox" checked=${!!e.on} onChange=${x=>set(t.id,'on',x.target.checked)}/></td><td>${t.logo&&html`<img src=${t.logo}/>`} ${t.name}</td><td><input type="number" class="sm" value=${e.seed??''} onChange=${x=>set(t.id,'seed',x.target.value)}/></td><td><input class="sm" value=${e.grp||''} onChange=${x=>set(t.id,'grp',x.target.value)}/></td><td><input value=${e.note||''} placeholder=${t.region||''} onChange=${x=>set(t.id,'note',x.target.value)}/></td></tr>`})}</tbody></table></div>`};
 
+const GROUPS=[['',['home']],['Заявки',['tapps','tedits','tregs','oapps','nsubs']],['Общение',['support','forum']],['Турниры',['tournaments','bracket','part','matches','pstats','pmaps']],['Команды и игроки',['teams','players','roster','steam','phist','profiles']],['Награды и контент',['news','titles','trophies','mapcmp','maps']],['Система',['orgs','site','bk']]];
 const Home=({D,go})=>html`<div><h1>Обзор</h1><div class="cnts">${ORDER.filter(k=>S[k]&&!S[k].one).map(k=>html`<button class="cnt" key=${k} onClick=${()=>go(k)}><b>${D[k].length}</b>${S[k].t}</button>`)}</div>
 <p class="hint">Как начать: 1) Команды → 2) Игроки → 3) Карты (картинки) → 4) Турнир (мап-пул, цвет, баннер) → 5) Участники → 6) «Сетки турниров» → генератор → 7) Матчи: карты, вето и статистика → 8) Титулы и Новости. Внешний вид сайта — в «Настройках сайта» (изменения видны сразу).</p></div>`;
 
@@ -180,6 +183,12 @@ export const Admin=()=>{
   const reload=()=>fetchAll().then(d=>{ctx.D=d;load(d);sD(d);se('')}).catch(e=>se(e.message));
   const note=(m,bad)=>{sg([m,bad]);setTimeout(()=>sg(null),4000)};
   const go=(k,row)=>{si(row||null);st(k)};
+  const [cnt,sc]=useState({});
+  useEffect(()=>{if(!au.admin||!sb)return;let on=true;
+    const load=async()=>{const q=[['oapps','org_apps'],['tapps','team_apps'],['tedits','team_edits'],['tregs','tour_regs'],['nsubs','news_subs']];
+      const r=await Promise.all(q.map(([,n])=>sb.from(n).select('id',{count:'exact',head:true}).eq('status','pending')));
+      if(on)sc(Object.fromEntries(q.map(([k],i)=>[k,r[i].count||0])))};
+    load();const i=setInterval(load,20000);return()=>{on=false;clearInterval(i)}},[au.admin,tab,D]);
   useEffect(()=>{if(au.admin)reload()},[au.admin]);
   const exp=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));a.download='cstt-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
   const box=c=>html`<div class="adm"><div class="lg">${c}</div></div>`;
@@ -191,7 +200,7 @@ export const Admin=()=>{
   if(!D)return box('Загрузка…');
   ctx.D=D;
   const tabs=[['home','Обзор'],...ORDER.map(k=>[k,S[k]?S[k].t:TITLE[k]]),['bk','Резервная копия']];
-  return html`<div class="adm"><div class="app"><div class="sb"><h2>CSTT Админ</h2>${tabs.map(([k,l])=>html`<button key=${k} class=${tab===k?'on':''} onClick=${()=>go(k)}>${l}${k==='support'&&supN>0&&html`<em class="sb-bd">${supN}</em>`}</button>`)}<a href="#/">← На сайт</a></div>
+  return html`<div class="adm"><div class="app"><div class="sb"><h2>CSTT Админ</h2>${GROUPS.map(([g,keys])=>html`<div class="sb-g" key=${g}>${g&&html`<h6>${g}</h6>`}${keys.map(k=>{const n=k==='support'?supN:cnt[k]||0,l=(tabs.find(x=>x[0]===k)||[])[1];return l&&html`<button key=${k} class=${tab===k?'on':''} onClick=${()=>go(k)}>${l}${n>0&&html`<em class="sb-bd">${n}</em>`}</button>`})}</div>`)}<a href="#/">← На сайт</a></div>
 <div class="mn">${msg&&html`<div class="msg" style=${msg[1]?{background:'#c62828'}:{}}>${msg[0]}</div>`}
 ${MISSING.length>0&&html`<div class="warn">В базе нет таблиц: ${MISSING.join(', ')}. Откройте Supabase → SQL Editor и выполните обновлённый файл supabase/schema.sql (его можно запускать повторно).</div>`}
 ${tab==='home'?html`<${Home} D=${D} go=${go}/>`:tab==='bracket'?html`<${BracketEd} D=${D} reload=${reload} note=${note} open=${m=>go('matches',{...m})}/>`:tab==='part'?html`<${PartEd} D=${D} reload=${reload} note=${note}/>`:tab==='support'?html`<${SupportAdmin} note=${note}/>`:tab==='pmaps'?html`<${PMapsEd} reload=${reload} note=${note}/>`:tab==='roster'?html`<${RosterEd} D=${D} reload=${reload} note=${note}/>`:tab==='steam'?html`<${SteamAdmin} note=${note}/>`:tab==='forum'?html`<${ForumAdmin} note=${note}/>`:tab==='oapps'?html`<${OrgApps} D=${D} reload=${reload} note=${note}/>`:tab==='nsubs'?html`<${NewsSubs} D=${D} reload=${reload} note=${note}/>`:tab==='orgs'?html`<${OrgMembers} D=${D} reload=${reload} note=${note}/>`:tab==='tapps'?html`<${TeamApps} D=${D} reload=${reload} note=${note}/>`:tab==='tedits'?html`<${TeamEdits} reload=${reload} note=${note}/>`:tab==='tregs'?html`<${TourRegs} D=${D} reload=${reload} note=${note}/>`:tab==='mapcmp'?html`<${MapCmp} D=${D} reload=${reload} note=${note}/>`:tab==='bk'?html`<div><h1>Резервная копия</h1><p class="hint">Скачайте все данные одним JSON-файлом. Supabase также делает собственные копии базы (Database → Backups в панели Supabase).</p><button class="b" onClick=${exp}>Скачать копию</button></div>`:html`<${Crud} key=${tab+(init?init.id:'')} c=${tab} D=${D} reload=${reload} note=${note} init=${init}/>`}</div></div></div>`};

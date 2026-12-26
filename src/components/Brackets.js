@@ -19,14 +19,16 @@ export const Cols=({cols,tag})=>html`<div class="brx">${cols.map((c,i)=>{
 export const Playoffs=({tid})=>{
   const P=playoffs(tid);
   if(!P.single.length&&!P.upper.length&&!P.lower.length&&!P.gf.length)return html`<${Empty}/>`;
-  const third=extras(tid).flatMap(g=>g.ms).filter(m=>m.stage==='Third place'),
-    side=third.length>0&&html`<div class="po-3"><h4>${t('Third place')}</h4>${third.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>`;
-  if(!P.dbl)return html`<div class="brw po"><div class="po-main"><${Cols} cols=${P.single.map(c=>({title:t(c.k),ms:c.ms}))}/></div>${side&&html`<div class="po-end">${side}</div>`}</div>`;
-  const nm=(k,c,arr)=>c.last?t(k==='ub'?'Upper final':'Lower final'):(k==='ub'&&c.pre&&arr.length>2?t('Upper semifinal'):t(k==='ub'?'Upper round':'Lower round')+' '+c.n);
-  return html`<div class="brw po"><div class="po-main">
+  const o=tour(tid)||{},third=extras(tid).flatMap(g=>g.ms).filter(m=>m.stage==='Third place'),
+    gfp=o.gfpos||(P.dbl?'below':''),p3p=o.p3pos||'below',
+    finals=P.dbl?P.gf:(gfp?P.single.filter(c=>c.k==='Grand Final').flatMap(c=>c.ms):[]),
+    blk=(title,ms)=>ms.length>0&&html`<div class="po-b" key=${title}><h4>${title}</h4>${ms.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>`,
+    at=pos=>{const l=[gfp===pos&&blk(t('Grand Final'),finals),p3p===pos&&blk(t('Third place'),third)].filter(Boolean);return l.length>0&&html`<div class=${'po-'+pos}>${l}</div>`},
+    nm=(k,c,arr)=>c.last?t(k==='ub'?'Upper final':'Lower final'):(k==='ub'&&c.pre&&arr.length>2?t('Upper semifinal'):t(k==='ub'?'Upper round':'Lower round')+' '+c.n),
+    cols=P.single.filter(c=>!(gfp&&c.k==='Grand Final')).map(c=>({title:t(c.k),ms:c.ms}));
+  return html`<div class="brw pox">${at('top')}<div class="pox-row"><div class="pox-main">${!P.dbl?html`<${Cols} cols=${cols}/>`:html`
 <div class="brsec"><span class="bl up">${t('Upper bracket')}</span><${Cols} cols=${P.upper.map(c=>({title:nm('ub',c,P.upper),ms:c.ms}))}/></div>
-<div class="brsec"><span class="bl lo">${t('Lower bracket')}</span><${Cols} cols=${P.lower.map(c=>({title:nm('lb',c,P.lower),ms:c.ms}))}/></div>
-</div><div class="po-end">${P.gf.length>0&&html`<div class="gfb"><h4>${t('Grand Final')}</h4>${P.gf.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>`}${side}</div></div>`};
+<div class="brsec"><span class="bl lo">${t('Lower bracket')}</span><${Cols} cols=${P.lower.map(c=>({title:nm('lb',c,P.lower),ms:c.ms}))}/></div>`}</div>${at('right')}</div>${at('below')}</div>`};
 
 /* ---------- Swiss ---------- */
 const stLine={q:'qual',e:'elim',p:''};
