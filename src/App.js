@@ -96,5 +96,5 @@ ${DEMO&&html`<div class="annbar demo">${t('demo')}</div>`}
 ${SITE.s_strip!=='0'&&html`<${Ticker}/>`}
 <main class="wrap"><div class="pg" key=${r.join('/')}><${P} id=${r[1]} q=${r[1]} tab=${r[2]}/></div></main>
 <footer><div class="wrap"><div class="fl0"><img src=${SITE.logo||LOGO} alt=""/><b>${SITE.nm||'CSTT'}</b></div>${SITE.about&&html`<p class="fa">${SITE.about}</p>`}
-<${Socials}/><div class="fl"><a href="#/support">${ru?'Поддержка':'Support'}</a><a href="#/organizer">${ru?'Стать организатором':'Become an organizer'}</a>${au.org&&au.org.length>0&&html`<a href="#/org">${ru?'Кабинет организатора':'Organizer panel'}</a>`}${SITE.email&&html`<a href=${'mailto:'+SITE.email}>${SITE.email}</a>`}</div>
+<${Socials}/><div class="fl"><a href="#/support">${ru?'Поддержка':'Support'}</a><a href="#/apply">${ru?'Изменить состав команды':'Edit team roster'}</a><a href="#/organizer">${ru?'Стать организатором':'Become an organizer'}</a>${au.org&&au.org.length>0&&html`<a href="#/org">${ru?'Кабинет организатора':'Organizer panel'}</a>`}${SITE.email&&html`<a href=${'mailto:'+SITE.email}>${SITE.email}</a>`}</div>
 <div class="mu">${SITE.ft||'© 2026 CSTT · Counter-Strike 2'}</div></div></footer></div></div><${ToTop}/></div>`};

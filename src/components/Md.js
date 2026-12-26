@@ -4,6 +4,9 @@
    [[match:12]] [[team:3]] [[player:5]] [[tour:2]] [[news:7]] [[yt:ID_ВИДЕО]]  — встроенные карточки */
 import {html} from '../lib/html.js';
 import {match,team,player,tour,news} from '../lib/data.js';
+import {Bracket} from './Brackets.js';
+import {Player} from '../pages/Player.js';
+import {Team} from '../pages/Team.js';
 import {L} from '../lib/i18n.js';
 import {Row,TeamLogo,PlayerCard,TourLogo,NewsRow,Flag} from './common.js';
 
@@ -21,6 +24,9 @@ const inline=(s,k='')=>{
   if(last<s.length)out.push(s.slice(last));return out};
 
 const Embed=({k,id})=>{
+  if(k==='bracket'){const o=tour(id);return o?html`<div class="emb emb-full"><a class="emb-h" href=${'#/tournament/'+o.id}>${o.n}</a><${Bracket} tid=${o.id} compact=${true}/></div>`:null}
+  if(k==='pfull')return player(id)?html`<div class="emb emb-full"><${Player} id=${id}/></div>`:null;
+  if(k==='tfull')return team(id).tbd?null:html`<div class="emb emb-full"><${Team} id=${id}/></div>`;
   if(k==='match'){const m=match(id);return m?html`<div class="emb"><${Row} m=${m} ev=${1}/></div>`:null}
   if(k==='team'){const T=team(id);return T.tbd?null:html`<a class="emb embt" href=${'#/team/'+T.id}><${TeamLogo} x=${T} s=${44}/><span><b>${T.name}</b><small>${(T.cc||'').toUpperCase()} · #${T.rank}</small></span></a>`}
   if(k==='player'){const p=player(id);return p?html`<div class="emb"><${PlayerCard} p=${p}/></div>`:null}
@@ -33,7 +39,7 @@ export const Md=({text})=>{
   const blocks=(text||'').replace(/\r/g,'').split(/\n{2,}/).map(b=>b.trim()).filter(Boolean),out=[];
   blocks.forEach((b,bi)=>{
     const key='b'+bi;let x;
-    if(x=b.match(/^\[\[(match|team|player|tour|news|yt):([^\]]+)\]\]$/))out.push(html`<${Embed} key=${key} k=${x[1]} id=${x[2].trim()}/>`);
+    if(x=b.match(/^\[\[(match|team|player|tour|news|yt|bracket|pfull|tfull):([^\]]+)\]\]$/))out.push(html`<${Embed} key=${key} k=${x[1]} id=${x[2].trim()}/>`);
     else if(x=b.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/))out.push(html`<figure key=${key}><img src=${safe(x[2])} alt=${x[1]} loading="lazy"/>${x[1]&&html`<figcaption>${x[1]}</figcaption>`}</figure>`);
     else if(/^---+$/.test(b))out.push(html`<hr key=${key}/>`);
     else if(x=b.match(/^(#{1,3})\s+(.+)$/))out.push(x[1].length===1?html`<h2 key=${key}>${inline(x[2])}</h2>`:x[1].length===2?html`<h3 key=${key}>${inline(x[2])}</h3>`:html`<h4 key=${key}>${inline(x[2])}</h4>`);
