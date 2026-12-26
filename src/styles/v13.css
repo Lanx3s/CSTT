@@ -2,7 +2,7 @@
 :root,[data-theme=hltv]{--bg:#0e0e0f;--bg2:#09090a;--p:#171718;--p2:#1f1f21;--p3:#2b2b2e;--ln:#ffffff17}
 :root{--rad:4px;--glass:var(--p);--glass2:var(--p2)}
 main.wrap{padding-top:28px;padding-bottom:64px}
-.bx,.tcard,.rcard,.nrow,.card,.pcd,.pcard,.mcard,.tcd,.evhero,.thd,.mhd,.prof2,.auth,.stt,.grp,.gsl,.mrow,.fsm,.fbig,.hw,.ev1,.tp1,.rk1,.aw,.gf2{border-radius:4px!important;box-shadow:none!important;backdrop-filter:none!important}
+.bx,.tcard,.rcard,.nrow,.card,.pcd,.pcard,.mcard,.tcd,.evhero,.thd,.prof2,.auth,.stt,.grp,.gsl,.mrow,.fsm,.fbig,.hw,.ev1,.tp1,.rk1,.aw,.gf2{border-radius:4px!important;box-shadow:none!important;backdrop-filter:none!important}
 .bx{margin-bottom:24px}
 main h1{font-size:clamp(26px,4vw,44px);line-height:1.1}
 main h2,main h3{position:relative}
@@ -45,8 +45,7 @@ main img:not(.hero *),.tlogo,.pcard:hover *,.lu2-p:hover *,.tcard:hover *,.ev1:h
 .btn:not(.hero-cta *){transition:filter .2s,box-shadow .2s!important;box-shadow:none!important}
 .btn:not(.hero-cta *)::before,.btn:not(.hero-cta *)::after{display:none!important}
 .btn:not(.hero-cta *):hover{box-shadow:0 0 0 2px #ffffff40!important}
-.mhd{background:none!important;border:0!important;border-block:1px solid var(--ln)!important;box-shadow:none!important;border-radius:0!important}
-.mhd::before,.mhd::after{display:none!important}.mhd *{animation:none!important;transform:none!important}
+.mhd *{animation:none!important;transform:none!important}
 .prof2,.prof2 *,.pf-h,.pf-h *{animation:none!important;transform:none!important}
 .nth.ph{text-align:center;justify-content:center!important;align-items:center!important;padding:8px;line-height:1.25}
 .ach1{width:96px;height:96px;border-radius:50%!important;border:1px solid var(--ln)!important;background:var(--p2)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;box-shadow:none!important}
@@ -93,3 +92,8 @@ main .orgban .btn{border-radius:999px!important}
 .md .emb-big .kv{flex-wrap:wrap}.md .emb-big .mh-main{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:8px}
 .md .emb-big .mt-lg img,.md .emb-big .mt-lg>*{max-width:56px;max-height:56px}}
 @media(max-width:760px){.md .emb-big .mt-lg>*{font-size:15px!important;white-space:nowrap}.pm-fl{flex-direction:column!important;align-items:flex-start!important;gap:10px!important}.pm-fl>*{max-width:100%}}
+/* v22: таблица игрока без рамки, только строки с разделителями */
+.pinfo{background:none!important;border:0!important;border-top:1px solid var(--ln)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.pinfo>div{background:none!important;border-radius:0!important;border-bottom:1px solid var(--ln)!important}
+.pinfo::before,.pinfo::after{display:none!important}
+@media(max-width:760px){.mhd .mt-lg>*{white-space:nowrap;font-size:15px!important}}
