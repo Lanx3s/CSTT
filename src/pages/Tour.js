@@ -78,8 +78,12 @@ export const Tour=({id,tab:tab0})=>{
     news:html`<${Box} h=${t('news')}>${nw.map(n=>html`<${NewsRow} key=${n.id} n=${n}/>`)}<//>`,
     rules:html`<${Box} h=${t('rules')}><div class="in"><${Md} text=${o.rules}/></div><//>`};
   return html`<div class="col tpage">
-<section class="thd" style=${tourStyle(o)}><${TourLogo} o=${o} s=${96}/><div class="th-i"><div class="th-t"><span class=${'badge '+o.s}>${o.s==='live'?'● ':''}${stLabel(o.s)}</span>${o.tier&&html`<${Chip}>${o.tier}<//>`}${o.mode==='2x2'&&html`<${Chip}>2x2<//>`}${o.organizer&&html`<span class="mu">${o.organizer}</span>`}</div><h1>${o.n}</h1>
-<div class="kv"><div><b>${o.pr||'–'}</b><span>${t('prize')}</span></div><div><b>${o.d||'–'}</b><span>${t('dates')}</span></div><div><b>${o.tn||teams.length||'–'}</b><span>${t('teamsN')}</span></div><div><b>${o.loc||'–'}</b><span>${t('loc')}</span></div>${o.fmt&&html`<div><b>${o.fmt}</b><span>${t('fmt')}</span></div>`}</div>${regOpen(o)&&!(o.fee||o.feeNote||o.regUntil)&&html`<a class="btn th-reg" href=${'#/tourreg/'+o.id}>${t('regTeam')}</a>`}</div>
-</section>
+<${TourBanner} o=${o}/>
 ${(win||mvp)&&html`<${Winner} o=${o} win=${win} mvp=${mvp}/>`}
 <${Tabs} tabs=${T} cur=${tab} on=${go}/>${body[tab]||body.overview}</div>`};
+
+
+/* шапка турнира: на странице турнира и внутри новостей */
+export const TourBanner=({o})=>{const teams=tourTeams(o.id);return html`<section class="thd" style=${tourStyle(o)}><${TourLogo} o=${o} s=${96}/><div class="th-i"><div class="th-t"><span class=${'badge '+o.s}>${o.s==='live'?'● ':''}${stLabel(o.s)}</span>${o.tier&&html`<${Chip}>${o.tier}<//>`}${o.mode==='2x2'&&html`<${Chip}>2x2<//>`}${o.organizer&&html`<span class="mu">${o.organizer}</span>`}</div><h1>${o.n}</h1>
+<div class="kv"><div><b>${o.pr||'–'}</b><span>${t('prize')}</span></div><div><b>${o.d||'–'}</b><span>${t('dates')}</span></div><div><b>${o.tn||teams.length||'–'}</b><span>${t('teamsN')}</span></div><div><b>${o.loc||'–'}</b><span>${t('loc')}</span></div>${o.fmt&&html`<div><b>${o.fmt}</b><span>${t('fmt')}</span></div>`}</div>${regOpen(o)&&!(o.fee||o.feeNote||o.regUntil)&&html`<a class="btn th-reg" href=${'#/tourreg/'+o.id}>${t('regTeam')}</a>`}</div>
+</section>`};

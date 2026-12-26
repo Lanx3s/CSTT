@@ -78,3 +78,18 @@ main .orgban .btn{border-radius:999px!important}
 .adm .sb h6{margin:16px 12px 6px;font-size:11px;font-weight:700;color:#77777a}
 .adm .sb .sb-g button{display:flex;justify-content:space-between;align-items:center}
 @media(max-width:760px){.adm .sb .sb-g{display:flex;align-items:center;flex:none}.adm .sb h6{margin:0 6px 0 14px;white-space:nowrap}.adm .sb .sb-g button{gap:6px}}
+/* v21: большие плашки внутри новостей */
+.emb-big{margin:20px 0;max-width:100%}.emb-big>a{display:block;color:inherit}
+.md .emb-big .thd,.md .emb-big .mhd{margin:0}.md .emb-big h1{margin:6px 0;font-size:clamp(22px,3vw,34px)}
+.md .emb-full{margin:20px 0}.md .emb-full .col{gap:16px}
+.md .bracket h4{margin-top:0}
+.md .emb-big{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+.md .emb-full{border:1px solid var(--ln)!important;border-radius:6px!important;background:none!important;padding:18px!important;box-shadow:none!important}
+@media(max-width:760px){.md .emb-full{padding:12px!important}}
+.md .thd .th-reg{display:none!important}
+.pgrid>*,.pbody,.md,.md>*,.emb-big>a,.emb-big .thd,.emb-big .mhd,.emb-big .th-i{min-width:0;max-width:100%}
+@media(max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)!important}
+.md .emb-big .thd{flex-direction:column;align-items:flex-start;padding:16px}
+.md .emb-big .kv{flex-wrap:wrap}.md .emb-big .mh-main{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:8px}
+.md .emb-big .mt-lg img,.md .emb-big .mt-lg>*{max-width:56px;max-height:56px}}
+@media(max-width:760px){.md .emb-big .mt-lg>*{font-size:15px!important;white-space:nowrap}.pm-fl{flex-direction:column!important;align-items:flex-start!important;gap:10px!important}.pm-fl>*{max-width:100%}}

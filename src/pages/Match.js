@@ -76,11 +76,7 @@ export const Match=({id})=>{
   const pool=R?R.pool:[];
   return html`<div class="mpage">
 <div class="crumb"><a href="#/tournaments">${t('tournaments')}</a><i>›</i>${R?html`<a href=${'#/tournament/'+R.id}>${R.n}</a>`:null}<i>›</i><a href=${'#/tournament/'+m.tour+'/bracket'}>${m.blabel||t(m.stage)||'—'}${m.grp?' · '+t('group')+' '+m.grp:''}${m.rnd&&['Swiss','GSL','Group stage'].includes(m.stage)?' · '+t('round')+' '+m.rnd:''}</a></div>
-<section class="mhd" style=${{'--ca':A.col||'#4f4f50','--cb':B.col||'#4f4f50'}}>
-<div class="mh-main"><${Side} id=${m.a} sc=${m.st==='up'?null:m.s1} cl=${f?(w===m.a?'w':w===m.b?'l':''):''}/>
-<div class="mcenter"><div class=${'hx-time'+(m.tm?'':' nd')}>${m.tm||m.d||'—'}</div>${m.tm&&m.d&&html`<div class="hx-date">${m.d}</div>`}${R&&html`<a class="hx-ev" href=${'#/tournament/'+R.id}>${R.n}</a>`}<div class=${'hx-st '+m.st}>${m.st==='live'?'● LIVE':f?t('finished'):'BO'+m.bo}</div>${m.st!=='up'&&html`<span class="bo">BO${m.bo}</span>`}</div>
-<${Side} id=${m.b} right=${1} sc=${m.st==='up'?null:m.s2} cl=${f?(w===m.b?'w':w===m.a?'l':''):''}/></div>
-${m.note&&html`<div class="mh-note">${m.note}</div>`}</section>
+<${MatchHead} m=${m}/>
 ${room&&html`<${Matchroom} room=${room} m=${m}/>`}
 <div class="mgrid2"><div class="col">
 <${Box} h=${t('maps')} right=${f&&m.maps.length?html`<span class="hint">${t('mapsPlayed')}: ${m.maps.length}</span>`:!m.maps.length?html`<span class="hint">BO${m.bo}</span>`:null}>${slots.length?html`<${F}>${filled.length>0&&html`<${MapRows} items=${filled} m=${m} pk=${pk}/>`}${free.length>0&&(filled.length?html`<div class="mslots"><span class="mslots-l">${t('moreMaps')}</span>${free.map(i=>html`<span class="mslot" key=${i}>${t('map')} ${i+1}<em>TBD</em></span>`)}</div>`:html`<${SlotRows} idx=${free} decider=${m.bo%2===1&&m.bo>1}/>`)}<//>`:html`<${Empty} text=${t('noMapsYet')} icon="🗺"/>`}${!m.maps.length&&pool.length>0&&html`<${PoolStrip} pool=${pool}/>`}<//>
@@ -95,3 +91,11 @@ ${room&&html`<${Matchroom} room=${room} m=${m}/>`}
 <${Box} h=${t('h2h')}><div class="h2h"><${TeamLogo} x=${A} s=${40}/><div class="sc"><b class=${H.a>H.b?'w':''}>${H.a}</b><i>–</i><b class=${H.b>H.a?'w':''}>${H.b}</b></div><${TeamLogo} x=${B} s=${40}/></div>${H.list.slice(0,4).map(x=>html`<${Bm} key=${x.id} m=${x} tag=${1}/>`)}${!H.list.length&&html`<${Empty} text=${t('none')}/>`}<//>
 ${same.length>0&&html`<${Box} h=${t('sameEvent')} href=${'#/tournament/'+m.tour}><div class="mlist">${same.map(x=>html`<${Bm} key=${x.id} m=${x}/>`)}</div><//>`}
 </aside></div></div>`};
+
+
+/* шапка матча: на странице матча и внутри новостей */
+export const MatchHead=({m})=>{const A=team(m.a),B=team(m.b),f=m.st==='fin',w=f&&m.s1!==m.s2?(m.s1>m.s2?m.a:m.b):null,R=tour(m.tour);return html`<section class="mhd" style=${{'--ca':A.col||'#4f4f50','--cb':B.col||'#4f4f50'}}>
+<div class="mh-main"><${Side} id=${m.a} sc=${m.st==='up'?null:m.s1} cl=${f?(w===m.a?'w':w===m.b?'l':''):''}/>
+<div class="mcenter"><div class=${'hx-time'+(m.tm?'':' nd')}>${m.tm||m.d||'—'}</div>${m.tm&&m.d&&html`<div class="hx-date">${m.d}</div>`}${R&&html`<a class="hx-ev" href=${'#/tournament/'+R.id}>${R.n}</a>`}<div class=${'hx-st '+m.st}>${m.st==='live'?'● LIVE':f?t('finished'):'BO'+m.bo}</div>${m.st!=='up'&&html`<span class="bo">BO${m.bo}</span>`}</div>
+<${Side} id=${m.b} right=${1} sc=${m.st==='up'?null:m.s2} cl=${f?(w===m.b?'w':w===m.a?'l':''):''}/></div>
+${m.note&&html`<div class="mh-note">${m.note}</div>`}</section>`};

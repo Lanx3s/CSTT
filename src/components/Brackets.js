@@ -11,8 +11,8 @@ export const Cols=({cols,tag})=>html`<div class="brx">${cols.map((c,i)=>{
   const nx=cols[i+1],pv=cols[i-1],n=c.ms.length,rOut=nx&&n?nx.ms.length/n:0,rIn=pv&&n?pv.ms.length/n:0;
   return html`<div class="brc" key=${i}><h4>${c.title}</h4><div class="brs">${c.ms.map((m,j)=>{
     const cl=['slot'];
-    if(rOut===1||rOut===.5)cl.push('out');if(rOut===.5)cl.push(j%2?'dn':'up');
-    if(rIn===1||rIn===2)cl.push('in');
+    if(rOut===1||rOut===.5)cl.push('l-out');if(rOut===.5)cl.push(j%2?'l-dn':'l-up');
+    if(rIn===1||rIn===2)cl.push('l-in');
     return html`<div class=${cl.join(' ')} key=${m.id}><${Bm} m=${m} tag=${tag}/></div>`})}</div></div>`})}</div>`;
 
 /* ---------- плей-офф ---------- */
