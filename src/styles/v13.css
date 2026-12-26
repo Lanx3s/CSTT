@@ -97,3 +97,18 @@ main .orgban .btn{border-radius:999px!important}
 .pinfo>div{background:none!important;border-radius:0!important;border-bottom:1px solid var(--ln)!important}
 .pinfo::before,.pinfo::after{display:none!important}
 @media(max-width:760px){.mhd .mt-lg>*{white-space:nowrap;font-size:15px!important}}
+/* v23: ровная панель матча, цвета команд, флаги */
+.mhd.v23{min-height:var(--mh)!important;padding:20px 24px!important;border-radius:var(--rd)!important;display:flex;flex-direction:column;justify-content:center;isolation:isolate;overflow:hidden;background-color:var(--p)!important;background-image:none!important}
+.mhd.v23::before,.mhd.v23::after{display:none!important}
+.mhd.v23.m-glow,.mhd.v23.m-both{background-image:radial-gradient(ellipse 52% 120% at 0 50%,color-mix(in srgb,var(--ca) var(--gl),transparent),transparent 75%),radial-gradient(ellipse 52% 120% at 100% 50%,color-mix(in srgb,var(--cb) var(--gl),transparent),transparent 75%)!important}
+.mh-fl{position:absolute;top:0;bottom:0;width:44%;z-index:-1;background-size:cover;background-position:center;opacity:var(--fo)}
+.mh-fl.a{left:0;-webkit-mask-image:linear-gradient(90deg,#000 20%,transparent);mask-image:linear-gradient(90deg,#000 20%,transparent)}
+.mh-fl.b2{right:0;-webkit-mask-image:linear-gradient(270deg,#000 20%,transparent);mask-image:linear-gradient(270deg,#000 20%,transparent)}
+.mhd.v23 .mh-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px) minmax(0,1fr)!important;align-items:center!important;gap:12px;padding:0!important;min-height:0!important}
+.mhd.v23 .mteam,.mhd.v23 .mcenter{min-height:0!important;margin:0!important;padding:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.mhd.v23 .mteam .sb{margin:0!important}
+.mhd.v23 .mteam .tlg{width:var(--lg)!important;height:var(--lg)!important;object-fit:contain}
+.mhd.v23 .hx-time{font-size:var(--tm)!important;line-height:1.1;margin:0}
+.mp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}.mp-grid label{display:grid;gap:6px}
+@media(max-width:760px){.mhd.v23{padding:16px 10px!important;min-height:calc(var(--mh) * .85)!important}.mhd.v23 .mh-main{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:8px}
+.mhd.v23 .mteam .tlg{width:min(var(--lg),60px)!important;height:min(var(--lg),60px)!important}.mhd.v23 .hx-time{font-size:min(var(--tm),30px)!important}}

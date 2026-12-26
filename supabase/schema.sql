@@ -1305,3 +1305,6 @@ grant execute on function public.submit_team_edit(bigint,jsonb),public.review_te
 /* ---------- v19: расположение гранд-финала и матча за 3 место ---------- */
 alter table tournaments add column if not exists gfpos text;
 alter table tournaments add column if not exists p3pos text;
+
+/* v23: панель матча */
+alter table site add column if not exists mhd text;

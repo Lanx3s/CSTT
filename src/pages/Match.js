@@ -1,3 +1,4 @@
+import {mhdCfg,useTeamColor} from '../components/MatchPanel.js';
 import {useState} from 'react';
 import {Comments} from '../components/Comments.js';
 import {html,F} from '../lib/html.js';
@@ -94,7 +95,9 @@ ${same.length>0&&html`<${Box} h=${t('sameEvent')} href=${'#/tournament/'+m.tour}
 
 
 /* шапка матча: на странице матча и внутри новостей */
-export const MatchHead=({m})=>{const A=team(m.a),B=team(m.b),f=m.st==='fin',w=f&&m.s1!==m.s2?(m.s1>m.s2?m.a:m.b):null,R=tour(m.tour);return html`<section class="mhd" style=${{'--ca':A.col||'#4f4f50','--cb':B.col||'#4f4f50'}}>
+export const MatchHead=({m,cfg})=>{const C=cfg||mhdCfg(),A=team(m.a),B=team(m.b),f=m.st==='fin',w=f&&m.s1!==m.s2?(m.s1>m.s2?m.a:m.b):null,R=tour(m.tour),ca=useTeamColor(A,C.color),cb=useTeamColor(B,C.color),fa=flagSrc(A,320),fb=flagSrc(B,320),flags=C.mode!=='glow';
+return html`<section class=${'mhd v23 m-'+C.mode} style=${{'--ca':ca,'--cb':cb,'--mh':C.h+'px','--lg':C.logo+'px','--tm':C.time+'px','--rd':C.r+'px','--gl':C.glow+'%','--fo':C.flag/100}}>
+${flags&&fa&&html`<i class="mh-fl a" style=${{backgroundImage:`url("${fa}")`}}></i>`}${flags&&fb&&html`<i class="mh-fl b2" style=${{backgroundImage:`url("${fb}")`}}></i>`}
 <div class="mh-main"><${Side} id=${m.a} sc=${m.st==='up'?null:m.s1} cl=${f?(w===m.a?'w':w===m.b?'l':''):''}/>
 <div class="mcenter"><div class=${'hx-time'+(m.tm?'':' nd')}>${m.tm||m.d||'—'}</div>${m.tm&&m.d&&html`<div class="hx-date">${m.d}</div>`}${R&&html`<a class="hx-ev" href=${'#/tournament/'+R.id}>${R.n}</a>`}<div class=${'hx-st '+m.st}>${m.st==='live'?'● LIVE':f?t('finished'):'BO'+m.bo}</div>${m.st!=='up'&&html`<span class="bo">BO${m.bo}</span>`}</div>
 <${Side} id=${m.b} right=${1} sc=${m.st==='up'?null:m.s2} cl=${f?(w===m.b?'w':w===m.a?'l':''):''}/></div>

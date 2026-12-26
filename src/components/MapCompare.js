@@ -56,5 +56,5 @@ ${rows.length>=3?html`<${Radar} names=${rows.map(r=>r.name)} a=${ta} b=${tb} ca=
 <div class="mc2-lg"><span><i style=${{background:ca}}></i>${A.name}</span><span><i style=${{background:cb}}></i>${B.name}</span></div><small class="mc2-nt">${note}</small></div>
 <div class="mc2-r"><div class="mc2-h"><span><${TeamLogo} x=${A} s=${26}/><b>${A.name}</b></span><span></span><span><b>${B.name}</b><${TeamLogo} x=${B} s=${26}/></span></div>
 ${rows.map((r,i)=>{const x=r.a[f],y=r.b[f],lead=x!=null&&y!=null?(x>y?'a':y>x?'b':''):'';
-  const side=(v,tv,c,cl)=>html`<div class=${'mc2-v '+cl+(lead&&lead!==(cl==='a'?'a':'b')?' lo':'')}><b>${v==null?'–':Math.round(tv)+'%'}</b><small>${unit(r[cl][cnt])}</small><i style=${{width:(v==null?0:tv)+'%'}}></i></div>`;
+  const side=(v,tv,c,cl)=>html`<div class=${'mc2-v s'+cl+(lead&&lead!==(cl==='a'?'a':'b')?' lo':'')}><b>${v==null?'–':Math.round(tv)+'%'}</b><small>${unit(r[cl][cnt])}</small><i style=${{width:(v==null?0:tv)+'%'}}></i></div>`;
   return html`<div class="mc2-row" key=${r.key}>${side(x,ta[i],ca,'a')}<span class="mc2-mp" style=${mapArt(r.name)}><b>${r.name}</b></span>${side(y,tb[i],cb,'b')}</div>`})}</div></div>`}<//>`};
