@@ -4,7 +4,7 @@ import {html} from '../lib/html.js';
 import {sb} from '../lib/supabase.js';
 import {SITE} from '../lib/data.js';
 
-export const MHD={mode:'glow',color:'logo',h:240,logo:92,time:48,r:16,glow:42,flag:38};
+export const MHD={mode:'glow',color:'logo',h:240,logo:92,time:48,r:16,glow:42,flag:38,row:'plain',sfl:'1',srk:'1',fw:30,fh:20,fr:3,ffit:'cover',bgw:44,bgfit:'cover',bgpos:'center'};
 export const mhdCfg=()=>{try{return {...MHD,...JSON.parse(SITE.mhd||'{}')}}catch(e){return MHD}};
 
 const cache={};
@@ -32,6 +32,9 @@ export const MatchPanelEd=({match,Head,reload,note})=>{
   return html`<div><h1>Панель матча</h1><div class="gen"><div class="mp-grid">
 ${sel('mode','Фон сторон',[['glow','Свечение'],['flags','Флаги'],['both','Флаги и свечение']])}
 ${sel('color','Цвет свечения',[['logo','Из логотипа'],['team','Из настроек команды']])}
-${num('h','Высота',180,380)}${num('logo','Размер логотипа',48,160)}${num('time','Размер времени и даты',28,80)}${num('r','Скругление',0,40)}${num('glow','Яркость свечения',0,80)}${num('flag','Яркость флагов',5,90)}</div>
+${num('h','Высота',180,380)}${num('logo','Размер логотипа',48,160)}${num('time','Размер времени и даты',28,80)}${num('r','Скругление',0,40)}${num('glow','Яркость свечения',0,80)}</div>
+<h4>Строка под командой</h4><div class="mp-grid">${sel('row','Подложка',[['plain','Без подложки'],['box','С подложкой'],['hide','Убрать строку совсем']])}${sel('sfl','Маленький флаг',[['1','Показывать'],['0','Скрыть']])}${sel('srk','Место в рейтинге',[['1','Показывать'],['0','Скрыть']])}
+${num('fw','Ширина флага',16,80)}${num('fh','Высота флага',10,54)}${num('fr','Скругление флага',0,27)}${sel('ffit','Изображение флага',[['cover','Заполнить рамку'],['contain','Показать целиком'],['fill','Растянуть']])}</div>
+<h4>Большие флаги на фоне</h4><div class="mp-grid">${num('flag','Яркость',5,100)}${num('bgw','Ширина, %',20,50)}${sel('bgfit','Изображение',[['cover','Заполнить'],['contain','Показать целиком'],['100% 100%','Растянуть']])}${sel('bgpos','Положение',[['center','По центру'],['top','Верх'],['bottom','Низ'],['left','Левый край'],['right','Правый край']])}</div>
 <div class="tools"><button class="b" onClick=${save}>Сохранить</button><button class="b g" onClick=${()=>sc(MHD)}>Сбросить</button></div></div>
 ${match?html`<${Head} m=${match} cfg=${c}/>`:html`<p class="hint">Для предпросмотра создайте хотя бы один матч.</p>`}</div>`};

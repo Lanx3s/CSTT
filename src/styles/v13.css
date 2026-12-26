@@ -112,3 +112,10 @@ main .orgban .btn{border-radius:999px!important}
 .mp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}.mp-grid label{display:grid;gap:6px}
 @media(max-width:760px){.mhd.v23{padding:16px 10px!important;min-height:calc(var(--mh) * .85)!important}.mhd.v23 .mh-main{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:8px}
 .mhd.v23 .mteam .tlg{width:min(var(--lg),60px)!important;height:min(var(--lg),60px)!important}.mhd.v23 .hx-time{font-size:min(var(--tm),30px)!important}}
+/* v24: строка «флаг + место» и флаги */
+.mhd.v23 .mteam .sb{position:static!important;inset:auto!important;width:auto!important;height:auto!important;min-height:0!important;flex:none!important;flex-direction:row!important;gap:8px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important}
+.mhd.v23.row-box .mteam .sb{background:#0006!important;padding:6px 12px!important;border-radius:6px}
+.mhd.v23.row-hide .mteam .sb,.mhd.v23.nofl .mteam .sb .flag,.mhd.v23.nork .mteam .sb em{display:none!important}
+.mhd.v23 .mteam .sb .flag{width:var(--fw)!important;height:var(--fh)!important;max-width:none!important;border-radius:var(--fr)!important;object-fit:var(--ffit)!important}
+.mh-fl{width:var(--bgw)!important;background-size:var(--bgfit)!important;background-position:var(--bgpos)!important;background-repeat:no-repeat}
+.adm h4{margin:14px 0 8px}
