@@ -9,7 +9,7 @@ import {Bm,Row,TeamLogo,TeamLink,Empty,Tabs,Rows} from './common.js';
 /* колонки с соединительными линиями (линии рисует CSS по классам in/out/up/dn) */
 export const Cols=({cols,tag})=>html`<div class="brx">${cols.map((c,i)=>{
   const nx=cols[i+1],pv=cols[i-1],n=c.ms.length,rOut=nx&&n?nx.ms.length/n:0,rIn=pv&&n?pv.ms.length/n:0;
-  return html`<div class="brc" key=${i}><h4>${c.title}</h4><div class="brs">${c.ms.map((m,j)=>{
+  return html`<div class=${'brc'+(!nx&&c.final?' fin':'')} style=${{'--i':i}} key=${i}><h4>${c.title}${n>0&&html`<small>BO${c.ms[0].bo}</small>`}</h4><div class="brs">${c.ms.map((m,j)=>{
     const cl=['slot'];
     if(rOut===1||rOut===.5)cl.push('out');if(rOut===.5)cl.push(j%2?'dn':'up');
     if(rIn===1||rIn===2)cl.push('in');
@@ -19,12 +19,14 @@ export const Cols=({cols,tag})=>html`<div class="brx">${cols.map((c,i)=>{
 export const Playoffs=({tid})=>{
   const P=playoffs(tid);
   if(!P.single.length&&!P.upper.length&&!P.lower.length&&!P.gf.length)return html`<${Empty}/>`;
-  if(!P.dbl)return html`<div class="brw"><${Cols} cols=${P.single.map(c=>({title:t(c.k),ms:c.ms}))}/></div>`;
+  const gfm=P.dbl?P.gf[P.gf.length-1]:(P.single.find(c=>c.k==='Grand Final')||{ms:[]}).ms[0],champ=gfm?winner(gfm):null;
+  const cup=champ!=null&&html`<a class="brch" href=${'#/team/'+champ}><small>${t('winner')}</small><${TeamLogo} x=${team(champ)} s=${52}/><b>${team(champ).name}</b></a>`;
+  if(!P.dbl)return html`<div class="brw"><div class="brrow"><${Cols} cols=${P.single.map(c=>({title:t(c.k),ms:c.ms,final:c.k==='Grand Final'}))}/>${cup}</div></div>`;
   const nm=(k,c,arr)=>c.last?t(k==='ub'?'Upper final':'Lower final'):(k==='ub'&&c.pre&&arr.length>2?t('Upper semifinal'):t(k==='ub'?'Upper round':'Lower round')+' '+c.n);
   return html`<div class="brw">
 <div class="brsec"><span class="bl up">${t('Upper bracket')}</span><${Cols} cols=${P.upper.map(c=>({title:nm('ub',c,P.upper),ms:c.ms}))}/></div>
 <div class="brsec"><span class="bl lo">${t('Lower bracket')}</span><${Cols} cols=${P.lower.map(c=>({title:nm('lb',c,P.lower),ms:c.ms}))}/></div>
-${P.gf.length>0&&html`<div class="brsec"><span class="bl gf">${t('Grand Final')}</span><div class="gfb">${P.gf.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div></div>`}</div>`};
+${P.gf.length>0&&html`<div class="brsec"><span class="bl gf">${t('Grand Final')}</span><div class="brrow"><div class="gfb">${P.gf.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>${cup}</div></div>`}</div>`};
 
 /* ---------- Swiss ---------- */
 const stLine={q:'qual',e:'elim',p:''};
