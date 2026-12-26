@@ -7,7 +7,7 @@
    ===================================================================== */
 
 /* ---------- 1. переменные ---------- */
-:root,[data-theme=hltv]{--bg:#07080c;--bg2:#05060a;--p:#12141c;--p2:#1a1d28;--p3:#262a38;--ln:#ffffff16;--tx:#eef0f7;--mu:#8f96aa;--hl:#ffffff0d}
+:root,[data-theme=hltv]{--bg:#07080c;--bg2:#05060a;--p:#141415;--p2:#1d1d1e;--p3:#2a2a2b;--ln:#ffffff16;--tx:#eef0f7;--mu:#969697;--hl:#ffffff0d}
 :root{
   --r:#ff2d41;--rad:16px;--w:1480px;--fs:14px;
   --font:'Onest',system-ui,'Segoe UI',Roboto,Arial,sans-serif;
@@ -20,7 +20,7 @@
   --soft:color-mix(in srgb,var(--tx) 4.5%,transparent);
   --sbw:256px;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);
 }
-[data-theme=light]{--glass:color-mix(in srgb,#fff 70%,transparent);--glass2:color-mix(in srgb,#fff 85%,transparent);--edge:#0f172a1c;--soft:#0f172a0a}
+[data-theme=light]{--glass:color-mix(in srgb,#fff 70%,transparent);--glass2:color-mix(in srgb,#fff 85%,transparent);--edge:#1717181c;--soft:#1717180a}
 html{scroll-behavior:smooth;scrollbar-width:thin}
 body{font-family:var(--font);font-size:var(--fs);line-height:1.55;overflow-x:hidden}
 h1,h2,h3,h4{font-family:var(--fonth);letter-spacing:-.015em}

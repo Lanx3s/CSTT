@@ -9,7 +9,7 @@ import {TeamLogo,Flag,Empty,Tabs} from '../components/common.js';
 export const TeamCard=({x})=>{
   const avg=x.pl.length?x.pl.reduce((s,p)=>s+p.rt,0)/x.pl.length:0,r=record(x.id);
   return html`<a class="tcd" href=${'#/team/'+x.id}>
-<div class="tcd-b" style=${x.banner?{backgroundImage:`linear-gradient(180deg,rgba(10,14,20,.1),rgba(10,14,20,.85)),url("${x.banner}")`}:{backgroundImage:`linear-gradient(135deg,${x.col||'#445066'},#0c1117 130%)`}}><span class="rkb">#${x.rank}</span><${FavBtn} id=${x.id} cls="cardfav"/></div>
+<div class="tcd-b" style=${x.banner?{backgroundImage:`linear-gradient(180deg,rgba(10,14,20,.1),rgba(10,14,20,.85)),url("${x.banner}")`}:{backgroundImage:`linear-gradient(135deg,${x.col||'#4f4f50'},#101011 130%)`}}><span class="rkb">#${x.rank}</span><${FavBtn} id=${x.id} cls="cardfav"/></div>
 <div class="tcd-l"><${TeamLogo} x=${x} s=${72}/></div>
 <b class="tcd-n">${x.name}</b>
 <div class="tcd-s"><${Flag} x=${x}/><span>${x.region||x.cc}</span></div>

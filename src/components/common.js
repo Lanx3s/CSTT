@@ -25,7 +25,7 @@ export const artBg=(col,seed='',style='')=>{
   else if(st==='cross'){for(let x=30;x<W;x+=60)for(let y=30;y<H;y+=60){const o=(.07+r()*.12).toFixed(2);p+=`<path d="M${x-6} ${y}H${x+6}M${x} ${y-6}V${y+6}" stroke="${c}" stroke-opacity="${o}" stroke-width="2"/>`}}
   else{for(let i=0;i<4;i++)p+=`<circle cx="${n(r()*W)}" cy="${n(r()*H)}" r="${n(120+r()*160)}" fill="url(#m${i})"/>`}
   const defs=st==='mesh'?[0,1,2,3].map(i=>`<radialGradient id="m${i}"><stop offset="0" stop-color="${c}" stop-opacity="${(.3-i*.04).toFixed(2)}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join(''):'';
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset=".65" stop-color="#0c0e12" stop-opacity="0"/></linearGradient>${defs}</defs><rect width="${W}" height="${H}" fill="#0b0d11"/><rect width="${W}" height="${H}" fill="${c}" fill-opacity=".14"/>${p}</svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset=".65" stop-color="#0e0e0f" stop-opacity="0"/></linearGradient>${defs}</defs><rect width="${W}" height="${H}" fill="#0d0d0e"/><rect width="${W}" height="${H}" fill="${c}" fill-opacity=".14"/>${p}</svg>`;
   return 'url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'")'};
 
 /* ---------- флаги ---------- */
@@ -46,7 +46,7 @@ export const TeamLogo=({x,s=24,cls=''})=>{
   const T=x||team(null),st={'--s':s+'px'};
   if(T.logo)return html`<img class=${'tlg '+cls} style=${st} src=${T.logo} alt="" loading="lazy"/>`;
   const n=(T.tag||'?').length,fs=Math.max(7,Math.round(s*(n<=2?.42:n===3?.34:.27)));
-  return html`<span class=${'tlg bd '+cls} style=${{...st,background:T.col||'#445066',fontSize:fs+'px'}}>${T.tag||'?'}</span>`};
+  return html`<span class=${'tlg bd '+cls} style=${{...st,background:T.col||'#4f4f50',fontSize:fs+'px'}}>${T.tag||'?'}</span>`};
 
 export const TeamLink=({id,s=22,tag,cls='',right})=>{
   const T=team(id),lg=html`<${TeamLogo} x=${T} s=${s}/>`,nm=html`<span class="tn">${tag?T.tag:T.name}</span>`;
@@ -78,7 +78,7 @@ export const ICONS=Object.keys(IC);
 export const Ico=({n,s=18})=>IC[n]?html`<svg class="ico" viewBox="0 0 24 24" width=${s} height=${s} fill="currentColor" fillRule="evenodd"><path d=${IC[n]}/></svg>`:null;
 
 /* ---------- титулы: «награды» с шестигранной эмблемой ---------- */
-export const KINDS={champion:['Чемпион','trophy','#e8b93c'],mvp:['MVP','star','#b784f5'],finalist:['Финалист','medal','#b4bfcd'],bronze:['Бронза','medal','#cd8a55'],top20:['Top 20','chart','#4ca3ff'],evp:['EVP','flame','#ff7a3d'],captain:['Капитан','shield','#3fc9a2'],major:['Major','crown','#ff4d5a'],custom:['Титул','bolt','#8fa3bd']};
+export const KINDS={champion:['Чемпион','trophy','#e8b93c'],mvp:['MVP','star','#a0a0a1'],finalist:['Финалист','medal','#bdbdbe'],bronze:['Бронза','medal','#cd8a55'],top20:['Top 20','chart','#4ca3ff'],evp:['EVP','flame','#ff7a3d'],captain:['Капитан','shield','#3fc9a2'],major:['Major','crown','#ff4d5a'],custom:['Титул','bolt','#a0a0a1']};
 const kindOf=x=>{const k=KINDS[x.kind]||KINDS.custom;return {k,col:x.col||k[2],ic:x.icon&&IC[x.icon]?x.icon:k[1]}};
 export const Hex=({x,s=46})=>{const {col,ic}=kindOf(x);return html`<span class="hex" style=${{'--c':col,'--s':s+'px'}}>${x.img?html`<img src=${x.img} alt=""/>`:html`<${Ico} n=${ic} s=${Math.round(s*.46)}/>`}</span>`};
 export const Plate=({x})=>{
@@ -94,10 +94,10 @@ export const AchStrip=({items,trophies})=>{
     return T?html`<a key=${y.k} class="ach1" title=${tip} href=${'#/tournament/'+T.id}><${Hex} x=${y} s=${40}/><small>${(y.title||k[0])}</small></a>`:html`<div key=${y.k} class="ach1" title=${tip}><${Hex} x=${y} s=${40}/><small>${(y.title||k[0])}</small></div>`})}</div>`};
 
 /* ---------- карты ---------- */
-const MAPCOL={ancient:'#4f7d45',anubis:'#c49a3a',dust2:'#c8a15e',dust:'#c8a15e',inferno:'#bf5b34',mirage:'#d1a864',nuke:'#4e91c4',overpass:'#4f8f6a',train:'#7c8493',vertigo:'#4aa6d1',cache:'#8f9a4a',cobblestone:'#8a6a4d'};
+const MAPCOL={ancient:'#4f7d45',anubis:'#c49a3a',dust2:'#c8a15e',dust:'#c8a15e',inferno:'#bf5b34',mirage:'#d1a864',nuke:'#4e91c4',overpass:'#4f8f6a',train:'#838384',vertigo:'#4aa6d1',cache:'#8f9a4a',cobblestone:'#8a6a4d'};
 const norm=s=>(s||'').toLowerCase().replace(/^de[_ ]/,'').replace(/[^a-z0-9]/g,'');
-export const mapInfo=n=>{const k=norm(n),x=MAPS.find(m=>norm(m.name)===k);return {name:n,img:x&&x.img,col:(x&&x.col)||MAPCOL[k]||'#5b6b82',k}};
-export const mapBg=(n,dim=.45)=>{const i=mapInfo(n);return i.img?{backgroundImage:`linear-gradient(rgba(8,12,18,${dim}),rgba(8,12,18,${Math.min(.9,dim+.35)})),url("${i.img}")`}:{backgroundImage:`linear-gradient(135deg,${i.col} 0%,#0c1117 115%)`}};
+export const mapInfo=n=>{const k=norm(n),x=MAPS.find(m=>norm(m.name)===k);return {name:n,img:x&&x.img,col:(x&&x.col)||MAPCOL[k]||'#69696a',k}};
+export const mapBg=(n,dim=.45)=>{const i=mapInfo(n);return i.img?{backgroundImage:`linear-gradient(rgba(8,12,18,${dim}),rgba(8,12,18,${Math.min(.9,dim+.35)})),url("${i.img}")`}:{backgroundImage:`linear-gradient(135deg,${i.col} 0%,#101011 115%)`}};
 
 /* плитка карты (мап-пул, список карт) */
 export const MapTile=({name,sub,dim,children,cls=''})=>html`<div class=${'mtile '+cls+(dim?' dim':'')} style=${mapBg(name,.25)}><span class="mt-n">${name}</span>${sub&&html`<small>${sub}</small>`}${children}</div>`;
@@ -143,7 +143,7 @@ export const PlayerPic=({p,cls=''})=>p.photo?html`<img class=${'ppic '+cls} src=
 export const PlayerCard=({p,nr})=>html`<a class="pcard" href=${'#/player/'+p.id}><${PlayerPic} p=${p}/><span class="pc-i"><b><${Flag} x=${p}/> ${p.nick}</b><small>${p.name||p.role||''}</small></span><${Rt} v=${p.rt}/></a>`;
 
 /* таблица игроков */
-export const PT=({list,team:hide,rank})=>html`<table class="tbl"><thead><tr>${rank&&html`<th class="num">#</th>`}<th>${t('players')}</th>${!hide&&html`<th>${t('team')}</th>`}<th class="num">${t('maps')}</th><th class="num">K/D</th><th class="num">ADR</th><th class="num">KAST</th><th class="num">HS%</th><th class="num">Rating</th></tr></thead><tbody>${list.map((p,i)=>html`<tr key=${p.id}>${rank&&html`<td class="num mu">${i+1}</td>`}<td><a class="plk" href=${'#/player/'+p.id}><${Flag} x=${p}/><b>${p.nick}</b></a></td>${!hide&&html`<td>${p.team==null?html`<span class="mu">${FA.name}</span>`:html`<${TeamLink} id=${p.team} s=${18}/>`}</td>`}<td class="num">${p.maps}</td><td class="num">${f2(p.kd)}</td><td class="num">${(+p.adr).toFixed(1)}</td><td class="num">${+(+p.kast).toFixed(1)}%</td><td class="num">${+(+p.hs).toFixed(1)}%</td><td class="num"><${Rt} v=${p.rt}/></td></tr>`)}</tbody></table>`;
+export const PT=({list,team:hide,rank})=>html`<table class="tbl"><thead><tr>${rank&&html`<th class="num">#</th>`}<th>${t('players')}</th>${!hide&&html`<th>${t('team')}</th>`}<th class="num">${t('maps')}</th><th class="num">K/D</th><th class="num">ADR</th><th class="num">KAST</th><th class="num">HS%</th><th class="num">Rating</th></tr></thead><tbody>${list.map((p,i)=>html`<tr key=${p.id}>${rank&&html`<td class="num mu">${i+1}</td>`}<td><a class="plk" href=${'#/player/'+p.id}><${Flag} x=${p}/><b>${p.nick}</b></a></td>${!hide&&html`<td>${p.team==null?html`<span class="mu">${FA.name}</span>`:html`<${TeamLink} id=${p.team} s=${18}/>`}</td>`}<td class="num">${p.maps}</td><td class="num">${f2(p.kd)}</td><td class="num">${(+p.adr).toFixed(1)}</td><td class="num">${p.kast}%</td><td class="num">${p.hs}%</td><td class="num"><${Rt} v=${p.rt}/></td></tr>`)}</tbody></table>`;
 
 /* ---------- баннер турнира (используется на главной и в списках) ---------- */
 export const tourStyle=o=>({'--c':o.col||'var(--r)','--c2':o.col2||o.col||'var(--r)','--c3':o.col3||o.col2||o.col||'var(--r)','--x1':o.cx1||o.col||'var(--r)','--x2':o.cx2||o.cx1||o.col||'var(--r)',...(!o.img?{backgroundImage:artBg(o.col,o.id,o.bgs),backgroundSize:'cover'}:{backgroundImage:`linear-gradient(90deg,rgba(8,9,11,.88),rgba(8,9,11,.2) 70%),url("${o.img}")`})});

@@ -8,18 +8,18 @@ import {checkImage,removeBg,LIM} from '../lib/validate.js';
 export const Field=({l,req,err,hint,cls='',children})=>html`<label class=${'ap-f '+cls+(err?' bad':'')}><span class="ap-l">${l}${req&&html`<i title="Обязательное поле">*</i>`}</span>${children}${err?html`<em class="ap-e" role="alert">${err}</em>`:hint?html`<small class="ap-h">${hint}</small>`:null}</label>`;
 
 /* value — адрес уже загруженной картинки; onChange(url|null); onBusy(true/false) — идёт загрузка. Принимаются только PNG/WebP БЕЗ ФОНА; однотонный фон можно убрать автоматически */
-export const ImgPick=({value,onChange,onBusy,label,req,err,mb=LIM.photoMB,round,name='image',hint,compact,keep})=>{
+export const ImgPick=({value,onChange,onBusy,label,req,err,mb=LIM.photoMB,round,name='image',hint,compact})=>{
   const [pv,spv]=useState(null),[bz,sbz]=useState(false),[er,ser]=useState(''),[fx,sfx]=useState(null),ref=useRef();
   const handle=async(f,fixed)=>{
     ser('');sfx(null);const c=await checkImage(f,mb);
     if(!c.ok){ser(fixed?'Не получилось сделать фон прозрачным автоматически. Загрузите готовый PNG/WebP без фона (например, через remove.bg).':c.err);sfx(c.bg&&!fixed?f:null);return}
     spv(c.url);sbz(true);onBusy&&onBusy(true);
-    try{const old=value;const u=await uploadApp(f);onChange(u);if(old&&!(keep&&keep.has(old)))removeApp(old)}
+    try{const old=value;const u=await uploadApp(f);onChange(u);if(old)removeApp(old)}
     catch(x){ser('Не удалось загрузить: '+(x.message||x));spv(null)}
     sbz(false);onBusy&&onBusy(false)};
   const pick=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)await handle(f,false)};
   const auto=async()=>{const f=fx;if(!f)return;sbz(true);ser('');const r=await removeBg(f);sbz(false);if(!r.ok){ser(r.err);sfx(null);return}await handle(r.file,true)};
-  const del=()=>{if(value&&!(keep&&keep.has(value)))removeApp(value);onChange(null);spv(null);ser('');sfx(null)};
+  const del=()=>{if(value)removeApp(value);onChange(null);spv(null);ser('');sfx(null)};
   const src=value||pv,msg=er||err;
   return html`<div class=${'ap-img'+(compact?' cp':'')+(msg?' bad':'')}>
 <span class="ap-l">${label}${req&&html`<i title="Обязательное поле">*</i>`}</span>

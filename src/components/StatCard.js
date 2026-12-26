@@ -39,7 +39,7 @@ export const StatCard=({p,S,theme,id})=>{
 /* ---------- сохранение карточки в PNG (рисуется на canvas тем же дизайном) ---------- */
 const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 export const cardPng=async(p,S,theme)=>{
-  const cs=getComputedStyle(document.documentElement),c=n=>(cs.getPropertyValue(n)||'').trim(),R=c('--r')||'#d4141c',BG=c('--p')||'#0f1115',BG2=c('--p2')||'#171a20',LN=c('--ln')||'#2a2f38',TX=c('--tx')||'#fff',MU=c('--mu')||'#8b93a1',FF=getComputedStyle(document.body).fontFamily||'Arial,sans-serif';
+  const cs=getComputedStyle(document.documentElement),c=n=>(cs.getPropertyValue(n)||'').trim(),R=c('--r')||'#d4141c',BG=c('--p')||'#111112',BG2=c('--p2')||'#1a1a1b',LN=c('--ln')||'#2e2e2f',TX=c('--tx')||'#fff',MU=c('--mu')||'#929293',FF=getComputedStyle(document.body).fontFamily||'Arial,sans-serif';
   const W=1200,H=760,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),T=pteam(p);
   const [ph]=await Promise.all([loadImg(p.photo||p.img)]);
   g.fillStyle=BG;g.fillRect(0,0,W,H);const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,BG2);gr.addColorStop(1,BG);g.fillStyle=gr;g.fillRect(0,0,W,H);

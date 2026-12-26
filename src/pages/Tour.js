@@ -1,4 +1,4 @@
-import {useState,useEffect} from 'react';
+import {useState} from 'react';
 import {html,F} from '../lib/html.js';
 import {MS,NEWS,tour,team,pteam,player,TT,MAPS,regOpen,safeUrl} from '../lib/data.js';
 import {t,L,lang} from '../lib/i18n.js';
@@ -63,7 +63,6 @@ const ByDate=({list})=>{if(!list.length)return html`<${Empty}/>`;const g=[];list
 
 export const Tour=({id,tab:tab0})=>{
   const o=tour(id),[tab,st]=useState(tab0||'overview');
-  useEffect(()=>{const c=document.querySelector('.tpage .tabs'),on=c&&c.querySelector('.on');if(on)c.scrollLeft+=on.getBoundingClientRect().left-c.getBoundingClientRect().left-24},[tab]);
   if(!o)return html`<div class="bx"><${Empty} text="404"/></div>`;
   const ms=MS.filter(m=>m.tour==o.id),teams=tourTeams(o.id),lb=playerAgg(o.id),nw=NEWS.filter(n=>n.tour===o.id),win=o.s==='fin'&&o.winner!=null?team(o.winner):null,mvp=o.s==='fin'?player(o.mvp):null;
   const go=k=>{st(k);try{history.replaceState(null,'','#/tournament/'+o.id+'/'+k)}catch(e){}};

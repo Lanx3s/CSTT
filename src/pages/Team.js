@@ -1,6 +1,3 @@
-import {useState,useEffect} from 'react';
-import {sb} from '../lib/supabase.js';
-import {useAuth} from '../lib/auth.js';
 import {createElement} from 'react';
 import {html} from '../lib/html.js';
 import {team,TEAMS,MS,TROPH,TI,tour} from '../lib/data.js';
@@ -13,12 +10,6 @@ const RB={IGL:'crown',AWPer:'target',AWP:'target',Entry:'bolt',Support:'shield',
 
 export const Row2=({l,children,cls=''})=>html`<div class=${'pr '+cls}><span>${l}</span>${createElement('b',null,...(Array.isArray(children)?children:[children]))}</div>`;
 
-/* кнопка для того, кто подавал заявку на эту команду */
-const OwnerEdit=({id})=>{
-  const au=useAuth(),[own,so]=useState(false);
-  useEffect(()=>{so(false);if(!sb||!au.user)return;let off=false;sb.from('team_apps').select('id').eq('uid',au.user.id).eq('team_id',id).eq('status','approved').limit(1).then(r=>{if(!off)so(!!(r.data&&r.data.length))});return ()=>{off=true}},[id,au.user&&au.user.id]);
-  return own?html`<a class="btn ap-own-b" href=${'#/apply/team/'+id}>${lang==='ru'?'Изменить команду':'Edit team'}</a>`:null};
-
 export const Team=({id})=>{
   const x=team(id);if(x.tbd)return html`<div class="bx"><${Empty} text="404"/></div>`;
   const ms=MS.filter(m=>m.a===x.id||m.b===x.id),fin=ms.filter(m=>m.st==='fin').sort(byRecent),pend=ms.filter(m=>m.st!=='fin').sort(byTime);
@@ -29,7 +20,7 @@ export const Team=({id})=>{
   return html`<div class="col tprof">
 ${pl.length>0&&html`<div class="rost" style=${{'--n':pl.length}}>${pl.map(p=>html`<a class="rt1" key=${p.id} href=${'#/player/'+p.id}><${PlayerPic} p=${p}/>${RB[p.role]&&html`<span class="rbd" title=${p.role}><${Ico} n=${RB[p.role]} s=${14}/></span>`}<span class="rn"><${Flag} x=${p}/><b>${p.nick}</b></span></a>`)}</div>`}
 ${x.subs.length>0&&html`<div class="bench"><span class="bench-l">${lang==='ru'?'Запасные':'Substitutes'}<em>${x.subs.length}</em></span><div class="bench-r">${x.subs.map(p=>html`<a class="bn1" key=${p.id} href=${'#/player/'+p.id}><${PlayerPic} p=${p}/><span class="bn-i"><b><${Flag} x=${p}/>${p.nick}</b><small>${p.role||(lang==='ru'?'Запасной':'Sub')}</small></span></a>`)}</div></div>`}
-<section class="prof2"><div class="pf-h"><${TeamLogo} x=${x} s=${104}/><div class="pf-t"><div class="pf-c"><${Flag} x=${x}/><span>${x.region||x.cc}</span></div><h1>${x.name}</h1>${x.slogan&&html`<p class="slg">${x.slogan}</p>`}</div><div class="pf-a"><${OwnerEdit} id=${x.id}/><${FavBtn} id=${x.id} cls="lg"/></div></div>
+<section class="prof2"><div class="pf-h"><${TeamLogo} x=${x} s=${104}/><div class="pf-t"><div class="pf-c"><${Flag} x=${x}/><span>${x.region||x.cc}</span></div><h1>${x.name}</h1>${x.slogan&&html`<p class="slg">${x.slogan}</p>`}</div><div class="pf-a"><${FavBtn} id=${x.id} cls="lg"/></div></div>
 <div class="pf-rows"><${Row2} l=${t('rankC')}>#${x.rank}${reg>0&&html` <em class="sub">(${x.region} #${reg})</em>`}<//>
 <${Row2} l=${t('pts')}>${x.pts}${x.ch!==0&&html` <em class=${'sub '+(x.ch>0?'up':'dn')}>${x.ch>0?'▲'+x.ch:'▼'+Math.abs(x.ch)}</em>`}<//>
 ${x.weeks!=null&&html`<${Row2} l=${t('weeksTop')}>${x.weeks}<//>`}

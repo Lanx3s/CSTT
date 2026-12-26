@@ -39,7 +39,7 @@ const OrgAppView=({a,prof,D,back,reload,note})=>{
   const no=async()=>{if(why.trim().length<3)return note('Укажите причину отклонения',1);sb2(true);const r=await sb.rpc('reject_org_app',{p_id:a.id,p_reason:why});sb2(false);if(r.error)return note('Ошибка: '+r.error.message,1);note('Заявка отклонена');back()};
   return html`<div><div class="tools"><button class="b g" onClick=${back}>← К списку</button><${Status} s=${a.status}/></div>
 <h1>Заявка организатора №${a.id}</h1>
-<div class="warn" style=${{background:'#1d2430',borderColor:'#35445c',color:'#cfd8e6'}}><b>Заявитель:</b> ${who(prof,a.uid)} · ${fmt(a.created_at)}<br/><b>Discord:</b> ${c.discord||'—'} · <b>Telegram:</b> ${c.tg||'—'}<br/><b>Опыт:</b> ${c.about||'—'}</div>
+<div class="warn" style=${{background:'#232324',borderColor:'#424243',color:'#cfd8e6'}}><b>Заявитель:</b> ${who(prof,a.uid)} · ${fmt(a.created_at)}<br/><b>Discord:</b> ${c.discord||'—'} · <b>Telegram:</b> ${c.tg||'—'}<br/><b>Опыт:</b> ${c.about||'—'}</div>
 ${dup&&html`<div class="warn">Турнир с таким названием уже есть на сайте.</div>`}
 ${!pend&&a.tour_id&&html`<p class="hint">Создан турнир №${a.tour_id}.</p>`}
 <div class="fm">${fields.map((f,i)=>html`<${Fld} key=${f[0]+i} f=${f} row=${x} set=${set} D=${D}/>`)}</div>

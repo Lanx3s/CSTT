@@ -8,7 +8,7 @@ import {Box,Empty,TeamLogo} from './common.js';
 
 
 /* Заглушки вместо картинок карт: основной цвет карты + второй цвет для еле заметного узора (подобраны по атмосфере карты) */
-const ART={dust2:['#b8925a','#e6c88f','diag'],mirage:['#b8693d','#f0c27e','dots'],inferno:['#9c3f2a','#f08a3c','zig'],nuke:['#44667c','#d3d84a','grid'],ancient:['#3b6a49','#9bd17b','rings'],anubis:['#b8962f','#2f8a90','zig'],cache:['#66763a','#b4c46e','dots'],train:['#565c66','#c25a47','diag'],overpass:['#4a7a68','#a7c4b4','grid'],vertigo:['#3f7fc0','#e3edf8','rings']};
+const ART={dust2:['#b8925a','#e6c88f','diag'],mirage:['#b8693d','#f0c27e','dots'],inferno:['#9c3f2a','#f08a3c','zig'],nuke:['#5e5e5f','#d3d84a','grid'],ancient:['#3b6a49','#9bd17b','rings'],anubis:['#b8962f','#2f8a90','zig'],cache:['#66763a','#b4c46e','dots'],train:['#5b5b5c','#c25a47','diag'],overpass:['#4a7a68','#a7c4b4','grid'],vertigo:['#3f7fc0','#e3edf8','rings']};
 const shade=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
 const FALL=n=>{let x=0;for(const c of String(n))x=(x*31+c.charCodeAt(0))%360;return 'hsl('+x+' 38% 42%)'};
 export const mapArt=name=>{

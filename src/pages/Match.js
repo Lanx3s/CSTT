@@ -18,7 +18,7 @@ const MapRow=({x,i,m,pk})=>{
   const A=team(m.a),B=team(m.b),has=x.a!=null,wa=has&&x.a>x.b,wb=has&&x.b>x.a,p=pk(x),st=x.live?'live':has?'done':'up';
   const h=x.h&&x.h.length>=4?x.h[0]+':'+x.h[1]+' · '+x.h[2]+':'+x.h[3]+(x.h.length>=6?' · OT '+x.h[4]+':'+x.h[5]:''):'';
   const pick=p==='d'?html`<span class="mr-dc">${t('decider')}</span>`:p?html`<span class="mr-pk"><${TeamLogo} x=${team(p==='a'?m.a:m.b)} s=${18}/><b>${team(p==='a'?m.a:m.b).tag}</b></span>`:html`<i class="mu">—</i>`;
-  return html`<div class=${'mr '+st} style=${{'--wc':wa?(A.col||'#5b6b82'):wb?(B.col||'#5b6b82'):'#3a4658'}}>
+  return html`<div class=${'mr '+st} style=${{'--wc':wa?(A.col||'#69696a'):wb?(B.col||'#69696a'):'#444445'}}>
 <span class="mr-n">${i+1}</span>
 <div class="mr-map" style=${mapBg(x.m,.4)}><b>${x.m}</b></div>
 <div class="mr-p">${pick}</div>
@@ -76,7 +76,7 @@ export const Match=({id})=>{
   const pool=R?R.pool:[];
   return html`<div class="mpage">
 <div class="crumb"><a href="#/tournaments">${t('tournaments')}</a><i>›</i>${R?html`<a href=${'#/tournament/'+R.id}>${R.n}</a>`:null}<i>›</i><a href=${'#/tournament/'+m.tour+'/bracket'}>${m.blabel||t(m.stage)||'—'}${m.grp?' · '+t('group')+' '+m.grp:''}${m.rnd&&['Swiss','GSL','Group stage'].includes(m.stage)?' · '+t('round')+' '+m.rnd:''}</a></div>
-<section class="mhd" style=${{'--ca':A.col||'#445066','--cb':B.col||'#445066'}}>
+<section class="mhd" style=${{'--ca':A.col||'#4f4f50','--cb':B.col||'#4f4f50'}}>
 <div class="mh-main"><${Side} id=${m.a} sc=${m.st==='up'?null:m.s1} cl=${f?(w===m.a?'w':w===m.b?'l':''):''}/>
 <div class="mcenter"><div class=${'hx-time'+(m.tm?'':' nd')}>${m.tm||m.d||'—'}</div>${m.tm&&m.d&&html`<div class="hx-date">${m.d}</div>`}${R&&html`<a class="hx-ev" href=${'#/tournament/'+R.id}>${R.n}</a>`}<div class=${'hx-st '+m.st}>${m.st==='live'?'● LIVE':f?t('finished'):'BO'+m.bo}</div>${m.st!=='up'&&html`<span class="bo">BO${m.bo}</span>`}</div>
 <${Side} id=${m.b} right=${1} sc=${m.st==='up'?null:m.s2} cl=${f?(w===m.b?'w':w===m.a?'l':''):''}/></div>

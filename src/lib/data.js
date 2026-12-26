@@ -15,10 +15,10 @@ export let MISSING=[];
 let _T=new Map(),_P=new Map(),_R=new Map(),_M=new Map(),_N=new Map();
 
 export const num=v=>+v||0;
-export const TBD={id:null,name:'TBD',tag:'TBD',col:'#3a4658',pl:[],tbd:true};
+export const TBD={id:null,name:'TBD',tag:'TBD',col:'#444445',pl:[],tbd:true};
 export const team=id=>id==null?TBD:(_T.get(+id)||TBD);
 export const player=id=>_P.get(+id);
-export const FA={id:null,tag:'—',col:'#3a4658',pl:[],tbd:true,fa:true,get name(){return lang==='ru'?'Без команды':'Free agent'}};
+export const FA={id:null,tag:'—',col:'#444445',pl:[],tbd:true,fa:true,get name(){return lang==='ru'?'Без команды':'Free agent'}};
 export const pteam=p=>p&&p.team!=null?team(p.team):FA;
 export const tour=id=>_R.get(+id);
 export const match=id=>_M.get(+id);
@@ -69,7 +69,7 @@ export const when=m=>{
   const dt=new Date(y,mo-1,da,hh,mm);return isNaN(dt)?null:dt};
 
 export const load=d=>{
-  TEAMS=(d.teams||[]).map(x=>({id:x.id,name:x.name||'',tag:x.tag||(x.name||'').slice(0,3).toUpperCase(),cc:(x.cc||'').trim().toUpperCase(),col:x.col||'#445066',mode:x.mode==='2x2'?'2x2':'5x5',logo:x.logo,pts:num(x.pts),ch:num(x.ch),coach:x.coach||'',about:x.about||'',region:x.region||'',flag:x.flag,weeks:x.weeks==null||x.weeks===''?null:num(x.weeks),banner:x.banner,founded:x.founded||'',slogan:x.slogan||'',web:x.web||'',tw:x.tw||'',tg:x.tg||'',col2:x.col2||'',elo:num(x.elo),stk:parseStk(x.stickers),pl:[],subs:[]}));
+  TEAMS=(d.teams||[]).map(x=>({id:x.id,name:x.name||'',tag:x.tag||(x.name||'').slice(0,3).toUpperCase(),cc:(x.cc||'').trim().toUpperCase(),col:x.col||'#4f4f50',mode:x.mode==='2x2'?'2x2':'5x5',logo:x.logo,pts:num(x.pts),ch:num(x.ch),coach:x.coach||'',about:x.about||'',region:x.region||'',flag:x.flag,weeks:x.weeks==null||x.weeks===''?null:num(x.weeks),banner:x.banner,founded:x.founded||'',slogan:x.slogan||'',web:x.web||'',tw:x.tw||'',tg:x.tg||'',col2:x.col2||'',elo:num(x.elo),stk:parseStk(x.stickers),pl:[],subs:[]}));
   _T=new Map(TEAMS.map(x=>[x.id,x]));
   PL=(d.players||[]).map(p=>{const tm=_T.has(p.team)?p.team:null;const o={id:p.id,nick:p.nick||'',name:p.name||'',cc:(p.cc||'').trim().toUpperCase(),flag:p.flag,role:p.role||'',age:num(p.age),hs:num(p.hs),team:tm,photo:p.photo,prev:p.prev||'',banner:p.banner,about:p.about||'',since:p.since||'',tw:p.tw||'',tt:p.tt||'',ig:p.ig||'',rt:num(p.rt),kd:num(p.kd),adr:num(p.adr),kast:num(p.kast),maps:num(p.maps),kpr:num(p.kpr),dpr:num(p.dpr),imp:num(p.imp),prize:p.prize||'',bgm:p.bgm||'',bgb:p.bgb||'',bgc:p.bgc||'',bgp:p.bgp||'',elo:num(p.elo),sub:num(p.sub)?1:0,stk:parseStk(p.stickers)};if(tm!=null)(o.sub?_T.get(tm).subs:_T.get(tm).pl).push(o);return o});
   _P=new Map(PL.map(x=>[x.id,x]));

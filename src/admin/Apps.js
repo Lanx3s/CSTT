@@ -48,30 +48,13 @@ export const TeamApps=({D,reload,note})=>{
 <div class="tools"><input class="srch" placeholder="Поиск: команда, тег, тренер, ник игрока, Steam ID, заявитель…" value=${q} onInput=${e=>sq(e.target.value)}/><select value=${so} onChange=${e=>sso(e.target.value)}><option value="new">Сначала новые</option><option value="old">Сначала старые</option><option value="name">По названию</option><option value="elo">По AVG ELO</option></select><button class="b g" onClick=${load}>Обновить</button><button class="b g" disabled=${!list.length} onClick=${csv}>Скачать CSV</button><span class="hint">Показано ${list.length} из ${s.rows.length}</span></div>
 <div class="apl-w2"><table class="apl"><thead><tr><th>№</th><th>Дата</th><th>Команда</th><th>Состав</th><th>Тренер</th><th>ELO</th><th>Подал</th><th>Данные</th><th>Статус</th><th></th></tr></thead><tbody>${list.map(r=>{const P=plOf(r),n=wcount(r);
 return html`<tr key=${r.id} class=${'apl-r '+r.status} onDoubleClick=${()=>sopen(r.id)}><td>${r.id}</td><td>${fmt(r.created_at)}</td>
-<td class="apl-t"><span class="chk apl-lg">${r.logo&&html`<img src=${r.logo} alt=""/>`}</span><span>${r.edit_team&&html`<em class="apl-ed">изменение</em>`}<b>${r.name}</b> <span class="hint">[${r.tag}]</span> <${Flag} cc=${r.cc}/> <small class="hint">${r.cc}</small>${r.about&&html`<small class="apl-ab">${r.about.length>90?r.about.slice(0,90)+'…':r.about}</small>`}</span></td>
+<td class="apl-t"><span class="chk apl-lg">${r.logo&&html`<img src=${r.logo} alt=""/>`}</span><span><b>${r.name}</b> <span class="hint">[${r.tag}]</span> <${Flag} cc=${r.cc}/> <small class="hint">${r.cc}</small>${r.about&&html`<small class="apl-ab">${r.about.length>90?r.about.slice(0,90)+'…':r.about}</small>`}</span></td>
 <td><b>${P.filter(p=>!p.sub).length}</b>+${P.filter(p=>p.sub).length}<small class="apl-ab">${P.slice(0,5).map(p=>p.nick).join(', ')}${P.length>5?'…':''}</small></td><td>${r.coach||'—'}</td><td>${r.elo||'—'}</td><td>${whoLine(s.prof,r.uid)}</td>
 <td>${n>0?html`<span class="apl-w" title="Замечания к данным">⚠ ${n}</span>`:html`<span class="apl-g">✓</span>`}</td><td><${Status} s=${r.status}/>${r.status==='rejected'&&r.reason&&html`<small class="apl-ab">${r.reason}</small>`}</td><td class="act"><button class="b" onClick=${()=>sopen(r.id)}>Открыть</button></td></tr>`})}</tbody></table></div>${!list.length&&html`<p class="hint">Заявок по этому фильтру нет.</p>`}</div>`};
 
-/* изменение команды: что поменяется на сайте после одобрения */
-const teamDiff=(x,D)=>{
-  const t=(D.teams||[]).find(z=>z.id===x.edit_team);if(!t)return null;
-  const rows=[],same=(a,b)=>String(a==null?'':a).trim()===String(b==null?'':b).trim();
-  [['name','Название'],['tag','Тег'],['cc','Страна'],['coach','Тренер'],['elo','AVG ELO'],['col','Основной цвет'],['col2','Доп. цвет'],['about','Описание']].forEach(([k,l])=>{const o=t[k]===0?'':t[k];if(!same(o,x[k])&&!(k==='col'&&!x[k]))rows.push([l,o||'—',x[k]||'—'])});
-  if(!same(t.logo,x.logo))rows.push(['Логотип','прежний','новый']);
-  const now=(D.players||[]).filter(p=>p.team===t.id),P=plOf(x),find=(list,n)=>list.find(z=>lc(z.nick)===lc(n));
-  const added=P.filter(p=>!find(now,p.nick)).map(p=>p.nick),removed=now.filter(p=>!find(P,p.nick)).map(p=>p.nick),changed=[];
-  P.forEach(p=>{const o=find(now,p.nick);if(!o)return;const d=[];if(!!+o.sub!==!!p.sub)d.push(p.sub?'в запас':'в основу');if(!same(o.role,p.role))d.push('роль: '+(p.role||'—'));if(!same(o.cc,p.cc))d.push('страна: '+(p.cc||'—'));if(p.photo&&!same(o.photo,p.photo))d.push('новое фото');if(d.length)changed.push(p.nick+' ('+d.join(', ')+')')});
-  return {team:t,rows,added,removed,changed}};
-const Diff=({d})=>html`<div class="apv-card apv-diff"><h4>Что изменится в команде «${d.team.name}»</h4>
-${d.rows.map(([l,o,n])=>html`<div class="apv-df" key=${l}><span>${l}</span><s>${o}</s><b>${n}</b></div>`)}
-${d.added.length>0&&html`<div class="apv-df add"><span>Добавляются</span><b>${d.added.join(', ')}</b></div>`}
-${d.removed.length>0&&html`<div class="apv-df del"><span>Уходят из состава</span><b>${d.removed.join(', ')}</b></div>`}
-${d.changed.length>0&&html`<div class="apv-df"><span>Изменения у игроков</span><b>${d.changed.join('; ')}</b></div>`}
-${!d.rows.length&&!d.added.length&&!d.removed.length&&!d.changed.length&&html`<p class="hint">Отличий от того, что уже на сайте, нет.</p>`}</div>`;
-
 /* проверка заявки перед одобрением: ok / warn / bad */
 const runChecks=(a,x,rows,D,steam)=>{
-  const out=[],add=(l,m)=>out.push([l,m]),P=plOf(x),PL=D.players||[],own=a.edit_team,T=(D.teams||[]).filter(t=>t.id!==own);
+  const out=[],add=(l,m)=>out.push([l,m]),P=plOf(x),T=D.teams||[],PL=D.players||[];
   const tn=T.find(t=>lc(t.name)===lc(a.name)),tg=T.find(t=>lc(t.tag)===lc(a.tag));
   tn?add('bad','Команда «'+tn.name+'» уже есть на сайте — одобрить с таким названием нельзя'):add('ok','Название свободно');
   tg?add('bad','Тег ['+tg.tag+'] уже занят командой «'+tg.name+'»'):add('ok','Тег свободен');
@@ -81,7 +64,7 @@ const runChecks=(a,x,rows,D,steam)=>{
   const mains=P.filter(p=>!p.sub),subs=P.filter(p=>p.sub);
   mains.length===5?add('ok','Основной состав: 5 игроков'+(subs.length?', запасных: '+subs.length:'')):add('warn','Основной состав: '+mains.length+' из 5');
   const seen={};P.forEach(p=>{const k=lc(p.nick);if(k)seen[k]=(seen[k]||0)+1});Object.entries(seen).filter(z=>z[1]>1).forEach(z=>add('bad','Ник «'+z[0]+'» повторяется в заявке'));
-  P.forEach(p=>{const e=PL.find(z=>lc(z.nick)===lc(p.nick));if(!e||(own&&e.team==own))return;const et=e.team!=null?T.find(t=>t.id==e.team):null;
+  P.forEach(p=>{const e=PL.find(z=>lc(z.nick)===lc(p.nick));if(!e)return;const et=e.team!=null?T.find(t=>t.id==e.team):null;
     et?add('bad','Игрок '+p.nick+' уже состоит в команде «'+et.name+'» — одобрение будет отклонено'):add('warn','Игрок '+p.nick+' уже есть на сайте без команды: профиль привяжется к новой команде')});
   const nos=P.filter(p=>!p.steam);if(nos.length)add('warn','Steam ID не указан: '+nos.map(p=>p.nick).join(', '));
   if(steam)P.forEach(p=>{if(!p.steam||!steam[p.steam])return;const e=PL.find(z=>z.id==steam[p.steam]);if(e&&lc(e.nick)!==lc(p.nick))add('bad','Steam ID игрока '+p.nick+' уже закреплён за игроком '+e.nick)});
@@ -104,8 +87,8 @@ const AppView=({a,nick,prof,rows,ids,go,back,reload,load,note,D})=>{
   const approve=async()=>{
     if(bad.length&&!confirm('Проверка нашла проблемы ('+bad.length+'):\n• '+bad.map(c=>c[1]).join('\n• ')+'\n\nВсё равно попробовать одобрить?'))return;
     if(wc&&!confirm('В заявке есть замечания к данным ('+wc+'). Всё равно одобрить?'))return;
-    if(!confirm(a.edit_team?'Применить изменения к команде «'+a.name+'»? Игроки, которых нет в новом составе, станут свободными.':'Одобрить заявку и создать команду «'+a.name+'» с профилями игроков?'))return;
-    sb2(true);const r=await sb.rpc('approve_team_app',{p_id:a.id});sb2(false);if(r.error)return note('Ошибка: '+r.error.message,1);await reload();note(a.edit_team?'Изменения применены к команде':'Команда создана и добавлена на сайт (id '+r.data+')');load()};
+    if(!confirm('Одобрить заявку и создать команду «'+a.name+'» с профилями игроков?'))return;
+    sb2(true);const r=await sb.rpc('approve_team_app',{p_id:a.id});sb2(false);if(r.error)return note('Ошибка: '+r.error.message,1);await reload();note('Команда создана и добавлена на сайт (id '+r.data+')');load()};
   const reject=async()=>{if(why.trim().length<3)return note('Укажите причину отклонения',1);sb2(true);const r=await sb.rpc('reject_team_app',{p_id:a.id,p_reason:why});sb2(false);if(r.error)return note('Ошибка: '+r.error.message,1);note('Заявка отклонена');sr(false);load()};
   const reopen=async()=>{if(!confirm('Вернуть заявку на рассмотрение?'))return;sb2(true);const r=await sb.from('team_apps').update({status:'pending',reason:null,reviewed_at:null,reviewed_by:null}).eq('id',a.id);sb2(false);if(r.error)return note('Ошибка: '+r.error.message,1);note('Заявка снова на рассмотрении');load()};
   const del=async()=>{if(!confirm('Удалить заявку №'+a.id+' насовсем? Созданная по ней команда (если была) останется.'))return;sb2(true);const r=await sb.from('team_apps').delete().eq('id',a.id);sb2(false);if(r.error)return note('Ошибка: '+r.error.message,1);note('Заявка удалена');back()};
@@ -115,13 +98,12 @@ const AppView=({a,nick,prof,rows,ids,go,back,reload,load,note,D})=>{
   const D1=(l,v)=>html`<div class="apv-kv"><span>${l}</span><b>${v==null||v===''?'—':v}</b></div>`;
   const sw2=c=>c?html`<i class="apv-sw" style=${{background:c}}></i>${c}`:'—';
   const ico={ok:'✓',warn:'!',bad:'✕'};
-  return html`<div class="ad-app"><div class="tools"><button class="b g" onClick=${back}>← К списку</button><h1>${a.edit_team?'Изменение команды':'Заявка'} №${a.id}: ${a.name}</h1><${Status} s=${a.status}/>
+  return html`<div class="ad-app"><div class="tools"><button class="b g" onClick=${back}>← К списку</button><h1>Заявка №${a.id}: ${a.name}</h1><${Status} s=${a.status}/>
 <span class="apv-nav"><button class="b g" disabled=${prev==null} onClick=${()=>go(prev)} title="Предыдущая в списке">←</button><span class="hint">${i>=0?(i+1)+' / '+ids.length:'—'}</span><button class="b g" disabled=${next==null} onClick=${()=>go(next)} title="Следующая в списке">→</button></span></div>
 <p class="hint">Подана ${fmt(a.created_at)}${a.reviewed_at&&html` · обработана ${fmt(a.reviewed_at)}${a.reviewed_by&&prof[a.reviewed_by]?' ('+prof[a.reviewed_by].nick+')':''}`}${a.team_id&&html` · <a href=${'#/team/'+a.team_id}>профиль команды →</a>`}</p>
 ${a.status==='rejected'&&a.reason&&html`<div class="warn">Причина отклонения: ${a.reason}</div>`}
 ${wc>0&&html`<div class="warn">Замечания к данным (${wc}): ${Object.entries(warn).slice(0,6).map(([k,m])=>k+' — '+m).join('; ')}${wc>6?'…':''}</div>`}
 <div class="apv-grid"><div class="apv-main">
-${a.edit_team&&pend&&(()=>{const d=teamDiff(x,D);return d?html`<${Diff} d=${d}/>`:html`<div class="warn">Команда, которую просят изменить, не найдена — возможно, её удалили.</div>`})()}
 <div class="apv-card"><h4>Команда</h4>${!ed?html`<div class="apv-team"><div class="chk apv-logo">${x.logo?html`<img src=${x.logo} alt="logo"/>`:html`<span class="mu">нет логотипа</span>`}</div>
 <div class="apv-kvs">${D1('Название',html`${x.name} <span class="hint">[${x.tag}]</span>`)}${D1('Страна',html`<${Flag} cc=${x.cc}/> ${x.cc}`)}${D1('Тренер',x.coach)}${D1('AVG ELO',x.elo)}${D1('Основной цвет',sw2(x.col))}${D1('Доп. цвет',sw2(x.col2))}</div></div>
 <div class="apv-ab"><span>Описание команды</span><p>${x.about||'— не заполнено —'}</p></div><div class="apv-lg"><${ImgLinks} url=${x.logo} name=${a.tag+'-logo'}/></div>`
@@ -141,7 +123,7 @@ ${mine.length>0&&html`<div class="apv-oth"><span>Другие заявки эт�
 <div class="apv-card"><h4>Заметка для админов</h4><textarea rows="3" placeholder="Видна только администраторам: что проверили, что уточнить у заявителя…" value=${mn} onInput=${e=>smn(e.target.value)}></textarea><div class="sv0"><button class="b g" disabled=${mn.trim()===nt.trim()} onClick=${saveNote}>Сохранить заметку</button><button class="b g" onClick=${async()=>note(await copy(text())?'Данные заявки скопированы':'Не удалось скопировать',0)}>Копировать данные</button></div></div>
 </aside></div>
 ${pend?html`<div class="sv">${!ed?html`<button class="b g" onClick=${()=>se(true)}>Редактировать данные</button>`:html`<button class="b" disabled=${busy} onClick=${save}>Сохранить изменения</button><button class="b g" onClick=${()=>{sx(a);se(false)}}>Отмена</button>`}
-${!ed&&html`<button class="b ad-ok" disabled=${busy} onClick=${approve}>${a.edit_team?'Применить изменения':'Одобрить и создать команду'}</button><button class="b d" disabled=${busy} onClick=${()=>sr(!rej)}>Отклонить…</button>`}${!ed&&html`<button class="b g" disabled=${busy} onClick=${del}>Удалить</button>`}</div>
+${!ed&&html`<button class="b ad-ok" disabled=${busy} onClick=${approve}>Одобрить и создать команду</button><button class="b d" disabled=${busy} onClick=${()=>sr(!rej)}>Отклонить…</button>`}${!ed&&html`<button class="b g" disabled=${busy} onClick=${del}>Удалить</button>`}</div>
 ${rej&&html`<div class="ad-rej"><label>Причина отклонения (увидит заявитель)<textarea rows="2" value=${why} onInput=${e=>sw(e.target.value)} placeholder="Например: логотип содержит запрещённый контент"></textarea></label><div class="apv-rs">${REASONS.map(r=>html`<button type="button" class="ch" key=${r} onClick=${()=>sw(r)}>${r}</button>`)}</div><button class="b d" disabled=${busy} onClick=${reject}>Отклонить заявку</button></div>`}`
 :html`<div class="sv">${a.status==='rejected'&&html`<button class="b g" disabled=${busy} onClick=${reopen}>Вернуть на рассмотрение</button>`}<button class="b g" disabled=${busy} onClick=${del}>Удалить заявку</button></div>`}</div>`};
 

@@ -70,7 +70,7 @@ export const playerBg=p=>{
   if(m==='none')return null;
   const c=m==='color'&&/^#[0-9a-f]{6}$/i.test(p.bgc||'')?p.bgc:(pteam(p).col||'#3f9b52');
   return /^#[0-9a-f]{3,8}$/i.test(c)?c:'#3f9b52'};
-export const PBASE={'':['#262a33','#12151a'],graphite:['#262a33','#12151a'],slate:['#43404f','#28394c'],navy:['#24324a','#101a2c'],wine:['#3d2631','#1a1017'],forest:['#223a30','#0f1a16'],violet:['#382f52','#171226'],black:['#1b1d22','#08090b']};
+export const PBASE={'':['#2a2a2b','#151516'],graphite:['#2a2a2b','#151516'],slate:['#434344','#363637'],navy:['#303031','#19191a'],wine:['#3d2631','#1a1017'],forest:['#223a30','#0f1a16'],violet:['#363637','#161617'],black:['#1d1d1e','#08090b']};
 export const PlayerHero=({p,role})=>{
   const c=playerBg(p),T=pteam(p),ru=lang==='ru';
   const sub=[p.name,p.age>0&&p.age+(ru?' лет':' years')].filter(Boolean).join(' · ');
