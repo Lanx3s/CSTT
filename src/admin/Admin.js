@@ -4,6 +4,7 @@ import {html} from '../lib/html.js';
 import {sb} from '../lib/supabase.js';
 import {fetchAll,load,MISSING,applyTheme,parseMaps,seriesOf,MS,SITE} from '../lib/data.js';
 import {useAuth,uploadImage} from '../lib/auth.js';
+import {MhEd} from './MatchHeadEd.js';
 import {S,nm,ctx,STAGES} from './schema.js';
 import {MapSel,MapsEd,VetoEd,PrizeEd,MdEd,PlSel,CcSel,PalSel,TroSel,DtEd,SrvEd,AiBtn,KvEd,StkEd,SubEd} from './editors.js';
 import {genSingle,genDouble,genSwiss,genGroups,genGsl} from './gen.js';
@@ -29,6 +30,7 @@ export const Fld=({f,row,set,D})=>{
   else if(ty==='md')i=html`<${MdEd} v=${v} set=${x=>set(k,x)} D=${D}/>`;
   else if(ty==='cc')i=html`<${CcSel} v=${v} set=${x=>set(k,x)}/>`;
   else if(ty==='trsel')i=html`<${TroSel} v=${v} set=${x=>set(k,x)} D=${D} team=${row.team}/>`;
+  else if(ty==='mhed')i=html`<${MhEd} v=${v} set=${x=>set(k,x)}/>`;
   else if(ty==='pal')i=html`<${PalSel} v=${v} set=${x=>set(k,x)}/>`;
   else if(ty==='plsel')i=html`<${PlSel} v=${v} set=${x=>set(k,x)} D=${D}/>`;
   else if(ty==='dt')i=html`<${DtEd} key=${row.id} v=${v} set=${x=>set(k,x)}/>`;
@@ -45,7 +47,7 @@ export const Fld=({f,row,set,D})=>{
   else if(ty==='imgs'){const list=(v||'').split('\n').filter(Boolean);i=html`<div class="up gal">${list.map((u,j)=>html`<span class="gi" key=${u+j}><img src=${u}/><button type="button" class="b d" onClick=${()=>set(k,list.filter((_,z)=>z!==j).join('\n'))}>×</button></span>`)}<input type="file" accept="image/*" multiple disabled=${ub} onChange=${async e=>{const fs=[...e.target.files];if(!fs.length)return;sub(true);try{const urls=[];for(const fl of fs){if(fl.size>5e6||!fl.type.startsWith('image/')){alert('Пропущен '+fl.name+': нужна картинка до 5 МБ');continue}urls.push(await uploadImage(fl))}set(k,[...list,...urls].join('\n'))}catch(x){alert('Ошибка загрузки: '+x.message)}sub(false);e.target.value=''}}/>${ub&&' Загрузка…'}</div>`}
   else if(ty==='img')i=html`<div class="up">${v&&html`<img src=${v}/>`}<input type="file" accept="image/*" disabled=${ub} onChange=${async e=>{const fl=e.target.files[0];if(!fl)return;if(fl.size>5e6||!fl.type.startsWith('image/'))return alert('Нужна картинка до 5 МБ');sub(true);try{set(k,await uploadImage(fl))}catch(x){alert('Ошибка загрузки: '+x.message)}sub(false)}}/>${ub&&' Загрузка…'}${v&&html`<button type="button" class="b g" onClick=${()=>set(k,'')}>Убрать</button>`}</div>`;
   else i=html`<input type=${ty==='number'?'number':ty==='color'?'color':'text'} step="any" value=${ty==='color'?(v||'#d4141c'):v} onChange=${ch}/>`;
-  if(ty==='stk'||ty==='subed')return html`<div class="wide fld-d"><span class="fld-l">${l}</span>${i}</div>`;
+  if(ty==='stk'||ty==='subed'||ty==='mhed')return html`<div class="wide fld-d"><span class="fld-l">${l}</span>${i}</div>`;
   return html`<label class=${WIDE.includes(ty)?'wide':''}>${l}${i}</label>`};
 
 const clean=(s,row)=>{const o={};s.f.forEach(([k,,ty,opt])=>{if(ty==='h'||ty==='aibtn')return;let v=row[k];

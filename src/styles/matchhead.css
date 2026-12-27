@@ -1,0 +1,41 @@
+/* настраиваемая плашка матча (.mhx включается, когда задан site.mh) */
+.mhd.mhx{background:var(--p)!important;min-height:var(--mh)!important;padding:var(--mpad)!important;border:var(--mbw) solid var(--ln)!important;border-radius:var(--mrad)!important;isolation:isolate;overflow:hidden;position:relative}
+.mhd.mhx::before{display:none!important}
+.mhx.box-flat{border:0!important;box-shadow:none!important}
+.mhx.box-none{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.mhx>.mh-bg{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:var(--mop)}
+.mhx.box-none>.mh-bg{display:none}
+.mhx .mh-bg i{position:absolute;top:0;bottom:0;width:var(--msz);background:center/cover no-repeat}
+.mhx .mh-bg i:first-child{left:0;--to:90deg;--c:var(--ca)}
+.mhx .mh-bg i:last-child{right:0;--to:270deg;--c:var(--cb)}
+.mhx.bg-glow .mh-bg i{background:radial-gradient(ellipse at center,var(--c),transparent 70%)}
+.mhx.bg-split .mh-bg i{background:var(--c)}
+.mhx.bg-flag .mh-bg i,.mhx.bg-split .mh-bg i{-webkit-mask-image:linear-gradient(var(--to),#000 calc(100% - var(--mfade)),transparent);mask-image:linear-gradient(var(--to),#000 calc(100% - var(--mfade)),transparent)}
+.mhx.bg-logo .mh-bg i{background-size:contain}
+.mhx.bg-image .mh-bg i{display:none}
+.mhx.bg-image>.mh-bg{background:center/cover no-repeat}
+.mhd.mhx .mh-main{position:relative;z-index:1;min-height:0!important}
+.mhd.mhx .mteam{min-height:0!important}
+.mhd.mhx .mteam .tlg{width:var(--mlg)!important;height:var(--mlg)!important;max-width:28vw;max-height:28vw}
+.mhd.mhx .mteam .nm{font-size:var(--mnm)!important}
+.mhd.mhx .hx-time{font-size:var(--mtm)!important}
+.mhd.mhx .hx-sc{font-size:var(--msc)!important}
+.mhd.mhx .mteam .sb .flag{height:var(--mfl)!important;width:calc(var(--mfl)*1.5)!important;max-width:none}
+.mhx.lay-row .mteam{flex-direction:row!important;flex-wrap:wrap;justify-content:center!important;align-items:center;align-self:center}
+.mhx.lay-row .mteam.r{flex-direction:row-reverse!important}
+.mhx.lay-row .mteam .nm{width:auto!important}
+.mhx.lay-row .mteam .sb{flex-basis:100%}
+.mhx.lay-row .hx-sc.ph{display:none}
+.mhx.st-top::after,.mhx.st-bottom::after,.mhx.st-sides::after{content:""!important;position:absolute!important;inset:0!important;opacity:1!important;z-index:2;pointer-events:none;display:block!important;background:linear-gradient(90deg,var(--ca) 50%,var(--cb) 50%) top/100% 0 no-repeat}
+.mhx.st-top::after{background-size:100% 4px}
+.mhx.st-bottom::after{background-position:bottom;background-size:100% 4px}
+.mhx.st-sides::after{background:linear-gradient(var(--ca),var(--ca)) left/4px 100% no-repeat,linear-gradient(var(--cb),var(--cb)) right/4px 100% no-repeat}
+@media(max-width:760px){.mhd.mhx{padding:14px 10px!important}.mhd.mhx .mteam .tlg{width:min(var(--mlg),60px)!important;height:min(var(--mlg),60px)!important}.mhd.mhx .mteam .nm{font-size:min(var(--mnm),13px)!important}.mhd.mhx .hx-time{font-size:min(var(--mtm),28px)!important}.mhd.mhx .hx-sc{font-size:min(var(--msc),26px)!important}}
+.mhe{width:100%}.mhe-p{margin-bottom:10px;pointer-events:none}
+.mhe-t{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.mhe-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.mhe-g h5{grid-column:1/-1;margin:8px 0 0;font-size:13px}
+.mhe-g label{display:flex;flex-direction:column;gap:4px}.mhe-g label.mhe-b{flex-direction:row;align-items:center}
+.mhe-i{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+/* без подсветки под курсором */
+.tk::before,.bx::after,.regbtn::after,.fsm::after,.fbig::after,.evhero::after,.tcard::after,.rcard::after,.card::after,.gf2::after,.thd::after{display:none!important}

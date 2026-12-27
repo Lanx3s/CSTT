@@ -1,6 +1,6 @@
 /* ===== Движок анимаций сайта =====
    Ничего не знает о React и данных: работает поверх готовой DOM-разметки.
-   • фон: северное сияние, зерно, летящие искры, свечение за курсором
+   • фон: северное сияние, зерно, летящие искры, прогресс прокрутки
    • появление блоков при прокрутке (data-rv) с «лесенкой»
    • наклон карточек за курсором, блик, магнитные кнопки, волна при клике
    • полоса прокрутки сверху, параллакс героя на главной
@@ -14,8 +14,6 @@ const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const RV='.bx,.mrow,.fsm,.fbig,.evhero,.tcard,.rcard,.nrow,.nmini,.card,.tcd,.pcd,.pcard,.mcard,.bm,.rk1,.tp1,.ev1,.aw,.gf2,.hw,.regbtn,.adbn,.ach1,.tr1,.fr,.frow,.spl,.mtile,.vc,.grp,.gsl,.swb,.sw5-b,.stt,.thd,.mhd,.pf-h,.prof2,.post .pbody>*,.pgrid>*,.tbl tbody tr,.rkr,.pr,.cmp-r,.lu2-p,.hero-chip,.sec,.pnav a,.orgban,.auth,.fm>*,.sup-l,.sup-c,.wnr,.crumb,.tabs,.toolbar,.pills,.empty,.hex';
 /* что наклоняется за курсором (только небольшие карточки) */
 const TILT='.fx-none';
-/* что подсвечивается пятном под курсором */
-const GLOW='.bx,.mrow,.fsm,.fbig,.evhero,.tcard,.rcard,.nrow,.nmini,.card,.tcd,.pcd,.pcard,.mcard,.bm,.rk1,.tp1,.ev1,.aw,.gf2,.hw,.regbtn,.tk,.spl,.mtile,.thd,.hero-chip,.stt,.post,.auth';
 const MAG='.fx-none';
 const RIP='.fx-none';
 
@@ -30,7 +28,6 @@ export const initFx=()=>{
   const bg=document.createElement('div');bg.className='fxbg';bg.setAttribute('aria-hidden','true');
   bg.innerHTML='<i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="grid"></i><i class="grain"></i><canvas></canvas>';
   document.body.prepend(bg);
-  const glow=document.createElement('div');glow.className='fxcur';document.body.appendChild(glow);
   const bar=document.createElement('div');bar.className='fxbar';document.body.appendChild(bar);
 
   /* искры */
@@ -50,12 +47,7 @@ export const initFx=()=>{
     requestAnimationFrame(tick)}
   requestAnimationFrame(tick);
 
-  /* ---------- курсор, прогресс прокрутки ---------- */
-  let mx=innerWidth/2,my=innerHeight/2,gx=mx,gy=my,raf=0;
-  const hasFine=fine();
-  if(!hasFine)glow.style.display='none';
-  const loop=()=>{gx+=(mx-gx)*.16;gy+=(my-gy)*.16;glow.style.transform=`translate3d(${gx}px,${gy}px,0)`;raf=requestAnimationFrame(loop)};
-  if(hasFine)raf=requestAnimationFrame(loop);
+  /* ---------- прогресс прокрутки ---------- */
   const prog=()=>{const h=root.scrollHeight-innerHeight;bar.style.transform=`scaleX(${h>0?Math.min(1,scrollY/h):0})`;root.style.setProperty('--sy',String(Math.min(scrollY,900)))};
   addEventListener('scroll',prog,{passive:true});prog();
 
@@ -78,7 +70,7 @@ export const initFx=()=>{
     .observe(document.getElementById('root'),{childList:true,subtree:true});
   scan(document.getElementById('root'));
 
-  /* ---------- указатель: блик, наклон, магнит ---------- */
+  /* ---------- указатель: наклон, магнит ---------- */
   const near=(t,sel)=>t&&t.closest?t.closest(sel):null;
   let tiltEl=null,magEl=null;
   const reset=el=>{if(!el)return;el.style.removeProperty('--rx');el.style.removeProperty('--ry');el.removeAttribute('data-tilt')};
@@ -86,7 +78,6 @@ export const initFx=()=>{
   const heroPar=(x,y)=>{const h=document.querySelector('.hero');if(!h)return;h.style.setProperty('--px',((x/innerWidth)*2-1).toFixed(3));h.style.setProperty('--py',((y/innerHeight)*2-1).toFixed(3))};
   let last=null,qd=false;
   const onMove=()=>{qd=false;const ev=last;if(!ev)return;const t=ev.target;
-    const g=near(t,GLOW);if(g){const r=g.getBoundingClientRect();g.style.setProperty('--mx',(ev.clientX-r.left)+'px');g.style.setProperty('--my',(ev.clientY-r.top)+'px')}
     const tl=near(t,TILT);
     if(tiltEl&&tiltEl!==tl){reset(tiltEl);tiltEl=null}
     if(tl&&!tl.closest('.adm')){const r=tl.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width-.5,py=(ev.clientY-r.top)/r.height-.5,m=r.width>520?2.2:6;
@@ -98,7 +89,7 @@ export const initFx=()=>{
     heroPar(ev.clientX,ev.clientY)};
   addEventListener('pointermove',e=>{
     if(e.pointerType==='touch')return;
-    mx=e.clientX;my=e.clientY;last=e;if(!qd){qd=true;requestAnimationFrame(onMove)}},{passive:true});
+    last=e;if(!qd){qd=true;requestAnimationFrame(onMove)}},{passive:true});
   document.addEventListener('pointerleave',()=>{reset(tiltEl);resetMag(magEl);tiltEl=magEl=null},true);
   document.addEventListener('pointerout',e=>{if(tiltEl&&!tiltEl.contains(e.relatedTarget)){reset(tiltEl);tiltEl=null}if(magEl&&!magEl.contains(e.relatedTarget)){resetMag(magEl);magEl=null}},true);
 

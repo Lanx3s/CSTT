@@ -1,0 +1,20 @@
+/* Светлая тема. Подключается последней: перекрывает тёмные значения из ранних файлов */
+html[data-theme=light]{color-scheme:light;--bg:#eceff3;--bg2:#dfe3e9;--p:#fff;--p2:#f3f5f8;--p3:#e3e7ee;--ln:#d3d9e2;--tx:#1b1d22;--mu:#5f6672;--hl:#0000000a;--gr:#14803a;--rd:#c4302a;--gold:#96690a;--glass:#fff;--glass2:#f3f5f8;--edge:#14161c1a;--soft:#14161c0a}
+/* тёмные «острова»: шапка, блоки поверх картинок, зал славы, админка — внутри них палитра тёмная */
+html[data-theme=light] :is(.top,.fbig,.fsm,.evhero,.mtile,.hall,.hw,.mps-t,.mr-map,.vr-map,.mpt,.vc,.lbx,.au-side,.post.full .ph-in,.adm){color-scheme:dark;--bg:#0e0e0f;--bg2:#141519;--p:#171718;--p2:#1f1f21;--p3:#2b2b2e;--ln:#ffffff1f;--tx:#eef0f7;--mu:#a2a4ac;--hl:#ffffff0d;--gr:#58c26a;--rd:#e8554c;--gold:#e8b93c;--glass:#171718;--glass2:#1f1f21;--edge:#ffffff17}
+html[data-theme=light] .adm{background:var(--bg);color:var(--tx)}
+html[data-theme=light] .top{color:var(--tx)}
+html[data-theme=light] .fxbg :is(.a1,.a2,.a3){opacity:.12}
+/* карточки с жёстко заданным тёмным фоном */
+html[data-theme=light] :is(.bracket .bm,.bracket .sw5-bh,.mcard,.mcard.v2,.hxp.bg,.pcd-t,.rbd,.rk2-ph,.rkb,.rn,.se,.se-c,.se-e,.um-err,.sup-chip,.fmt-sw .ch,.badge.fin,.stk-err,.sup-fnd button,.se select,.se input,.se-c button,.se-f button,.se-b button,.mcard.v2 .mc-top .pk,.mc-top .pk){background-color:var(--p2);color:var(--tx);border-color:var(--ln)}
+html[data-theme=light] :is(.mcard,.mcard.v2){background-image:none;background-color:var(--p)}
+html[data-theme=light] :is(.mcard,.mcard.v2)::before{opacity:.12}
+html[data-theme=light] :is(.hx-time,.mc-h,.mc-top,.mc-sc,.mc-n,.mc-sc b.w,.mc-t b,.mc-sc.wait,.mr-h,.mr-s.w,.mr-tm em,.mr-dc,.lu2-nk,.lu2-r>b,.lu2-so,.lu2-n,.tal-f,.tal-r,.lu2-rk,.tal-s,.stc h4,.stc-i small,.stc-n small,.stc-r,.stc-r .stc-v,.stc-top,.tn-tg,.ubio,.um-top em,.eh-m,.wnr-hall,.stars i.on,.phs-r.cur .phs-d,.post.hltv .md,.mstats,.mstats b,.hxp-nm small,.hxp-nm b,.sup-as,.sup-au em,.sup-chip small,.sup-fnd em,.sup-fnd small,.sup-meta a,.sup-nf label,.sup-lk,.sup-it.un .sup-r1 b,.swb .swh,.swb .swh b,.swe-h,.spl,.spl:hover,.spl:hover .soi,.pm-more,.rk2-p,.rk2-p:hover,.rk2-go,.rk2-go:hover,.lu2-btn,.phs-b,.tal-b,.lu2-who a,.pstrip .tlk,.um-ed button:hover,.btn.gh:hover,.mwr,.au-f input,.au-f select,.au-f textarea,.ufind,.tn-form textarea,.mcenter .big.live b){color:var(--tx)}
+html[data-theme=light] :is(.ap-e,.ap-fail,.ap-st.no,.au-msg.bad,.ap-rs,.sup-er,.sup-lk.d,.ap-lk.d:hover,.tn-del:hover){color:#b3261e}
+html[data-theme=light] :is(.ap-st.ok,.au-msg.ok,.sup-st.ok,.rt.hi,.stt.rt.hi b){color:#12754a}
+html[data-theme=light] :is(.ap-st.pd,.sup-st.wt,.fav.on,.prz .m1){color:#8a5d00}
+html[data-theme=light] .post.hltv .md a{color:var(--r)}
+html[data-theme=light] :is(.thd,.mhd,.prof2){box-shadow:0 18px 40px -30px #0005}
+html[data-theme=light] .mhd .mteam .tlg{filter:drop-shadow(0 6px 10px #0004)}
+html[data-theme=light] .mhd .mteam .nm{text-shadow:none}
+.thm{display:inline-flex;align-items:center;justify-content:center;width:32px;height:30px;padding:0;flex:none;background:#ffffff10;border:1px solid #ffffff24;color:#fff}

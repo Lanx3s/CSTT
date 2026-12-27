@@ -1390,3 +1390,6 @@ begin
   return jsonb_build_object('ok',true,'id',new_id);
 end $$;
 grant execute on function public.submit_team_app(jsonb) to authenticated;
+
+/* ---------- v24: настройки плашки матча ---------- */
+alter table site add column if not exists mh text;

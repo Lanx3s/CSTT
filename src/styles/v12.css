@@ -39,8 +39,6 @@ a,button{-webkit-tap-highlight-color:transparent}
 .fxbg .grain{inset:-50%;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(6) infinite}
 .fxbg canvas{position:absolute;inset:0;opacity:.8}
 [data-theme=light] .fxbg .grain{opacity:.04}
-.fxcur{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(closest-side,color-mix(in srgb,var(--r) 15%,transparent),transparent);will-change:transform;mix-blend-mode:screen}
-[data-theme=light] .fxcur{mix-blend-mode:multiply;opacity:.5}
 .fxbar{position:fixed;left:0;top:0;right:0;height:3px;z-index:200;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--r),var(--r2),#fff);box-shadow:0 0 14px var(--r)}
 @keyframes drift1{to{transform:translate(18vw,14vh) scale(1.15)}}
 @keyframes drift2{to{transform:translate(-16vw,-10vh) scale(1.2)}}

@@ -134,12 +134,17 @@ export const mainT=()=>TR.find(o=>o.s==='live')||TR.find(o=>o.s==='up')||TR[0];
 
 /* ---- оформление сайта из настроек (accent, тема, фон, ширина …) ---- */
 export const THEMES=[['hltv','Тёмный графит (как HLTV)'],['graphite','Серый'],['black','Чёрный (OLED)'],['midnight','Глубокий синий'],['light','Светлый']];
+let siteTheme='hltv';
+const userMode=()=>{try{return localStorage.getItem('cstt-mode')}catch(e){return null}};
+let mode=userMode();
+const paintTheme=()=>{const t=mode==='light'?'light':mode==='dark'?(siteTheme==='light'?'hltv':siteTheme):siteTheme;document.documentElement.dataset.theme=t;return t};
+export const toggleMode=()=>{mode=document.documentElement.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('cstt-mode',mode)}catch(e){}return paintTheme()};
 export const applyTheme=S=>{
   if(typeof document==='undefined')return;
   const r=document.documentElement.style,set=(k,v)=>v?r.setProperty(k,v):r.removeProperty(k);
   const hx=v=>/^#[0-9a-fA-F]{3,8}$/.test(v||'')?v:'',nm=(v,a,z)=>{const n=parseFloat(v);return isFinite(n)&&n>=a&&n<=z?n:null};
   set('--r',hx(S.color)||'#d4141c');set('--r2',hx(S.color2));
-  document.documentElement.dataset.theme=S.theme||'hltv';
+  siteTheme=S.theme||'hltv';paintTheme();
   {const v=nm(S.radius,0,16);set('--rad',v!=null?v+'px':'')}
   {const v=nm(S.width,960,2200);set('--w',v!=null?v+'px':'')}
   set('--fs',S.density==='compact'?'12px':S.density==='large'?'14px':'');

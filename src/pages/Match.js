@@ -1,3 +1,4 @@
+import {parseMh,useLogoColor} from '../lib/matchhead.js';
 import {useState} from 'react';
 import {Comments} from '../components/Comments.js';
 import {html,F} from '../lib/html.js';
@@ -10,7 +11,7 @@ import {MapCompare} from '../components/MapCompare.js';
 import {winner,h2h,byRecent,byTime,f2} from '../lib/calc.js';
 import {Box,Empty,TeamLogo,Flag,Bm,Rt,mapBg,flagSrc,MapTile,TourLogo,Chip,Row,PlayerPic,Tabs,FlowRows} from '../components/common.js';
 
-const Side=({id,right,sc,cl})=>{const T=team(id),inner=html`<${F}><span class="mt-lg"><${TeamLogo} x=${T} s=${92}/></span><b class="nm" title=${T.name}>${T.name}</b>${sc!=null?html`<b class=${'hx-sc '+(cl||'')}>${sc}</b>`:html`<b class="hx-sc ph">\u00a0</b>`}<span class="sb"><${Flag} x=${T}/>${T.rank?html`<em>#${T.rank}</em>`:html`<em>\u00a0</em>`}</span><//>`;
+const Side=({id,right,sc,cl,show={}})=>{const T=team(id),inner=html`<${F}>${show.slogo!==false&&html`<span class="mt-lg"><${TeamLogo} x=${T} s=${show.logo||92}/></span>`}${show.sname!==false&&html`<b class="nm" title=${T.name}>${T.name}</b>`}${sc!=null?html`<b class=${'hx-sc '+(cl||'')}>${sc}</b>`:html`<b class="hx-sc ph">\u00a0</b>`}<span class="sb">${show.sflag!==false&&html`<${Flag} x=${T}/>`}${show.srank!==false&&T.rank?html`<em>#${T.rank}</em>`:html`<em>\u00a0</em>`}</span><//>`;
   return T.tbd?html`<div class=${'mteam '+(right?'r':'')}>${inner}</div>`:html`<a class=${'mteam '+(right?'r':'')} href=${'#/team/'+T.id}>${inner}</a>`};
 
 /* карты матча: одна карта — одна строка (№ · карта · кто выбрал · счёт с полоской · половины) */
@@ -94,8 +95,12 @@ ${same.length>0&&html`<${Box} h=${t('sameEvent')} href=${'#/tournament/'+m.tour}
 
 
 /* шапка матча: на странице матча и внутри новостей */
-export const MatchHead=({m})=>{const A=team(m.a),B=team(m.b),f=m.st==='fin',w=f&&m.s1!==m.s2?(m.s1>m.s2?m.a:m.b):null,R=tour(m.tour);return html`<section class="mhd" style=${{'--ca':A.col||'#4f4f50','--cb':B.col||'#4f4f50'}}>
-<div class="mh-main"><${Side} id=${m.a} sc=${m.st==='up'?null:m.s1} cl=${f?(w===m.a?'w':w===m.b?'l':''):''}/>
-<div class="mcenter"><div class=${'hx-time'+(m.tm?'':' nd')}>${m.tm||m.d||'—'}</div>${m.tm&&m.d&&html`<div class="hx-date">${m.d}</div>`}${R&&html`<a class="hx-ev" href=${'#/tournament/'+R.id}>${R.n}</a>`}<div class=${'hx-st '+m.st}>${m.st==='live'?'● LIVE':f?t('finished'):'BO'+m.bo}</div>${m.st!=='up'&&html`<span class="bo">BO${m.bo}</span>`}</div>
-<${Side} id=${m.b} right=${1} sc=${m.st==='up'?null:m.s2} cl=${f?(w===m.b?'w':w===m.a?'l':''):''}/></div>
+const MhBg=({c,A,B})=>{const u=T=>c.bg==='flag'?flagSrc(T,640):c.bg==='logo'?T.logo:null,st=T=>u(T)?{backgroundImage:'url("'+u(T)+'")'}:{};
+  return html`<div class="mh-bg" aria-hidden="true" style=${c.bg==='image'&&c.img?{backgroundImage:'url("'+c.img+'")'}:{}}><i style=${st(A)}></i><i style=${st(B)}></i></div>`};
+export const MatchHead=({m,cfg})=>{const c=parseMh(cfg!=null?cfg:SITE.mh),A=team(m.a),B=team(m.b),la=useLogoColor(A.logo,!!c&&c.src==='logo'),lb=useLogoColor(B.logo,!!c&&c.src==='logo'),
+  col=(T,l,own)=>c&&c.src==='custom'?own:(l||T.col||'#4f4f50'),show=c||{},f=m.st==='fin',w=f&&m.s1!==m.s2?(m.s1>m.s2?m.a:m.b):null,R=tour(m.tour);return html`<section class=${'mhd'+(c?' mhx box-'+c.box+' bg-'+c.bg+' lay-'+c.layout+' st-'+c.stripe:'')} style=${{'--ca':col(A,la,c&&c.ca),'--cb':col(B,lb,c&&c.cb),...(c?{'--mh':c.h+'px','--mpad':c.pad+'px','--mrad':c.rad+'px','--mbw':c.bw+'px','--mop':c.op/100,'--msz':c.size+'%','--mfade':c.fade+'%','--mlg':c.logo+'px','--mnm':c.name+'px','--mtm':c.time+'px','--msc':c.score+'px','--mfl':c.flag+'px'}:{})}}>
+${c&&c.bg!=='plain'&&html`<${MhBg} c=${c} A=${A} B=${B}/>`}
+<div class="mh-main"><${Side} show=${show} id=${m.a} sc=${m.st==='up'?null:m.s1} cl=${f?(w===m.a?'w':w===m.b?'l':''):''}/>
+<div class="mcenter"><div class=${'hx-time'+(m.tm?'':' nd')}>${m.tm||m.d||'—'}</div>${show.sdate!==false&&m.tm&&m.d&&html`<div class="hx-date">${m.d}</div>`}${show.stour!==false&&R&&html`<a class="hx-ev" href=${'#/tournament/'+R.id}>${R.n}</a>`}<div class=${'hx-st '+m.st}>${m.st==='live'?'● LIVE':f?t('finished'):show.sbo!==false?'BO'+m.bo:''}</div>${show.sbo!==false&&m.st!=='up'&&html`<span class="bo">BO${m.bo}</span>`}</div>
+<${Side} show=${show} id=${m.b} right=${1} sc=${m.st==='up'?null:m.s2} cl=${f?(w===m.b?'w':w===m.a?'l':''):''}/></div>
 ${m.note&&html`<div class="mh-note">${m.note}</div>`}</section>`};
