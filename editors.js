@@ -66,28 +66,28 @@ export const PrizeEd=({v,set,D})=>{
 
 /* ---- текст поста с панелью оформления и предпросмотром ---- */
 export const MdEd=({v,set,D})=>{
-  const ref=useRef(),[pv,sp]=useState(false),[et,se]=useState('match'),[ei,sei]=useState(''),[bz,sb2]=useState(false);
+  const ref=useRef(),[pv,sp]=useState(false),[et,se]=useState('match'),[ei,sei]=useState(''),[ep,sep]=useState(''),[bz,sb2]=useState(false);
   const ins=(pre,post='',ph='')=>{const el=ref.current,s=el.selectionStart,e=el.selectionEnd,val=v||'',mid=val.slice(s,e)||ph,out=val.slice(0,s)+pre+mid+post+val.slice(e);set(out);setTimeout(()=>{el.focus();el.setSelectionRange(s+pre.length,s+pre.length+mid.length)},0)};
   const line=(pre)=>{const el=ref.current,s=el.selectionStart,val=v||'',ls=val.lastIndexOf('\n',s-1)+1;set(val.slice(0,ls)+pre+val.slice(ls))};
   const blk=txt=>{const el=ref.current,s=el.selectionEnd,val=v||'';set(val.slice(0,s)+'\n\n'+txt+'\n\n'+val.slice(s))};
   const img=async e=>{const f=e.target.files[0];if(!f)return;sb2(true);try{blk('!['+(f.name.replace(/\.[^.]+$/,''))+']('+await uploadImage(f)+')')}catch(x){alert('Ошибка загрузки: '+x.message)}sb2(false);e.target.value=''};
-  const opts={match:D.matches.slice().reverse().map(m=>[m.id,((D.teams.find(t=>t.id==m.a)||{}).name||'TBD')+' — '+((D.teams.find(t=>t.id==m.b)||{}).name||'TBD')+' ('+(m.d||'')+')']),team:D.teams.map(t=>[t.id,t.name]),player:D.players.map(p=>[p.id,p.nick]),tour:D.tournaments.map(t=>[t.id,t.n]),news:D.news.map(n=>[n.id,n.ru||n.en])};
+  const opts={match:D.matches.slice().reverse().map(m=>[m.id,((D.teams.find(t=>t.id==m.a)||{}).name||'TBD')+' — '+((D.teams.find(t=>t.id==m.b)||{}).name||'TBD')+' ('+(m.d||'')+')']),team:D.teams.map(t=>[t.id,t.name]),player:D.players.map(p=>[p.id,p.nick]),tour:D.tournaments.map(t=>[t.id,t.n]),news:D.news.map(n=>[n.id,n.ru||n.en]),mfull:D.matches.slice().reverse().map(m=>[m.id,((D.teams.find(t=>t.id==m.a)||{}).name||'TBD')+' — '+((D.teams.find(t=>t.id==m.b)||{}).name||'TBD')+' ('+(m.d||'')+')']),bracket:D.tournaments.map(t=>[t.id,t.n]),pfull:D.players.map(p=>[p.id,p.nick]),tfull:D.teams.map(t=>[t.id,t.name])};
   return html`<div class="mded"><div class="tb">
 <button type="button" onClick=${()=>ins('**','**','жирный')}><b>B</b></button><button type="button" onClick=${()=>ins('*','*','курсив')}><i>I</i></button>
 <button type="button" onClick=${()=>line('## ')}>H2</button><button type="button" onClick=${()=>line('### ')}>H3</button><button type="button" onClick=${()=>line('> ')}>❝</button><button type="button" onClick=${()=>line('- ')}>• список</button>
 <button type="button" onClick=${()=>ins('[',']('+'https://)','текст ссылки')}>🔗</button><label class="b g up2">${bz?'…':'🖼 картинка'}<input type="file" accept="image/*" hidden onChange=${img}/></label>
 <button type="button" onClick=${()=>blk('---')}>—</button><span class="sp"/><button type="button" class=${pv?'on':''} onClick=${()=>sp(!pv)}>${pv?'Редактор':'Предпросмотр'}</button></div>
 ${pv?html`<div class="pvw"><${Md} text=${v}/></div>`:html`<textarea ref=${ref} rows="14" value=${v||''} onChange=${e=>set(e.target.value)} placeholder="Пустая строка — новый абзац. Можно вставлять карточки матчей, команд, игроков, турниров."/>`}
-<div class="tb emb"><span>Вставить карточку:</span><select value=${et} onChange=${e=>{se(e.target.value);sei('')}}><option value="match">Матч</option><option value="team">Команда</option><option value="player">Игрок</option><option value="tour">Турнир</option><option value="news">Новость</option></select>
-<select value=${ei} onChange=${e=>sei(e.target.value)}><option value="">Выберите…</option>${opts[et].map(([a,b])=>html`<option key=${a} value=${a}>${b}</option>`)}</select><button type="button" disabled=${!ei} onClick=${()=>{blk('[['+et+':'+ei+']]');sei('')}}>Вставить</button>
+<div class="tb emb"><span>Вставить карточку:</span><select value=${et} onChange=${e=>{se(e.target.value);sei('')}}><option value="match">Матч (большая плашка)</option><option value="mfull">Матч подробно: карты и составы</option><option value="team">Команда</option><option value="player">Игрок</option><option value="tour">Турнир (большая плашка)</option><option value="news">Новость</option><option value="bracket">Сетка турнира</option><option value="pfull">Профиль игрока полностью</option><option value="tfull">Профиль команды полностью</option></select>
+<select value=${ei} onChange=${e=>sei(e.target.value)}><option value="">Выберите…</option>${opts[et].map(([a,b])=>html`<option key=${a} value=${a}>${b}</option>`)}</select><select title="Где показать плашку" value=${ep} onChange=${e=>sep(e.target.value)}><option value="">Там, где курсор</option><option value="|top">Вверху поста</option><option value="|bottom">Внизу поста</option></select><button type="button" disabled=${!ei} onClick=${()=>{blk('[['+et+':'+ei+ep+']]');sei('')}}>Вставить</button>
 <button type="button" onClick=${()=>{const id=prompt('ID видео YouTube (например dQw4w9WgXcQ)');if(id)blk('[[yt:'+id.trim()+']]')}}>▶ YouTube</button></div></div>`};
 
 /* ---- палитра цвета фона за фото игрока ---- */
-export const PALETTE=['#3f9b52','#1f9d8f','#1c8fb5','#2f6fd0','#4a55d0','#8a4fd0','#c04fb0','#d04f7f','#d03f3f','#e0702f','#e0a82f','#c9c93a','#8fc83a','#5a6a82','#3d4658','#8a5a3a','#c8d0dc','#15181e'];
+export const PALETTE=['#3f9b52','#1f9d8f','#1c8fb5','#2f6fd0','#4a55d0','#6f6f70','#c04fb0','#d04f7f','#d03f3f','#e0702f','#e0a82f','#c9c93a','#8fc83a','#686869','#454546','#8a5a3a','#c8d0dc','#181819'];
 export const PalSel=({v,set})=>{
   const cur=/^#[0-9a-f]{6}$/i.test(v||'')?v.toLowerCase():'';
   return html`<div class="pal"><div class="pal-g">${PALETTE.map(c=>html`<button type="button" key=${c} class=${'pal-s'+(cur===c?' on':'')} style=${{background:c}} title=${c} onClick=${()=>set(c)}></button>`)}</div>
-<div class="pal-r"><input type="color" value=${cur||'#3f9b52'} onChange=${e=>set(e.target.value)}/><input class="sm" placeholder="#3f9b52" value=${v||''} onChange=${e=>set(e.target.value.trim())}/><button type="button" class="b g" onClick=${()=>set('')}>Сбросить</button><span class="pal-p" style=${{background:cur?`radial-gradient(120% 90% at 50% 25%,${cur},#0d1117 78%)`:'#0d1117'}}></span></div></div>`};
+<div class="pal-r"><input type="color" value=${cur||'#3f9b52'} onChange=${e=>set(e.target.value)}/><input class="sm" placeholder="#3f9b52" value=${v||''} onChange=${e=>set(e.target.value.trim())}/><button type="button" class="b g" onClick=${()=>set('')}>Сбросить</button><span class="pal-p" style=${{background:cur?`radial-gradient(120% 90% at 50% 25%,${cur},#101011 78%)`:'#101011'}}></span></div></div>`};
 
 /* ---- выбор трофеев игрока за конкретную команду ---- */
 export const TroSel=({v,set,D,team})=>{

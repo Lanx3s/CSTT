@@ -11,20 +11,24 @@ export const Cols=({cols,tag})=>html`<div class="brx">${cols.map((c,i)=>{
   const nx=cols[i+1],pv=cols[i-1],n=c.ms.length,rOut=nx&&n?nx.ms.length/n:0,rIn=pv&&n?pv.ms.length/n:0;
   return html`<div class="brc" key=${i}><h4>${c.title}</h4><div class="brs">${c.ms.map((m,j)=>{
     const cl=['slot'];
-    if(rOut===1||rOut===.5)cl.push('out');if(rOut===.5)cl.push(j%2?'dn':'up');
-    if(rIn===1||rIn===2)cl.push('in');
+    if(rOut===1||rOut===.5)cl.push('l-out');if(rOut===.5)cl.push(j%2?'l-dn':'l-up');
+    if(rIn===1||rIn===2)cl.push('l-in');
     return html`<div class=${cl.join(' ')} key=${m.id}><${Bm} m=${m} tag=${tag}/></div>`})}</div></div>`})}</div>`;
 
 /* ---------- плей-офф ---------- */
 export const Playoffs=({tid})=>{
   const P=playoffs(tid);
   if(!P.single.length&&!P.upper.length&&!P.lower.length&&!P.gf.length)return html`<${Empty}/>`;
-  if(!P.dbl)return html`<div class="brw"><${Cols} cols=${P.single.map(c=>({title:t(c.k),ms:c.ms}))}/></div>`;
-  const nm=(k,c,arr)=>c.last?t(k==='ub'?'Upper final':'Lower final'):(k==='ub'&&c.pre&&arr.length>2?t('Upper semifinal'):t(k==='ub'?'Upper round':'Lower round')+' '+c.n);
-  return html`<div class="brw">
+  const o=tour(tid)||{},third=extras(tid).flatMap(g=>g.ms).filter(m=>m.stage==='Third place'),
+    gfp=o.gfpos||(P.dbl?'below':''),p3p=o.p3pos||'below',
+    finals=P.dbl?P.gf:(gfp?P.single.filter(c=>c.k==='Grand Final').flatMap(c=>c.ms):[]),
+    blk=(title,ms)=>ms.length>0&&html`<div class="po-b" key=${title}><h4>${title}</h4>${ms.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>`,
+    at=pos=>{const l=[gfp===pos&&blk(t('Grand Final'),finals),p3p===pos&&blk(t('Third place'),third)].filter(Boolean);return l.length>0&&html`<div class=${'po-'+pos}>${l}</div>`},
+    nm=(k,c,arr)=>c.last?t(k==='ub'?'Upper final':'Lower final'):(k==='ub'&&c.pre&&arr.length>2?t('Upper semifinal'):t(k==='ub'?'Upper round':'Lower round')+' '+c.n),
+    cols=P.single.filter(c=>!(gfp&&c.k==='Grand Final')).map(c=>({title:t(c.k),ms:c.ms}));
+  return html`<div class="brw pox">${at('top')}<div class="pox-row"><div class="pox-main">${!P.dbl?html`<${Cols} cols=${cols}/>`:html`
 <div class="brsec"><span class="bl up">${t('Upper bracket')}</span><${Cols} cols=${P.upper.map(c=>({title:nm('ub',c,P.upper),ms:c.ms}))}/></div>
-<div class="brsec"><span class="bl lo">${t('Lower bracket')}</span><${Cols} cols=${P.lower.map(c=>({title:nm('lb',c,P.lower),ms:c.ms}))}/></div>
-${P.gf.length>0&&html`<div class="brsec"><span class="bl gf">${t('Grand Final')}</span><div class="gfb">${P.gf.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div></div>`}</div>`};
+<div class="brsec"><span class="bl lo">${t('Lower bracket')}</span><${Cols} cols=${P.lower.map(c=>({title:nm('lb',c,P.lower),ms:c.ms}))}/></div>`}</div>${at('right')}</div>${at('below')}</div>`};
 
 /* ---------- Swiss ---------- */
 const stLine={q:'qual',e:'elim',p:''};
@@ -66,8 +70,8 @@ export const Stage=({tid,kind,compact})=>kind==='swiss'?html`<${Swiss} tid=${tid
 export const defaultPhase=ph=>{const a=ph.find(p=>p.live)||ph.find(p=>!p.done)||ph[ph.length-1];return a&&a.k};
 
 /* ---------- Дополнительные матчи (за 3 место, утешительные…): под сеткой, для любого формата ---------- */
-export const Extras=({tid})=>{
-  const G=extras(tid);if(!G.length)return null;
+export const Extras=({tid,skip3})=>{
+  const G=extras(tid).map(g=>skip3?{...g,ms:g.ms.filter(m=>m.stage!=='Third place')}:g).filter(g=>g.ms.length);if(!G.length)return null;
   return html`<div class="xbr"><h4 class="xbr-h">${t('extraM')}</h4><div class="xbr-g">${G.map(g=>html`<div class="xbr-c" key=${g.k||'_'}><div class="xbr-t">${g.k||t('Third place')}</div>${g.ms.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>`)}</div></div>`};
 
 /* вся сетка турнира: переключатель стадий */
@@ -75,4 +79,4 @@ export const Bracket=({tid,compact})=>{
   const ph=phases(tid),[k,sk]=useState(defaultPhase(ph));
   if(!ph.length)return extras(tid).length?html`<div class="bracket"><${Extras} tid=${tid}/></div>`:html`<${Empty} text=${t('noBracket')}/>`;
   const cur=ph.find(p=>p.k===k)?k:ph[0].k;
-  return html`<div class="bracket">${ph.length>1&&html`<${Tabs} cls="sub" tabs=${ph.map(p=>[p.k,t(p.n)+(p.live?' ●':'')])} cur=${cur} on=${sk}/>`}<${Stage} tid=${tid} kind=${cur} compact=${compact}/><${Extras} tid=${tid}/></div>`};
+  return html`<div class="bracket">${ph.length>1&&html`<${Tabs} cls="sub" tabs=${ph.map(p=>[p.k,t(p.n)+(p.live?' ●':'')])} cur=${cur} on=${sk}/>`}<${Stage} tid=${tid} kind=${cur} compact=${compact}/><${Extras} tid=${tid} skip3=${cur==='playoffs'}/></div>`};

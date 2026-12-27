@@ -1,0 +1,99 @@
+/* v13: строгая графитовая тема, прямые углы, больше воздуха */
+:root,[data-theme=hltv]{--bg:#0e0e0f;--bg2:#09090a;--p:#171718;--p2:#1f1f21;--p3:#2b2b2e;--ln:#ffffff17}
+:root{--rad:4px;--glass:var(--p);--glass2:var(--p2)}
+main.wrap{padding-top:28px;padding-bottom:64px}
+.bx,.tcard,.rcard,.nrow,.card,.pcd,.pcard,.mcard,.tcd,.evhero,.thd,.prof2,.auth,.stt,.grp,.gsl,.mrow,.fsm,.fbig,.hw,.ev1,.tp1,.rk1,.aw,.gf2{border-radius:4px!important;box-shadow:none!important;backdrop-filter:none!important}
+.bx{margin-bottom:24px}
+main h1{font-size:clamp(26px,4vw,44px);line-height:1.1}
+main h2,main h3{position:relative}
+.ap-hd,.crumb{margin-bottom:18px}
+.tbl th{font-weight:600;text-transform:none;letter-spacing:0;color:var(--mu)}
+.tbl td{padding-top:11px;padding-bottom:11px}
+.tabs,.pills{gap:4px}.tabs a,.tabs button,.pills a,.btn,button,input,select,textarea{border-radius:3px!important}
+/* анимации: буквы CSTT, кнопки, игроки и логотипы не двигаются */
+.split i{animation:none!important;transform:none!important;opacity:1!important;transition:none!important}
+button:not(.hero-cta *),.btn:not(.hero-cta *),.tabs a,.pills a,.hnav a{animation:none!important;transform:none!important}
+.pcard,.pcd,.lu2-p,.tcard,.ev1{transform:none!important}
+main img:not(.hero *),.tlogo,.pcard:hover *,.lu2-p:hover *,.tcard:hover *,.ev1:hover *,.strip img,header img{animation:none!important;transform:none!important}
+/* сетки: серые прямоугольники */
+.bracket .bm,.bracket .bm *,.bracket .sw5-b,.bracket .sw5-e,.bracket .sw5-bh,.bracket .sw5-eh,.gfb .bm,.xbr .bm{border-radius:0!important}
+.bracket .bm{background:#1b1b1d!important;border:1px solid #333336!important;box-shadow:none!important;transform:none!important}
+.bracket .bm:hover{border-color:#77777c!important}
+.bracket h4{font-size:14px;border-bottom:2px solid #38383b;padding-bottom:8px}
+.bracket .sw5-bh{background:#2b2b2e}
+.bracket,.brw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* зал славы: ровная «музейная» сетка с красной чертой сверху */
+[class^=hall] .bx,[class^=hf] .bx,.aw,.ach1,.gf2{background:var(--p)!important;border:1px solid var(--ln)!important;border-top:3px solid var(--r)!important}
+.aw,.ach1{padding:20px!important}
+/* изменение состава */
+.ap-m{flex-wrap:wrap}.te{flex-basis:100%}.te-f{display:grid;gap:8px;margin-top:10px}
+.te-r{display:grid;grid-template-columns:1fr 130px auto auto;gap:8px;align-items:center}
+/* админка */
+.adm button,.adm select,.adm input:not([type=checkbox]){min-height:38px}
+.adm h1{font-size:24px;margin-bottom:14px}
+.adm .gen,.adm .stg{background:var(--p,#171718);border:1px solid #ffffff17;border-radius:6px;padding:18px;margin-bottom:18px}
+.adm .tools{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:760px){main.wrap{padding-top:16px}.te-r{grid-template-columns:1fr 1fr}
+.adm input,.adm select,.adm textarea{font-size:16px}.adm table{display:block;overflow-x:auto}.adm .gen .grid{grid-template-columns:1fr}.adm .tools>*{flex:1 1 140px}}
+.fxbg .a1,.fxbg .a2,.fxbg .a3{opacity:.22!important}
+.tk,.annbar,header.top,.tabs,.pills,.seg,.te,.strip a,main .in,.hero-chip{border-radius:4px!important}
+.nrow [class*=tag]{white-space:nowrap}
+/* правки v18 */
+.fxcur{display:none!important}
+.hero-h{letter-spacing:.03em!important;line-height:1.08!important}.hero-h .split i{margin-right:.02em}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px}.hero-cta a{border-radius:12px!important;margin:0!important}
+.btn:not(.hero-cta *){transition:filter .2s,box-shadow .2s!important;box-shadow:none!important}
+.btn:not(.hero-cta *)::before,.btn:not(.hero-cta *)::after{display:none!important}
+.btn:not(.hero-cta *):hover{box-shadow:0 0 0 2px #ffffff40!important}
+.mhd *{animation:none!important;transform:none!important}
+.prof2,.prof2 *,.pf-h,.pf-h *{animation:none!important;transform:none!important}
+.nth.ph{text-align:center;justify-content:center!important;align-items:center!important;padding:8px;line-height:1.25}
+.ach1{width:96px;height:96px;border-radius:50%!important;border:1px solid var(--ln)!important;background:var(--p2)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;box-shadow:none!important}
+.ach1,.ach1 *,.aw,.aw *{animation:none!important;transform:none!important}
+.ach1 .hex,.aw .hex{background:none!important;box-shadow:none!important;filter:none!important;clip-path:none!important;color:var(--tx)!important}
+.ach1::before,.ach1::after,.aw::before,.aw::after,.hex::before,.hex::after{display:none!important}
+.aw{background:var(--p)!important;border:1px solid var(--ln)!important;border-radius:6px!important;padding:14px 16px!important;gap:14px}
+.aw:hover{border-color:#77777c!important}.aw .aw-k,.aw .aw-y{color:var(--mu)!important;background:none!important;text-shadow:none!important}
+.bracket .bm>small{padding:2px 4px!important;min-height:0!important;height:auto!important;line-height:14px!important;margin:0!important;display:flex;justify-content:space-between}
+.swg6{gap:12px}.sw6c{flex:1 0 188px!important;width:auto!important}.swg6 .bm>div{padding-top:8px;padding-bottom:8px}
+.po{display:flex;gap:28px;align-items:center;overflow-x:auto}.po-main{flex:none;min-width:0}
+.po-end{flex:none;width:230px;display:grid;gap:28px}.po-end h4{font-size:14px;border-bottom:2px solid #38383b;padding-bottom:8px;margin-bottom:12px}
+.gfb{max-width:none}
+.emb-full{margin:24px 0;padding-block:16px;border-block:1px solid var(--ln);min-width:0;overflow-x:auto}.emb-h{display:block;font-weight:700;margin-bottom:12px}
+.brw.po{flex-direction:row!important;flex-wrap:nowrap!important;justify-content:safe center}
+/* v19: кнопки, карточки и логотипы не двигаются, только подсветка */
+main a:hover,main button:hover,main a:hover *,main button:hover *,.strip a:hover,.strip a:hover *,.hero-cta a,.hero-cta a *,.bm,.bm *,.mrow,.mrow *,.tlogo{transform:none!important;translate:none!important;scale:none!important;rotate:none!important}
+main a:hover *,main button:hover *,.strip a:hover *,.mrow *,.tlogo{animation:none!important}
+.bm:hover,.mrow:hover{box-shadow:0 0 0 1px var(--r)!important}
+main .orgban .btn{border-radius:999px!important}
+/* плей-офф: слева, ровные заголовки колонок */
+.brw,.brx{justify-content:flex-start!important;margin-inline:0!important}
+.bracket .brc>h4{height:40px;margin:0 0 6px;padding:0 4px;display:flex;align-items:center;justify-content:center;font-size:11px!important;line-height:14px;text-align:center;overflow:hidden}
+.pox{display:flex;flex-direction:column;align-items:flex-start;gap:24px;overflow-x:auto}
+.pox-row{display:flex;gap:28px;align-items:center}
+.po-below,.po-top,.po-right{display:flex;flex-direction:column;gap:20px}
+.po-b{width:208px}.po-b h4{font-size:13px;border-bottom:2px solid #38383b;padding-bottom:8px;margin-bottom:10px}
+/* меню админки */
+.adm .sb h6{margin:16px 12px 6px;font-size:11px;font-weight:700;color:#77777a}
+.adm .sb .sb-g button{display:flex;justify-content:space-between;align-items:center}
+@media(max-width:760px){.adm .sb .sb-g{display:flex;align-items:center;flex:none}.adm .sb h6{margin:0 6px 0 14px;white-space:nowrap}.adm .sb .sb-g button{gap:6px}}
+/* v21: большие плашки внутри новостей */
+.emb-big{margin:20px 0;max-width:100%}.emb-big>a{display:block;color:inherit}
+.md .emb-big .thd,.md .emb-big .mhd{margin:0}.md .emb-big h1{margin:6px 0;font-size:clamp(22px,3vw,34px)}
+.md .emb-full{margin:20px 0}.md .emb-full .col{gap:16px}
+.md .bracket h4{margin-top:0}
+.md .emb-big{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+.md .emb-full{border:1px solid var(--ln)!important;border-radius:6px!important;background:none!important;padding:18px!important;box-shadow:none!important}
+@media(max-width:760px){.md .emb-full{padding:12px!important}}
+.md .thd .th-reg{display:none!important}
+.pgrid>*,.pbody,.md,.md>*,.emb-big>a,.emb-big .thd,.emb-big .mhd,.emb-big .th-i{min-width:0;max-width:100%}
+@media(max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)!important}
+.md .emb-big .thd{flex-direction:column;align-items:flex-start;padding:16px}
+.md .emb-big .kv{flex-wrap:wrap}.md .emb-big .mh-main{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:8px}
+.md .emb-big .mt-lg img,.md .emb-big .mt-lg>*{max-width:56px;max-height:56px}}
+@media(max-width:760px){.md .emb-big .mt-lg>*{font-size:15px!important;white-space:nowrap}.pm-fl{flex-direction:column!important;align-items:flex-start!important;gap:10px!important}.pm-fl>*{max-width:100%}}
+/* v22: таблица игрока без рамки, только строки с разделителями */
+.pinfo{background:none!important;border:0!important;border-top:1px solid var(--ln)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.pinfo>div{background:none!important;border-radius:0!important;border-bottom:1px solid var(--ln)!important}
+.pinfo::before,.pinfo::after{display:none!important}
+@media(max-width:760px){.mhd .mt-lg>*{white-space:nowrap;font-size:15px!important}}

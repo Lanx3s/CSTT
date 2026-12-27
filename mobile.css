@@ -22,7 +22,7 @@
   .ap-act .btn{flex:1;justify-content:center}
   .ap-hd h1{font-size:20px}
   .thd .th-reg{position:static;margin:12px 0 0;width:100%;justify-content:center}
-  .regbtn{margin:8px 0}
+  .regbtn{margin:0}
   .mc2{grid-template-columns:1fr}.mc2-l{border-right:0;border-bottom:1px solid var(--ln)}
   .mc2-h,.mc2-row{grid-template-columns:1fr 86px 1fr;gap:6px;padding-left:10px;padding-right:10px}
   .mc2-v b{font-size:19px}.mc2-mp b{font-size:10px;letter-spacing:.02em}.mc2-h span{font-size:12px}

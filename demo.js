@@ -158,6 +158,7 @@ export const demoData=()=>{
    tours[0].stickers=JSON.stringify([{i:mk('#8a2be2','S1'),t:'Season 1'},{i:mk('#1e9a42','$'),t:'Prize pool'}]);
    const m0=matches.find(m=>m.a===t0.id||m.b===t0.id);
    if(m0&&sb.length&&mn.length)m0.subst=(m0.a===t0.id?'a':'b')+':'+mn[0].id+'>'+sb[0].id;
+   matches.filter(m=>m.st==='up').forEach((m,i)=>{m.stars=[5,3,4,0,2,0,1][i]||0});
    window.__demoMatch=m0&&m0.id;}
   return {teams:teams.map(x=>({...x})),players,tournaments:tours,matches,news,trophies,pstats,site,titles,tteams,maps};
 };
