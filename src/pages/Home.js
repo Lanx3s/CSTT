@@ -25,37 +25,22 @@ const EventHero=({o})=>{
 
 
 export const Home=()=>{
-  const mt=mainT(),lv=MS.filter(m=>m.st==='live'),up=MS.filter(m=>m.st==='up').sort(byTime),fin=MS.filter(m=>m.st==='fin').sort(byRecent);
+  const lv=MS.filter(m=>m.st==='live'),up=MS.filter(m=>m.st==='up').sort(byTime),fin=MS.filter(m=>m.st==='fin').sort(byRecent),ru=lang==='ru';
   if(!TR.length&&!MS.length&&!TEAMS.length)return html`<div class="bx"><${Empty} text=${t('noData')}/></div>`;
-  const heroMode=SITE.hero||'news',ru=lang==='ru';
-  const feat=heroMode==='news'&&on('s_feat');
-  return html`<div class="home">
-<${Hero}/>
+  const line=m=>html`<a class="ol-m" key=${m.id} href=${'#/match/'+m.id}><i class=${m.st==='live'?'live':''}>${m.st==='live'?'LIVE':m.st==='up'?m.tm||m.d:''}</i><span><${TeamLogo} x=${team(m.a)} s=${14}/>${team(m.a).tag}</span><b>${m.st==='up'?'-':m.s1+':'+m.s2}</b><span><${TeamLogo} x=${team(m.b)} s=${14}/>${team(m.b).tag}</span></a>`;
+  return html`<div class="home ol">
+<aside class="ol-l">
+${on('s_rank')&&html`<${Box} h=${t('rank')} href="#/rankings">${rk.slice(0,10).map(x=>html`<a class="ol-r" key=${x.id} href=${'#/team/'+x.id}><i>${x.rank}.</i><${TeamLogo} x=${x} s=${14}/><span>${x.name}</span><em>${x.pts}</em></a>`)}<//>`}
+${on('s_top')&&PL.length>0&&html`<${Box} h=${t('top')} href="#/players">${topP.slice(0,8).map((p,i)=>html`<a class="ol-r" key=${p.id} href=${'#/player/'+p.id}><i>${i+1}.</i><${Flag} x=${p}/><span>${p.nick}</span><${Rt} v=${p.rt}/></a>`)}<//>`}
+<${HallWidget}/>
+</aside>
+<section class="ol-c">
 <${GrandFinal}/>
-<div class="hm-top">
-${heroMode==='event'&&mt?html`<${EventHero} o=${mt}/>`:feat?html`<${Featured}/>`:null}
-</div>
-${heroMode==='news'&&mt&&html`<${EventHero} o=${mt}/>`}
-${on('s_live')&&lv.length>0&&html`<${Box} h=${t('live')} cls="livebox"><div class="mgrid">${lv.map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div><//>`}
-<div class="hm-a">
-<div class="hm-rank"><${HallWidget}/>
-${on('s_rank')&&html`<${Box} h=${t('rank')} href="#/rankings">${rk.slice(0,10).map(x=>html`<a class="rk1" key=${x.id} href=${'#/team/'+x.id}><span class="mu">${x.rank}</span><${TeamLogo} x=${x} s=${22}/><span class="tn">${x.name}</span><em>${x.pts}</em><i class=${x.ch>0?'up':x.ch<0?'dn':'mu'}>${x.ch>0?'▲'+x.ch:x.ch<0?'▼'+Math.abs(x.ch):'–'}</i></a>`)}<//>`}</div>
-${on('s_news')&&html`<${Box} h=${t('latest')} href="#/news" cls="hm-news">${NEWS.length?NEWS.slice(feat?4:0,feat?12:8).map(n=>html`<${NewsRow} key=${n.id} n=${n}/>`):html`<${Empty} text=${t('noNews')}/>`}<//>`}
-</div>
-<div class="hm-b">
-${on('s_up')&&html`<${UpcomingBox} list=${up}/>`}
-${on('s_res')&&html`<${Box} h=${t('res')} href="#/matches"><div class="mlist two">${fin.slice(0,6).map(m=>html`<${Bm} key=${m.id} m=${m}/>`)}</div>${!fin.length&&html`<${Empty}/>`}<//>`}
-</div>
-<div class="hm-c">
-${on('s_top')&&PL.length>0&&html`<${Box} h=${t('top')} href="#/players">${topP.slice(0,8).map((p,i)=>html`<a class="tp1" key=${p.id} href=${'#/player/'+p.id}><span class="mu">${i+1}</span><${Flag} x=${p}/><b>${p.nick}</b><span class="mu">${pteam(p).tag}</span><${Rt} v=${p.rt}/></a>`)}<//>`}
-${on('s_ann')&&html`<${Box} h=${t('ann')} href="#/tournaments">${TR.filter(o=>o.s!=='fin').slice(0,5).map(o=>html`<a class="ev1" key=${o.id} href=${'#/tournament/'+o.id}><${TourLogo} o=${o} s=${34}/><span><b>${o.n}</b><small>${[o.d,o.pr].filter(Boolean).join(' · ')}</small></span></a>`)}${!TR.some(o=>o.s!=='fin')&&html`<${Empty}/>`}<//>`}
-${on('s_ev')&&html`<${Box} h=${t('tournaments')} href="#/tournaments">${[...TR].sort((a,b)=>({live:0,up:1,fin:2})[a.s]-({live:0,up:1,fin:2})[b.s]).slice(0,5).map(o=>html`<a class="ev1" key=${o.id} href=${'#/tournament/'+o.id}><${TourLogo} o=${o} s=${34}/><span><b>${o.n}</b><small>${o.d}</small></span><em class=${'badge sm '+o.s}>${stLabel(o.s)}</em></a>`)}<//>`}
-${on('s_pop')&&NEWS.length>0&&html`<${Box} h=${t('pop')} href="#/news">${NEWS.slice(0,6).map(n=>html`<${NewsMini} key=${n.id} n=${n}/>`)}<//>`}
-</div>
-<div class="hm-d">
+${on('s_news')&&html`<${Box} h=${t('latest')} href="#/news" cls="ol-news">${NEWS.length?NEWS.slice(0,25).map(n=>html`<a class="ol-n" key=${n.id} href=${'#/news/'+n.id}><i style=${{background:n.c}}></i><span>${L(n.ti)}</span><small>${n.d}</small></a>`):html`<${Empty} text=${t('noNews')}/>`}<//>`}
 <${ForumBox}/>
-<div class="hm-soc"><${Socials} mode="box"/>
-${SITE.ban_img&&html`<a class="adbn" href=${SITE.ban_url||'#'} target=${SITE.ban_url?'_blank':null} rel="noreferrer"><img src=${SITE.ban_img} alt=""/></a>`}
-<${Box} h=${t('ci')}><div class="st"><div><b>${TEAMS.length}</b>${t('teams')}</div><div><b>${PL.length}</b>${t('players')}</div><div><b>${MS.length}</b>${t('matches')}</div><div><b>${TR.length}</b>${t('tournaments')}</div></div><//></div>
-</div>
-</div>`};
+</section>
+<aside class="ol-rt">
+<${Box} h=${ru?'Матчи':'Matches'} href="#/matches">${[...(on('s_live')?lv:[]),...(on('s_up')?up.slice(0,10):[])].map(line)}${!lv.length&&!up.length&&html`<${Empty}/>`}<//>
+${on('s_res')&&html`<${Box} h=${t('res')} href="#/matches">${fin.slice(0,8).map(line)}${!fin.length&&html`<${Empty}/>`}<//>`}
+${on('s_ev')&&html`<${Box} h=${t('tournaments')} href="#/tournaments">${TR.filter(o=>o.s!=='fin').slice(0,6).map(o=>html`<a class="ol-r" key=${o.id} href=${'#/tournament/'+o.id}><${TourLogo} o=${o} s=${16}/><span>${o.n}</span><em>${o.d}</em></a>`)}<//>`}
+</aside></div>`};

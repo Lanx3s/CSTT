@@ -1,0 +1,26 @@
+/* квадратный плотный стиль: прямые углы, без теней */
+:root,:root[data-theme]{--rad:0px}
+*,*::before,*::after{border-radius:0!important;box-shadow:none!important;text-shadow:none!important}
+[class*=spin],[class*=dot],.ap-bz i,input[type=radio]{border-radius:50%!important}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--r);outline-offset:1px}
+
+/* классическая плотная раскладка: узкая страница, три колонки, строки-списки */
+:root,:root[data-theme]{--w:1000px;--fs:12px;--font:Verdana,Tahoma,Geneva,sans-serif}
+.home.ol{display:grid;grid-template-columns:210px minmax(0,1fr) 240px;gap:8px;align-items:start}
+.ol aside,.ol section{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ol .bx{margin:0;padding:0;border:1px solid var(--ln);background:var(--p)}
+.ol-r,.ol-n,.ol-m{display:flex;align-items:center;gap:6px;padding:4px 6px;min-height:24px;font-size:11px}
+.ol-r:nth-child(even),.ol-n:nth-child(even),.ol-m:nth-child(even){background:var(--p2)}
+.ol-r:hover,.ol-n:hover,.ol-m:hover{background:var(--p3)}
+.ol-r i,.ol-m i{font-style:normal;color:var(--mu);min-width:18px}
+.ol-r span,.ol-n span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ol-r em,.ol-n small{font-style:normal;color:var(--mu);white-space:nowrap}
+.ol-n i{width:8px;height:8px;flex:none}
+.ol-m i{min-width:34px}.ol-m i.live{color:var(--r);font-weight:700}
+.ol-m span{flex:1;display:flex;align-items:center;gap:4px;min-width:0}
+.hnav .ni{display:none}
+header.top,footer{background-image:none!important}
+header.top{border-bottom:3px solid var(--r)}
+*{transition:none!important;animation-duration:0s!important}
+[class*=spin],.ap-bz i{animation-duration:1s!important}
+@media(max-width:860px){.home.ol{grid-template-columns:minmax(0,1fr)}.ol-c{order:-1}}

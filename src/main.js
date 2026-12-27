@@ -14,6 +14,7 @@ import './styles/hall.css';
 import './styles/v11.css';
 import './styles/v12.css';
 import './styles/v13.css';
+import './styles/square.css';
 
 const Root=()=>{
   const [s,ss]=useState('load'),[e,se]=useState('');

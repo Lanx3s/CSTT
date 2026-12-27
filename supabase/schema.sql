@@ -329,6 +329,7 @@ begin
     pa:=null; pe:=null; stm:=btrim(coalesce(x->>'steam',''));
     if nk !~ '^[A-Za-z0-9_]{2,20}$' then raise exception 'Никнейм «%»: 2–20 символов, только латиница, цифры и _',nk; end if;
     if public.cstt_bad(nk) then raise exception 'Никнейм «%» содержит недопустимые слова',nk; end if;
+    if coalesce(btrim(x->>'discord'),'') !~* '^([a-z0-9_.]{2,32}|[^@#:]{2,32}#[0-9]{4})$' then raise exception 'Игрок %: укажите корректный ник в Discord',nk; end if;
     if lower(nk)=any(nicks) then raise exception 'Никнейм «%» указан дважды',nk; end if;
     nicks:=nicks||lower(nk);
     if rl !~ '^[A-Za-z ]{2,16}$' then raise exception 'Игрок %: укажите игровую роль',nk; end if;
@@ -350,7 +351,7 @@ begin
       if exists(select 1 from player_steam s join players pp on pp.id=s.player where s.steam=stm and lower(pp.nick)<>lower(nk)) then raise exception 'Игрок %: этот Steam ID уже зарегистрирован на сайте за другим игроком',nk; end if;
     end if;
     if is_sub then subs:=subs+1; else mains:=mains+1; if pe is not null then v_sum:=v_sum+pe; v_cnt:=v_cnt+1; end if; end if;
-    clean:=clean||jsonb_build_object('nick',nk,'photo',img,'role',rl,'cc',pc,'name',pn,'age',pa,'elo',pe,'sub',is_sub,'steam',stm);
+    clean:=clean||jsonb_build_object('nick',nk,'photo',img,'role',rl,'cc',pc,'name',pn,'age',pa,'elo',pe,'sub',is_sub,'steam',stm,'discord',btrim(x->>'discord'));
   end loop;
   if mains<>5 then raise exception 'В основном составе должно быть ровно 5 игроков'; end if;
   if subs>3 then raise exception 'Запасных игроков — не больше 3'; end if;
@@ -1154,6 +1155,7 @@ begin
     pa:=null; pe:=null; stm:=btrim(coalesce(x->>'steam',''));
     if nk !~ '^[A-Za-z0-9_]{2,20}$' then raise exception 'Никнейм «%»: 2–20 символов, только латиница, цифры и _',nk; end if;
     if public.cstt_bad(nk) then raise exception 'Никнейм «%» содержит недопустимые слова',nk; end if;
+    if coalesce(btrim(x->>'discord'),'') !~* '^([a-z0-9_.]{2,32}|[^@#:]{2,32}#[0-9]{4})$' then raise exception 'Игрок %: укажите корректный ник в Discord',nk; end if;
     if lower(nk)=any(nicks) then raise exception 'Никнейм «%» указан дважды',nk; end if;
     nicks:=nicks||lower(nk);
     if rl !~ '^[A-Za-z ]{2,16}$' then raise exception 'Игрок %: укажите игровую роль',nk; end if;
@@ -1175,7 +1177,7 @@ begin
       if exists(select 1 from player_steam s join players pp on pp.id=s.player where s.steam=stm and lower(pp.nick)<>lower(nk)) then raise exception 'Игрок %: этот Steam ID уже зарегистрирован на сайте за другим игроком',nk; end if;
     end if;
     if is_sub then subs:=subs+1; else mains:=mains+1; if pe is not null then v_sum:=v_sum+pe; v_cnt:=v_cnt+1; end if; end if;
-    clean:=clean||jsonb_build_object('nick',nk,'photo',img,'role',rl,'cc',pc,'name',pn,'age',pa,'elo',pe,'sub',is_sub,'steam',stm);
+    clean:=clean||jsonb_build_object('nick',nk,'photo',img,'role',rl,'cc',pc,'name',pn,'age',pa,'elo',pe,'sub',is_sub,'steam',stm,'discord',btrim(x->>'discord'));
   end loop;
   if mains<>need then raise exception 'В основном составе должно быть ровно % игроков',need; end if;
   if subs>maxsub then raise exception 'Запасных игроков — не больше %',maxsub; end if;
@@ -1305,6 +1307,3 @@ grant execute on function public.submit_team_edit(bigint,jsonb),public.review_te
 /* ---------- v19: расположение гранд-финала и матча за 3 место ---------- */
 alter table tournaments add column if not exists gfpos text;
 alter table tournaments add column if not exists p3pos text;
-
-/* v23: панель матча */
-alter table site add column if not exists mhd text;
