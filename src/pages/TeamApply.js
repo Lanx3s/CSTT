@@ -27,7 +27,7 @@ export const TeamApply=()=>{
   const mainsN=a.players.filter(p=>!p.sub).length,subs=a.players.map((p,i)=>[p,i]).filter(([p])=>p.sub);
   const avg=()=>{const v=a.players.filter(p=>!p.sub&&p.elo).map(p=>+p.elo);if(v.length)setF('elo',String(Math.round(v.reduce((s,x)=>s+x,0)/v.length)))};
   const MN=NMAIN[a.mode]||5,SM=NSUB[a.mode]!=null?NSUB[a.mode]:LIM.subs;
-  const setMode=m=>{if(m===a.mode)return;if(a.players.some(p=>p.nick||p.steam)&&!confirm('Состав будет очищен. Сменить формат?'))return;sa(x=>({...emptyApp(m),name:x.name,tag:x.tag,cc:x.cc,coach:x.coach,logo:x.logo,col:x.col,col2:x.col2,about:x.about}))};
+  const setMode=m=>{if(m===a.mode)return;if(a.players.some(p=>p.nick||p.steam||p.discord)&&!confirm('Состав будет очищен. Сменить формат?'))return;sa(x=>({...emptyApp(m),name:x.name,tag:x.tag,cc:x.cc,coach:x.coach,logo:x.logo,col:x.col,col2:x.col2,about:x.about}))};
   const addSub=()=>sa(x=>x.players.filter(p=>p.sub).length>=SM?x:{...x,players:[...x.players,emptyPlayer(true)]});
   const delSub=i=>sa(x=>({...x,players:x.players.filter((_,j)=>j!==i)}));
   const send=async()=>{
@@ -60,8 +60,8 @@ ${mine.length>0&&html`<${Mine} list=${mine}/>`}</div>`;
 <${Cc} v=${a.cc} set=${v=>setF('cc',v)} err=${show('cc')} onBlur=${tc('cc')}/>
 <${Field} l="Тренер" err=${show('coach')} hint="Формат: Имя «Ник» Фамилия"><input maxLength="60" value=${a.coach} onInput=${e=>setF('coach',e.target.value)} onBlur=${tc('coach')} placeholder="Ivan «Coach» Petrov"/><//>
 <${Field} l="AVG ELO основного состава" req=${!(mainsN===MN&&a.players.every(p=>p.sub||p.elo))} err=${show('elo')} hint=${MN===2?'Среднее FACEIT ELO дуэта':'Среднее FACEIT ELO пятёрки'}><input inputMode="numeric" maxLength="4" value=${a.elo} onInput=${e=>setF('elo',e.target.value.replace(/\D/g,''))} onBlur=${tc('elo')} placeholder="2500"/><button type="button" class="ap-lk ap-calc" onClick=${avg}>Посчитать по ELO игроков</button><//>
-<div class="ap-cols"><${Field} l="Основной цвет" err=${show('col')} hint="Необязательно"><span class="ap-col"><input type="color" value=${a.col||'#d4141c'} onInput=${e=>setF('col',e.target.value)}/><code>${a.col||'не задан'}</code>${a.col&&html`<button type="button" class="ap-lk d" onClick=${()=>setF('col','')}>сбросить</button>`}</span><//>
-<${Field} l="Дополнительный цвет" err=${show('col2')} hint="Необязательно"><span class="ap-col"><input type="color" value=${a.col2||'#ffffff'} onInput=${e=>setF('col2',e.target.value)}/><code>${a.col2||'не задан'}</code>${a.col2&&html`<button type="button" class="ap-lk d" onClick=${()=>setF('col2','')}>сбросить</button>`}</span><//></div>
+<div class="ap-cols"><${Field} l="Основной цвет" req err=${show('col')} hint="Нажмите на квадрат и выберите"><span class="ap-col"><input type="color" value=${a.col||'#808080'} onInput=${e=>setF('col',e.target.value)}/><code>${a.col||'не выбран'}</code>${a.col&&html`<button type="button" class="ap-lk d" onClick=${()=>setF('col','')}>сбросить</button>`}</span><//>
+<${Field} l="Дополнительный цвет" req err=${show('col2')} hint="Нажмите на квадрат и выберите"><span class="ap-col"><input type="color" value=${a.col2||'#808080'} onInput=${e=>setF('col2',e.target.value)}/><code>${a.col2||'не выбран'}</code>${a.col2&&html`<button type="button" class="ap-lk d" onClick=${()=>setF('col2','')}>сбросить</button>`}</span><//></div>
 <div class="ap-logo"><${ImgPick} label="Логотип команды" req value=${a.logo} onChange=${v=>setF('logo',v)} onBusy=${busy} err=${show('logo')} name=${(a.tag||'team')+'-logo'} mb=${LIM.logoMB} hint=${'PNG или WebP БЕЗ ФОНА (прозрачный), от '+LIM.minPx+'×'+LIM.minPx+' px. Загружается без потери качества. Без политики, религии, 18+ и оскорблений.'}/></div>
 <${Field} l=${'Описание команды'} err=${show('about')} cls="wide" hint=${a.about.length+' / '+LIM.about+' · без контактов, ссылок и личных данных'}><textarea rows="4" maxLength=${LIM.about} value=${a.about} onInput=${e=>setF('about',e.target.value)} onBlur=${tc('about')}></textarea><//>
 </div><//>
@@ -69,7 +69,7 @@ ${mine.length>0&&html`<${Mine} list=${mine}/>`}</div>`;
 <${Box} h=${'Запасные игроки · '+subs.length+' из '+SM} right=${subs.length<SM&&html`<button type="button" class="b g ap-add" onClick=${addSub}>+ Добавить запасного</button>`}>${subs.length?html`<div class="ap-pl">${subs.map(([p,i],n)=>html`<${PRow} key=${i} i=${i} p=${p} setP=${setP} show=${show} tc=${tc} busy=${busy} n=${'З'+(n+1)} del=${()=>delSub(i)}/>`)}</div>`:html`<div class="in mu">Необязательно. Можно добавить до ${LIM.subs} запасных — поля те же, что у основного состава.</div>`}<//>
 <${Box} h="Подтверждение"><div class="in ap-ck">
 <label><input type="checkbox" checked=${ok1} onChange=${e=>s1(e.target.checked)}/> Логотип и фотографии не содержат политического, религиозного, расистского, порнографического и иного запрещённого контента.</label>
-<label><input type="checkbox" checked=${ok2} onChange=${e=>s2(e.target.checked)}/> В анкете нет личной информации игроков, кроме имени, фамилии и возраста. Я согласен(на) на проверку заявки администратором.</label>
+<label><input type="checkbox" checked=${ok2} onChange=${e=>s2(e.target.checked)}/> В анкете нет личной информации игроков, кроме имени, фамилии, возраста и Discord никнейма. Я согласен(на) на проверку заявки администратором.</label>
 ${err&&html`<div class="ap-fail" role="alert">${err}</div>`}
 <div class="ap-act"><button type="button" class="btn" disabled=${bz||pend>0} onClick=${send}>${bz?'Отправка…':pend>0?'Загрузка картинок…':'Отправить заявку'}</button><a class="btn gh" href="#/">Отмена</a></div></div><//>
 ${mine.length>0&&html`<${Mine} list=${mine}/>`}</div>`};
@@ -79,11 +79,11 @@ const PRow=({i,p,setP,show,tc,busy,n,del})=>{const k='p'+i+'.';
 <${ImgPick} compact round label="Фото (необязательно)" value=${p.photo} onChange=${v=>setP(i,'photo',v)} onBusy=${busy} err=${show(k+'photo')} name=${(p.nick||'player')+'-photo'}/>
 <div class="ap-pf">
 <${Field} l="Никнейм" req err=${show(k+'nick')} hint="Латиница, цифры, _"><input maxLength="20" value=${p.nick} onInput=${e=>setP(i,'nick',e.target.value.replace(/[^A-Za-z0-9_]/g,''))} onBlur=${tc(k+'nick')} placeholder="nickname"/><//>
+<${Field} l="Discord никнейм" req err=${show(k+'discord')} hint="Виден только администраторам"><input maxLength="33" value=${p.discord} onInput=${e=>setP(i,'discord',e.target.value.toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_.]/g,''))} onBlur=${tc(k+'discord')} placeholder="username" autoCapitalize="none" spellCheck="false"/><//>
 <${Field} l="Игровая роль" req err=${show(k+'role')}><select value=${p.role} onChange=${e=>setP(i,'role',e.target.value)} onBlur=${tc(k+'role')}><option value="">—</option>${ROLES.map(r=>html`<option key=${r} value=${r}>${r}</option>`)}</select><//>
 <${Cc} v=${p.cc} set=${v=>setP(i,'cc',v)} err=${show(k+'cc')} onBlur=${tc(k+'cc')} hint=""/>
 <${Field} l="Имя и фамилия" err=${show(k+'name')}><input maxLength="39" value=${p.name} onInput=${e=>setP(i,'name',e.target.value)} onBlur=${tc(k+'name')} placeholder="Необязательно"/><//>
 <${Field} l="Возраст" err=${show(k+'age')}><input inputMode="numeric" maxLength="2" value=${p.age} onInput=${e=>setP(i,'age',e.target.value.replace(/\D/g,''))} onBlur=${tc(k+'age')} placeholder="Необязательно"/><//>
-<${Field} l="Ник в Discord" req cls="wide" err=${show(k+'discord')} hint="Не публикуется на сайте — виден только администраторам."><input maxLength="38" value=${p.discord||''} onInput=${e=>setP(i,'discord',e.target.value)} onBlur=${tc(k+'discord')} placeholder="username"/><//>
 <${Field} l="STEAM ID (необязательно)" cls="wide" err=${show(k+'steam')} hint=${html`Необязательно: можно добавить позже. Нужен для игровых трансляций и безопасности честной игры. Не публикуется на сайте — виден только администраторам. Где найти: <a class="ap-lk" href="https://steamid.io" target="_blank" rel="noopener noreferrer">steamid.io</a>`}><input maxLength="120" value=${p.steam} onInput=${e=>setP(i,'steam',e.target.value.trim())} onBlur=${tc(k+'steam')} placeholder="76561198000000000"/><//>
 <${Field} l="FACEIT ELO" err=${show(k+'elo')}><input inputMode="numeric" maxLength="4" value=${p.elo} onInput=${e=>setP(i,'elo',e.target.value.replace(/\D/g,''))} onBlur=${tc(k+'elo')} placeholder="Необязательно"/><//>
 </div></div>`};

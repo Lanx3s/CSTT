@@ -31,11 +31,11 @@ export const V={
   coach:v=>{v=String(v||'').trim();if(!v)return '';if(v.length>60||!/^[A-Za-zА-Яа-яЁё'’.-]+ [«"“]?[A-Za-z0-9_]+[»"”]? [A-Za-zА-Яа-яЁё'’.-]+$/.test(v)||isBad(v))return 'Тренер: формат Имя «Ник» Фамилия';return ''},
   about:v=>{v=String(v||'').trim();if(!v)return '';if(v.length>LIM.about)return 'Описание — не больше '+LIM.about+' символов';if(isBad(v))return 'Описание содержит недопустимые слова';if(hasPii(v))return 'В описании нельзя указывать почту, телефоны, ссылки и личные контакты';return ''},
   color:v=>{v=String(v||'').trim();return !v||/^#[0-9A-Fa-f]{6}$/.test(v)?'':'Цвет: формат #RRGGBB'},
+  discord:v=>{v=String(v||'').trim();if(!v)return 'Укажите Discord никнейм';return /^(?!.*\.\.)[a-z0-9_.]{2,32}$/.test(v)?'':'Discord: 2–32 символа — латиница, цифры, _ и точка (не две подряд)'},
   elo:(v,req)=>{v=String(v==null?'':v).trim();if(!v)return req?'Укажите AVG ELO основного состава':'';if(!/^\d{3,4}$/.test(v)||+v<100||+v>6000)return 'ELO — число от 100 до 6000';return ''},
   nick:v=>{v=String(v||'').trim();if(!/^[A-Za-z0-9_]{2,20}$/.test(v))return 'Ник: 2–20 символов, только латиница, цифры и _';if(isBad(v))return 'Ник содержит недопустимые слова';return ''},
   role:v=>/^[A-Za-z ]{2,16}$/.test(String(v||'').trim())?'':'Выберите игровую роль',
   pname:v=>{v=String(v||'').trim();if(!v)return '';if(!/^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё '’.-]{0,38}$/.test(v)||isBad(v))return 'Имя и фамилия — только буквы (без цифр и контактов)';return ''},
-  discord:v=>{v=String(v||'').trim().replace(/^@/,'');if(!v)return 'Укажите ник в Discord';return /^([a-z0-9_.]{2,32}|[^@#:]{2,32}#\d{4})$/i.test(v)?'':'Ник Discord: 2–32 символа (латиница, цифры, _ и точка)'},
   steam:v=>!String(v||'').trim()||toSteam64(v)?'':'Steam ID указан неверно: SteamID64 (17 цифр, начинается с 7656119…), STEAM_0:1:… или ссылку steamcommunity.com/profiles/…',
   age:v=>{v=String(v==null?'':v).trim();if(!v)return '';return /^\d{1,2}$/.test(v)&&+v>=10&&+v<=60?'':'Возраст — от 10 до 60'},
 };
@@ -92,25 +92,26 @@ export const removeBg=file=>new Promise(res=>{
   im.src=u});
 
 /* ---- вся заявка ---- */
-export const emptyPlayer=sub=>({nick:'',role:'',cc:'',name:'',age:'',elo:'',discord:'',steam:'',photo:null,sub:!!sub});
+export const emptyPlayer=sub=>({nick:'',discord:'',role:'',cc:'',name:'',age:'',elo:'',steam:'',photo:null,sub:!!sub});
 export const NMAIN={'5x5':5,'2x2':2},NSUB={'5x5':LIM.subs,'2x2':1};
 export const emptyApp=(mode='5x5')=>({mode,name:'',tag:'',cc:'',coach:'',logo:null,col:'',col2:'',elo:'',about:'',players:Array.from({length:NMAIN[mode]},()=>emptyPlayer(false))});
 /* возвращает {поле: ошибка}; пустой объект — всё в порядке */
 export const validateApp=a=>{
   const E={},set=(k,m)=>{if(m)E[k]=m};
   set('name',V.name(a.name));set('tag',V.tag(a.tag));set('cc',V.cc(a.cc));set('coach',V.coach(a.coach));set('about',V.about(a.about));
-  set('col',V.color(a.col));set('col2',V.color(a.col2));
+  set('col',a.col?V.color(a.col):'Выберите основной цвет');set('col2',a.col2?V.color(a.col2):'Выберите дополнительный цвет');
   const mains=a.players.filter(p=>!p.sub),all5=mains.length===(NMAIN[a.mode]||5)&&mains.every(p=>String(p.elo||'').trim());
   set('elo',V.elo(a.elo,!all5));
   if(!a.logo)E.logo='Загрузите логотип команды';
-  const seen=new Set(),seenS=new Set();
+  const seen=new Set(),seenS=new Set(),seenD=new Set();
   a.players.forEach((p,i)=>{const k='p'+i+'.',m=(f,e)=>{if(e)E[k+f]=e};
     m('nick',V.nick(p.nick));m('role',V.role(p.role));m('cc',V.cc(p.cc));m('name',V.pname(p.name));m('age',V.age(p.age));m('elo',V.elo(p.elo,false));
     m('steam',V.steam(p.steam));m('discord',V.discord(p.discord));
+    const dc=String(p.discord||'').trim();if(dc){if(seenD.has(dc))E[k+'discord']='Этот Discord уже указан у другого игрока';seenD.add(dc)}
     const n=String(p.nick||'').trim().toLowerCase();if(n){if(seen.has(n))E[k+'nick']='Этот ник уже указан';seen.add(n)}
     const s64=toSteam64(p.steam);if(s64){if(seenS.has(s64))E[k+'steam']='Этот Steam ID уже указан у другого игрока';seenS.add(s64)}});
   const ms=NSUB[a.mode]!=null?NSUB[a.mode]:LIM.subs;if(a.players.filter(p=>p.sub).length>ms)E.players='Запасных — не больше '+ms;
   return E};
 /* данные для отправки в базу */
 export const toPayload=(a,key)=>({key,mode:a.mode==='2x2'?'2x2':'5x5',name:a.name.trim(),tag:a.tag.trim().toUpperCase(),cc:(a.cc||'').trim().toUpperCase()||'EU',coach:(a.coach||'').trim(),logo:a.logo,col:a.col||'',col2:a.col2||'',elo:String(a.elo||'').trim(),about:(a.about||'').trim(),
-  players:a.players.map(p=>({nick:p.nick.trim(),role:p.role.trim(),cc:(p.cc||'').trim().toUpperCase()||'EU',name:(p.name||'').trim(),age:String(p.age||'').trim(),elo:String(p.elo||'').trim(),steam:toSteam64(p.steam),discord:String(p.discord||'').trim().replace(/^@/,''),photo:p.photo,sub:!!p.sub}))});
+  players:a.players.map(p=>({nick:p.nick.trim(),discord:(p.discord||'').trim(),role:p.role.trim(),cc:(p.cc||'').trim().toUpperCase()||'EU',name:(p.name||'').trim(),age:String(p.age||'').trim(),elo:String(p.elo||'').trim(),steam:toSteam64(p.steam),photo:p.photo,sub:!!p.sub}))});
