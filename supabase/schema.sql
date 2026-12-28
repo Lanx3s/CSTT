@@ -1628,3 +1628,55 @@ end $$;
 -- v33: плашка «Главный турнир»
 alter table site add column if not exists s_main text;
 alter table site add column if not exists s_mainlbl text;
+
+-- v34: «Моя команда» (полное изменение) и технические работы
+alter table site add column if not exists s_maint text;
+alter table site add column if not exists s_maint_text text;
+create or replace function public.submit_team_edit(p_team bigint,p jsonb) returns void language plpgsql security definer set search_path=public as $$
+declare x jsonb;
+begin
+  if p ? 'name' then
+    if char_length(btrim(p->>'name')) not between 2 and 32 or public.cstt_bad(p->>'name') then raise exception 'Недопустимое название'; end if;
+    if coalesce(p->>'tag','') !~ '^[A-Za-z0-9_]{1,5}$' or public.cstt_bad(p->>'tag') then raise exception 'Тег: 1-5 латинских букв или цифр'; end if;
+    if exists(select 1 from teams where id<>p_team and (lower(name)=lower(btrim(p->>'name')) or upper(tag)=upper(p->>'tag'))) then raise exception 'Название или тег уже заняты'; end if;
+    if octet_length(p::text)>6000000 then raise exception 'Картинки слишком большие'; end if;
+  end if;
+  if not exists(select 1 from team_apps where uid=auth.uid() and team_id=p_team and status='approved') then raise exception 'Нет прав на эту команду'; end if;
+  if exists(select 1 from team_edits where team=p_team and status='pending') then raise exception 'Запрос уже на рассмотрении'; end if;
+  if jsonb_array_length(coalesce(p->'players','[]')) not between 1 and 15 then raise exception 'В составе должно быть от 1 до 15 игроков'; end if;
+  for x in select * from jsonb_array_elements(p->'players') loop
+    if coalesce(x->>'nick','') !~ '^[A-Za-z0-9_]{2,20}$' or public.cstt_bad(x->>'nick') then raise exception 'Недопустимый ник: %',x->>'nick'; end if;
+  end loop;
+  if public.cstt_bad(coalesce(p->>'about','')||' '||coalesce(p->>'coach','')) or public.cstt_pii(coalesce(p->>'about','')) then raise exception 'Описание или тренер содержат недопустимые данные'; end if;
+  insert into team_edits(uid,team,data) values(auth.uid(),p_team,p);
+end $$;
+create or replace function public.review_team_edit(p_id bigint,p_ok boolean,p_reason text) returns void language plpgsql security definer set search_path=public as $$
+declare e team_edits; x jsonb; keep bigint[]:='{}'; pid bigint;
+begin
+  if not public.is_admin() then raise exception 'Только администратор'; end if;
+  select * into e from team_edits where id=p_id and status='pending' for update;
+  if not found then raise exception 'Запрос уже обработан'; end if;
+  if p_ok then
+    for x in select * from jsonb_array_elements(e.data->'players') loop
+      pid:=nullif(x->>'id','')::bigint;
+      if pid is not null then
+        update players set nick=x->>'nick',role=nullif(x->>'role',''),sub=(x->>'sub')::boolean::int where id=pid and team=e.team;
+      else
+        insert into players(nick,team,role,sub) values(x->>'nick',e.team,nullif(x->>'role',''),(x->>'sub')::boolean::int) returning id into pid;
+      end if;
+      keep:=keep||pid;
+    end loop;
+    if e.data ? 'name' then
+      for x in select * from jsonb_array_elements(e.data->'players') loop
+        select id into pid from players where team=e.team and lower(nick)=lower(x->>'nick') limit 1;
+        update players set name=nullif(x->>'name',''),cc=nullif(upper(x->>'cc'),''),age=nullif(x->>'age','')::int,elo=nullif(x->>'elo','')::int,photo=nullif(x->>'photo','') where id=pid;
+        if coalesce(x->>'steam','')<>'' then insert into player_steam(player,steam) values(pid,x->>'steam') on conflict(player) do update set steam=excluded.steam; end if;
+      end loop;
+      update teams set name=btrim(e.data->>'name'),tag=upper(e.data->>'tag'),cc=upper(e.data->>'cc'),logo=nullif(e.data->>'logo',''),col=nullif(e.data->>'col',''),col2=nullif(e.data->>'col2','') where id=e.team;
+      update team_apps set name=btrim(e.data->>'name'),tag=upper(e.data->>'tag'),players=e.data->'players',contact=jsonb_build_object('tg',e.data->>'tg','discord',e.data->>'ds') where team_id=e.team and status='approved';
+    end if;
+    update players set team=null where team=e.team and not (id=any(keep));
+    update teams set coach=nullif(e.data->>'coach',''),about=nullif(e.data->>'about','') where id=e.team;
+  end if;
+  update team_edits set status=case when p_ok then 'approved' else 'rejected' end,reason=p_reason where id=p_id;
+end $$;
