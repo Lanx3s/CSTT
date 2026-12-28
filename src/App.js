@@ -51,7 +51,7 @@ const NI={
 const NavIc=({k})=>NI[k]?html`<svg class="ni" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d=${NI[k]}/></svg>`:null;
 
 import {Inbox,MailBell} from './pages/Inbox.js';
-import {MyTeam,useMyTeam} from './pages/MyTeam.js';
+import {MyTeam} from './pages/MyTeam.js';
 import {Maintenance} from './pages/Maintenance.js';
 const parse=()=>location.hash.replace(/^#\/?/,'').split('/');
 const ROUTES={'':Home,news:News,matches:Matches,match:Match,tournaments:Tours,tournament:Tour,rankings:Rank,teams:Teams,team:Team,players:Players,player:Player,stats:Stats,search:Search,forum:Forum,apply:TeamApply,organizer:OrgApply,pcard:PlayerStats,reset:Reset,support:Support,tourreg:TourReg,login:Login,profile:Profile,user:User,users:Users,hall:Hall,inbox:Inbox,myteam:MyTeam};
@@ -77,7 +77,7 @@ export const App=()=>{
   /* страница идущего матча сама перечитывает его раз в 15 секунд (счёт, карты, статус) */
   const mid=r[0]==='match'?+r[1]:0,mlive=mid&&(()=>{const m=matchById(mid);return !!m&&m.st!=='fin'&&(m.st==='live'||m.ai>0)})();
   useEffect(()=>{if(!mlive)return;let on=true;const i=setInterval(async()=>{if(document.hidden)return;if(await refreshMatch(mid)&&on)f(x=>x+1)},15000);return()=>{on=false;clearInterval(i)}},[mid,mlive]);
-  const myA=useAuth(),myT=useMyTeam(myA);
+  const myA=useAuth();
   const setL=v=>{setLang(v);f(x=>x+1)};
   if(r[0]==='admin')return html`<${Admin}/>`;
   if(r[0]==='org'&&!(SITE.s_maint==='on'&&!myA.admin))return html`<${OrgCabinet}/>`;
@@ -90,7 +90,7 @@ export const App=()=>{
 <header class=${'top'+(menu?' open':'')}><div class="wrap hin"><a class="logo" href="#/"><span class="lg-o"><img src=${SITE.logo||LOGO} alt=""/></span><b>${SITE.nm||'CSTT'}</b></a>
 <button type="button" class="burger" aria-label="Menu" aria-expanded=${menu} onClick=${()=>setMenu(v=>!v)}><i></i><i></i><i></i></button>
 <${SearchBox}/>
-<nav class="hnav">${NAV.filter(([k])=>!hide.includes(k)).map(([k,h],i)=>html`<a key=${k} style=${{'--i':i}} href=${'#/'+h} class=${act(h)?'on':''}><${NavIc} k=${k}/><span>${t(k)}</span></a>`)}${myT&&html`<a href="#/myteam" class=${r[0]==='myteam'?'on':''}><${NavIc} k="teams"/><span>Моя команда</span></a>`}</nav>
+<nav class="hnav">${NAV.filter(([k])=>!hide.includes(k)).map(([k,h],i)=>html`<a key=${k} style=${{'--i':i}} href=${'#/'+h} class=${act(h)?'on':''}><${NavIc} k=${k}/><span>${t(k)}</span></a>`)}<a href="#/myteam" class=${r[0]==='myteam'?'on':''}><${NavIc} k="teams"/><span>Моя команда</span></a></nav>
 <div class="tools">
 <a class="rs" href="#/search" title=${t('search')} aria-label=${t('search')}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></a>
 <a class=${'sup-ic'+(supN>0?' has':'')} href=${au.admin?'#/admin/support':'#/support'} title=${ru?'Поддержка':'Support'} aria-label=${ru?'Поддержка':'Support'}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.2" fill="currentColor"/><circle cx="12" cy="11" r="1.2" fill="currentColor"/><circle cx="16" cy="11" r="1.2" fill="currentColor"/></svg>${supN>0&&html`<b>${supN>9?'9+':supN}</b>`}</a>

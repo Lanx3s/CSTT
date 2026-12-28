@@ -5,8 +5,9 @@ import {sb} from '../lib/supabase.js';
 import {useAuth} from '../lib/auth.js';
 import {ROLES} from '../lib/validate.js';
 
-export const useMyTeam=au=>{const [a,sa]=useState(null),uid=au.user&&au.user.id;
-  useEffect(()=>{if(!sb||!uid)return sa(null);sb.from('team_apps').select('*').eq('uid',uid).eq('status','approved').not('team_id','is',null).order('id',{ascending:false}).limit(1).then(r=>sa((r.data||[])[0]||null))},[uid]);
+/* a: undefined — ещё грузим, null — одобренной команды нет */
+export const useMyTeam=au=>{const [a,sa]=useState(undefined),uid=au.user&&au.user.id;
+  useEffect(()=>{if(!sb||!uid)return sa(null);sa(undefined);sb.from('team_apps').select('*').eq('uid',uid).order('id',{ascending:false}).then(r=>{const l=r.data||[],ok=l.find(x=>x.status==='approved'&&x.team_id!=null);sa(ok||null)})},[uid]);
   return a};
 
 /* картинка с компьютера -> уменьшенный PNG (прозрачность сохраняется) */
@@ -22,7 +23,10 @@ export const MyTeam=()=>{const au=useAuth(),a=useMyTeam(au),[d,sd]=useState(null
     sl((q.data||[])[0]||null);
     sd({name:T.name||'',tag:T.tag||'',cc:T.cc||'',logo:T.logo||'',col:T.col||'',col2:T.col2||'',coach:T.coach||'',about:T.about||'',tg:c.tg||'',ds:c.discord||'',comment:'',
       players:p.data.map(x=>{const o=old(x.nick);return {id:x.id,nick:x.nick||'',name:x.name||'',cc:x.cc||'',age:x.age??'',elo:x.elo??'',role:x.role||'',sub:!!x.sub,photo:x.photo||'',discord:o.discord||'',steam:o.steam||''}})})})()},[a&&a.id]);
-  if(!au.user||!a)return html`<p class="mu">Эта страница доступна капитану одобренной команды.</p>`;
+  if(!au.ready||(au.user&&a===undefined))return html`<p class="mu">Загрузка…</p>`;
+  if(!au.user||!a)return html`<div class="my"><h1>Моя команда</h1><section><h3>У вас пока нет команды</h3>
+<p class="mu">Зарегистрируйте команду. После одобрения администратором здесь появятся вся информация и изменение состава.</p>
+<a class="btn" href="#/apply">Зарегистрировать команду</a>${!au.user&&html`<p><a href="#/login">Уже есть команда? Войдите в аккаунт</a></p>`}</section></div>`;
   if(!d)return html`<p class="mu">${msg||'Загрузка…'}</p>`;
   const set=k=>v=>sd(x=>({...x,[k]:v})),setP=(i,k)=>v=>sd(x=>({...x,players:x.players.map((p,j)=>j===i?{...p,[k]:v}:p)})),wait=last&&last.status==='pending';
   const send=async()=>{sb_(true);sm('');const r=await sb.rpc('submit_team_edit',{p_team:a.team_id,p:d});sb_(false);if(r.error)return sm(r.error.message);sl({status:'pending'});sm('Отправлено на проверку администратору')};
