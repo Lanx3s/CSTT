@@ -125,10 +125,13 @@ export const load=d=>{
   applyTheme(SITE)};
 
 /* состав команды на матч: основной состав, где отмеченные игроки заменены запасными (по умолчанию — основной состав). У заменяющего есть поле subOf — кого он заменил */
+/* стартовый состав: лучшие из основы, при нехватке добираем запасными */
+export const baseFive=(mains,subs,mode)=>[...[...mains].sort((a,b)=>(+b.rt||0)-(+a.rt||0)),...subs].slice(0,mode==='2x2'?2:5);
 export const rosterFor=(m,side)=>{
   const T=team(side==='a'?m.a:m.b);if(T.tbd)return [];
   const sub=(m.subst&&m.subst[side])||{};
-  return [...T.pl].sort((a,b)=>b.rt-a.rt).slice(0,7).map(p=>{const s=sub[p.id]?T.subs.find(x=>x.id===sub[p.id]):null;return s?{...s,subOf:p}:p})};
+  const base=baseFive(T.pl,T.subs,T.mode),all=[...T.pl,...T.subs];
+  return base.map(p=>{const s=sub[p.id]?all.find(x=>x.id===sub[p.id]&&!base.includes(x)):null;return s?{...s,subOf:p}:p})};
 
 export const mainT=()=>TR.find(o=>o.s==='live')||TR.find(o=>o.s==='up')||TR[0];
 

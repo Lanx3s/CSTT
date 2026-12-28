@@ -28,7 +28,7 @@ export const X={
   /* поиск и профиль */
   searchPh:['Команды, игроки, турниры, новости…','Teams, players, events, news…'],
   since:['с','since'],winsNeeded:['побед — и команда проходит','wins to qualify'],lossesOut:['поражений — и команда выбывает','losses to be eliminated'],toQual:['на проход','to qualify'],toOut:['на вылет','elimination'],radarT:['Профиль игрока','Player profile'],cmpT:['Сравнение команд','Team comparison'],chance:['шансы по рейтингу (условно)','chance by ranking (estimate)'],winStreak:['Серия побед','Win streak'],loseStreak:['Серия поражений','Losing streak'],skills:['Сравнение с игроками','Compared to players'],mapWin:['Побед на картах','Map win %'],rankC:['Рейтинг CSTT','CSTT ranking'],weeksTop:['Недель в топе','Weeks in top'],avgAge:['Средний возраст','Average age'],avgRt:['Средний рейтинг','Average rating'],ageL:['Возраст','Age'],inTeamSince:['В команде с','In team since'],bestMatch:['Лучший матч','Best match'],avgShort:['среднее','avg'],fav:['В избранное','Add to favorites'],unfav:['Убрать из избранного','Remove from favorites'],myTeams:['Мои команды','My teams'],favOnly:['★ Избранное','★ Favorites'],score:['Счёт','Score']};
-export let lang='ru';try{lang=localStorage.lang||'ru'}catch(e){}
+export let lang='ru';
 export const setLang=v=>{lang=v;try{localStorage.lang=v}catch(e){}document.documentElement.lang=v};
 export const t=k=>X[k]?X[k][lang==='ru'?0:1]:k;
 export const L=a=>a?a[lang==='ru'?0:1]:'';

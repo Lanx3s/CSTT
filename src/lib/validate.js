@@ -19,7 +19,7 @@ export const toSteam64=x=>{x=String(x||'').trim();let m;
   if((m=x.match(/steamcommunity\.com\/profiles\/(7656119\d{10})/i)))return m[1];
   return ''};
 export const ROLES=['IGL','AWPer','Entry','Support','Lurker','Rifler','Anchor'];
-export const LIM={logoMB:5,photoMB:5,minPx:200,maxPx:6000,types:['image/png','image/webp'],about:600,subs:3};
+export const LIM={logoMB:5,photoMB:5,minPx:200,maxPx:6000,types:['image/png','image/webp'],about:600,subs:7};
 
 const RU=(ru,en)=>ru; /* сообщения на русском; сайт двуязычный, но форма заявок — для СНГ-комьюнити */
 
@@ -93,7 +93,7 @@ export const removeBg=file=>new Promise(res=>{
 
 /* ---- вся заявка ---- */
 export const emptyPlayer=sub=>({nick:'',discord:'',role:'',cc:'',name:'',age:'',elo:'',steam:'',photo:null,sub:!!sub});
-export const NMAIN={'5x5':5,'2x2':2},NSUB={'5x5':LIM.subs,'2x2':1};
+export const NMAIN={'5x5':5,'2x2':2},NSUB={'5x5':LIM.subs,'2x2':3};
 export const emptyApp=(mode='5x5')=>({mode,name:'',tag:'',cc:'',coach:'',logo:null,col:'',col2:'',elo:'',about:'',players:Array.from({length:NMAIN[mode]},()=>emptyPlayer(false))});
 /* возвращает {поле: ошибка}; пустой объект — всё в порядке */
 export const validateApp=a=>{

@@ -5,7 +5,7 @@ import {useState,useRef} from 'react';
 import {html} from '../lib/html.js';
 import {sb} from '../lib/supabase.js';
 import {uploadImage} from '../lib/auth.js';
-import {parseMaps,mapsToText,parseVeto,vetoToText,parsePool,parseServers,serversToText,parseKv,parseSubst,substToText,parseStk,stkToText} from '../lib/data.js';
+import {parseMaps,mapsToText,parseVeto,vetoToText,parsePool,parseServers,serversToText,parseKv,parseSubst,substToText,baseFive,parseStk,stkToText} from '../lib/data.js';
 import {StickerEditor} from '../components/Stickers.js';
 import {Md} from '../components/Md.js';
 
@@ -182,8 +182,8 @@ export const SubEd=({v,set,D,row})=>{
     if(sub)o[k][main]=+sub;else delete o[k][main];set(substToText(o))};
   if(!sides.length)return html`<p class="hint">Сначала выберите команды матча — затем здесь появятся составы.</p>`;
   return html`<div class="sube">${sides.map(([k,id])=>{
-    const tm=T(id),mains=P.filter(p=>p.team==id&&!+p.sub).sort((x,y)=>(+y.rt||0)-(+x.rt||0)).slice(0,7),subs=P.filter(p=>p.team==id&&+p.sub),n=mains.filter(p=>cur[k][p.id]).length;
+    const tm=T(id),mains=P.filter(p=>p.team==id&&!+p.sub),all=P.filter(p=>p.team==id),base=baseFive(mains,all.filter(p=>+p.sub),tm&&tm.mode),subs=all.filter(p=>!base.includes(p)),n=base.filter(p=>cur[k][p.id]).length;
     return html`<div class="sube-t" key=${k}><h5>${tm?tm.name:'#'+id}${n>0&&html` <em>замен: ${n}</em>`}</h5>
-${!subs.length&&html`<p class="hint">У команды нет запасных. Добавьте их во вкладке «Составы команд» или в профиле игрока (поле «Состав в команде»).</p>`}
-${mains.map(p=>html`<div class=${'sube-r'+(cur[k][p.id]?' on':'')} key=${p.id}><b>${p.nick}</b><span>→</span><select value=${cur[k][p.id]||''} onChange=${e=>change(k,p.id,e.target.value)}><option value="">${p.nick} · основной состав</option>${subs.map(sp=>html`<option key=${sp.id} value=${sp.id}>Замена: ${sp.nick}</option>`)}</select></div>`)}
-${!mains.length&&html`<p class="hint">У команды нет игроков основного состава.</p>`}</div>`})}</div>`};
+${!subs.length&&html`<p class="hint">У команды нет других игроков, кроме стартовых.</p>`}
+${base.map(p=>html`<div class=${'sube-r'+(cur[k][p.id]?' on':'')} key=${p.id}><b>${p.nick}</b><span>→</span><select value=${cur[k][p.id]||''} onChange=${e=>change(k,p.id,e.target.value)}><option value="">${p.nick} · в составе</option>${subs.map(sp=>html`<option key=${sp.id} value=${sp.id}>Играет: ${sp.nick}</option>`)}</select></div>`)}
+${!base.length&&html`<p class="hint">У команды нет игроков основного состава.</p>`}</div>`})}</div>`};

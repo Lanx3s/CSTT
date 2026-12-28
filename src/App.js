@@ -50,8 +50,9 @@ const NI={
   forum:'M4 5h16v11H9.500L4 20.500V5zM8 9h8M8 12h5'};
 const NavIc=({k})=>NI[k]?html`<svg class="ni" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d=${NI[k]}/></svg>`:null;
 
+import {Inbox,MailBell} from './pages/Inbox.js';
 const parse=()=>location.hash.replace(/^#\/?/,'').split('/');
-const ROUTES={'':Home,news:News,matches:Matches,match:Match,tournaments:Tours,tournament:Tour,rankings:Rank,teams:Teams,team:Team,players:Players,player:Player,stats:Stats,search:Search,forum:Forum,apply:TeamApply,organizer:OrgApply,pcard:PlayerStats,reset:Reset,support:Support,tourreg:TourReg,login:Login,profile:Profile,user:User,users:Users,hall:Hall};
+const ROUTES={'':Home,news:News,matches:Matches,match:Match,tournaments:Tours,tournament:Tour,rankings:Rank,teams:Teams,team:Team,players:Players,player:Player,stats:Stats,search:Search,forum:Forum,apply:TeamApply,organizer:OrgApply,pcard:PlayerStats,reset:Reset,support:Support,tourreg:TourReg,login:Login,profile:Profile,user:User,users:Users,hall:Hall,inbox:Inbox};
 
 const Ticker=()=>{
   const live=MS.filter(m=>m.st==='live'),up=MS.filter(m=>m.st==='up').sort(byTime).slice(0,8),fin=MS.filter(m=>m.st==='fin').sort(byRecent).slice(0,6);
@@ -89,8 +90,8 @@ export const App=()=>{
 <div class="tools">
 <a class="rs" href="#/search" title=${t('search')} aria-label=${t('search')}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></a>
 <a class=${'sup-ic'+(supN>0?' has':'')} href=${au.admin?'#/admin/support':'#/support'} title=${ru?'Поддержка':'Support'} aria-label=${ru?'Поддержка':'Support'}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.2" fill="currentColor"/><circle cx="12" cy="11" r="1.2" fill="currentColor"/><circle cx="16" cy="11" r="1.2" fill="currentColor"/></svg>${supN>0&&html`<b>${supN>9?'9+':supN}</b>`}</a>
+<${MailBell} au=${au}/>
 <button type="button" class="thm" onClick=${()=>sThm(toggleMode())} title=${lang==='ru'?'Светлая / тёмная тема':'Light / dark theme'} aria-label=${lang==='ru'?'Переключить тему':'Toggle theme'}>${document.documentElement.dataset.theme==='light'?'☾':'☀'}</button>
-<div class="lang"><button class=${lang==='ru'?'on':''} onClick=${()=>setL('ru')}>RU</button><button class=${lang==='en'?'on':''} onClick=${()=>setL('en')}>EN</button></div>
 ${au.user?html`<a class="usr" href="#/profile">${au.profile&&au.profile.avatar?html`<img src=${au.profile.avatar} alt=""/>`:html`<i>${((au.profile&&au.profile.nick)||'?')[0]}</i>`}<span>${(au.profile&&au.profile.nick)||''}</span></a>`:html`<a class="btn" href="#/login">${t('signin')}</a>`}</div></div></header>
 <div class="menu-veil" onClick=${()=>setMenu(false)}></div>
 <div class="stage">

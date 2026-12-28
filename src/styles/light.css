@@ -18,3 +18,51 @@ html[data-theme=light] :is(.thd,.mhd,.prof2){box-shadow:0 18px 40px -30px #0005}
 html[data-theme=light] .mhd .mteam .tlg{filter:drop-shadow(0 6px 10px #0004)}
 html[data-theme=light] .mhd .mteam .nm{text-shadow:none}
 .thm{display:inline-flex;align-items:center;justify-content:center;width:32px;height:30px;padding:0;flex:none;background:#ffffff10;border:1px solid #ffffff24;color:#fff}
+
+/* v25 */
+.tools .thm{margin-top:10px}
+.mail-ic{position:relative;font-size:18px;text-decoration:none;color:var(--tx)}
+.mail-ic b{position:absolute;top:-8px;right:-10px;background:var(--r);color:#fff;font-size:10px;padding:1px 5px}
+.mail-toast{position:fixed;right:16px;bottom:16px;z-index:99;background:var(--p);border:2px solid var(--r);padding:14px 18px;color:var(--tx)}
+.mail{background:var(--p);border:1px solid var(--ln);border-left:3px solid var(--r);padding:14px;margin-bottom:10px}
+.mail p{white-space:pre-wrap;margin:8px 0}
+.mail .fs{display:flex;flex-wrap:wrap;gap:10px}
+.mail .fs img{max-width:220px;max-height:220px;display:block}
+.mform{display:grid;gap:10px;max-width:640px;margin-bottom:20px}
+/* зал славы: без свечения, цвета сайта */
+.hall{--g1:#fff;--g2:#f1f1f3;--g3:var(--r);--g4:#7d0d12;--gold:var(--r);background:#0b0c0f}
+.hall .hl-glow,.hall .hl-bg,.hall .hl-fx,.hall .hl-flash{display:none}
+.hall *,.hall *:before,.hall *:after{text-shadow:none!important;box-shadow:none!important}
+.hall .hl-cup,.hall .hl-cup *{filter:none!important;animation:none!important}
+.hall .hl-cupsvg{filter:grayscale(1) brightness(1.15)!important}
+.hall .hl-title,.hall .hl-team{background:none;-webkit-text-fill-color:#fff;color:#fff;filter:none}
+.hall .hl-top{border-bottom:2px solid var(--r);padding-bottom:12px}
+.hall .hl-stage{background:#141416;border:1px solid #29292a;margin-top:16px;padding:20px}
+.hall{width:auto;margin:0;padding:20px 0}
+.hall .hl-in{padding:0 14px}
+.hall [class*=beam],.hall [class*=ray],.hall [class*=spot],.hall .hl-ped:before,.hall .hl-ped:after,.hall .hl-cup:before,.hall .hl-cup:after{display:none!important}
+.hall{--mu:#909091}
+.hall .hl-title{letter-spacing:.04em;font-size:clamp(30px,4vw,48px)}
+.hall .hl-team{font-size:clamp(34px,5vw,64px)}
+
+/* плашки турниров: один в ряд, информация сверху, баннер снизу */
+.tlist{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.tbn{display:block;background:var(--p);border:1px solid var(--ln);text-decoration:none;color:var(--tx)}
+.tbn:hover{border-color:var(--r)}
+.tbn-top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:14px 18px;border-bottom:3px solid var(--r)}
+.tbn-n{flex:1 1 220px;min-width:0}
+.tbn-n h3{margin:0 0 4px;font-size:22px;line-height:1.2}
+.tbn-st{font-size:12px;color:var(--mu)}.tbn-st.live{color:var(--r)}
+.tbn dl{display:flex;flex-wrap:wrap;margin:0}
+.tbn dl div{padding:0 18px;border-left:1px solid var(--ln)}
+.tbn dt{font-size:11px;color:var(--mu);margin-bottom:4px}
+.tbn dd{margin:0;font-size:14px;font-weight:700}
+.tbn-img{aspect-ratio:4/1;background-size:cover;background-position:center}
+@media(max-width:600px){.tbn-img{aspect-ratio:2/1}.tbn dl div{padding:0 12px 0 0;border:0}}
+.tlist.compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.compact .tbn{display:flex;flex-direction:column}
+.compact .tbn-top{flex:1;align-content:flex-start}
+.compact .tbn dl{flex-basis:100%}
+.compact .tbn dl div:first-child{padding-left:0;border:0}
+.compact .tbn dl div{padding:0 12px}
+.compact .tbn-img{aspect-ratio:16/9}
