@@ -27,7 +27,7 @@ export const TeamApply=()=>{
   const mainsN=a.players.filter(p=>!p.sub).length,subs=a.players.map((p,i)=>[p,i]).filter(([p])=>p.sub);
   const avg=()=>{const v=a.players.filter(p=>!p.sub&&p.elo).map(p=>+p.elo);if(v.length)setF('elo',String(Math.round(v.reduce((s,x)=>s+x,0)/v.length)))};
   const MN=NMAIN[a.mode]||5,SM=NSUB[a.mode]!=null?NSUB[a.mode]:LIM.subs;
-  const setMode=m=>{if(m===a.mode)return;if(a.players.some(p=>p.nick||p.steam||p.discord)&&!confirm('Состав будет очищен. Сменить формат?'))return;sa(x=>({...emptyApp(m),name:x.name,tag:x.tag,cc:x.cc,coach:x.coach,logo:x.logo,col:x.col,col2:x.col2,about:x.about}))};
+  const setMode=m=>{if(m===a.mode)return;if(a.players.some(p=>p.nick||p.steam||p.discord)&&!confirm('Состав будет очищен. Сменить формат?'))return;sa(x=>({...emptyApp(m),tg:x.tg,ds:x.ds,name:x.name,tag:x.tag,cc:x.cc,coach:x.coach,logo:x.logo,col:x.col,col2:x.col2,about:x.about}))};
   const addSub=()=>sa(x=>x.players.filter(p=>p.sub).length>=SM?x:{...x,players:[...x.players,emptyPlayer(true)]});
   const delSub=i=>sa(x=>({...x,players:x.players.filter((_,j)=>j!==i)}));
   const send=async()=>{
@@ -67,9 +67,12 @@ ${mine.length>0&&html`<${Mine} list=${mine}/>`}</div>`;
 </div><//>
 <${Box} h=${'Основной состав · '+mainsN+' из '+MN}><div class="in ap-note">Фото игрока можно не загружать: администратор добавит его позже, а пока на сайте будет заглушка. Если загружаете — PNG или WebP с вырезанным фоном (прозрачный фон); однотонный фон можно убрать автоматически при загрузке.</div><div class="ap-pl">${a.players.map((p,i)=>!p.sub&&html`<${PRow} key=${i} i=${i} p=${p} setP=${setP} show=${show} tc=${tc} busy=${busy} n=${i+1}/>`)}</div><//>
 <${Box} h=${'Запасные игроки · '+subs.length+' из '+SM} right=${subs.length<SM&&html`<button type="button" class="b g ap-add" onClick=${addSub}>+ Добавить запасного</button>`}>${subs.length?html`<div class="ap-pl">${subs.map(([p,i],n)=>html`<${PRow} key=${i} i=${i} p=${p} setP=${setP} show=${show} tc=${tc} busy=${busy} n=${'З'+(n+1)} del=${()=>delSub(i)}/>`)}</div>`:html`<div class="in mu">Необязательно. Можно добавить до ${LIM.subs} запасных — поля те же, что у основного состава.</div>`}<//>
+<${Box} h="Связь с капитаном"><div class="in ap-note">Обязательно. Контакты видны только администраторам.</div><div class="in">
+<${Field} l="Telegram" req err=${show('tg')} hint="Ваш username без @"><input maxLength="64" value=${a.tg||''} onInput=${e=>setF('tg',e.target.value.trim().replace(/^(https?:\/\/)?(t\.me\/)?@?/,''))} onBlur=${tc('tg')}/><//>
+<${Field} l="Discord" req err=${show('ds')} hint="Ваш никнейм"><input maxLength="33" value=${a.ds||''} onInput=${e=>setF('ds',e.target.value.toLowerCase().trim().replace(/^@/,''))} onBlur=${tc('ds')}/><//></div><//>
 <${Box} h="Подтверждение"><div class="in ap-ck">
 <label><input type="checkbox" checked=${ok1} onChange=${e=>s1(e.target.checked)}/> Логотип и фотографии не содержат политического, религиозного, расистского, порнографического и иного запрещённого контента.</label>
-<label><input type="checkbox" checked=${ok2} onChange=${e=>s2(e.target.checked)}/> В анкете нет личной информации игроков, кроме имени, фамилии, возраста и Discord никнейма. Я согласен(на) на проверку заявки администратором.</label>
+<label><input type="checkbox" checked=${ok2} onChange=${e=>s2(e.target.checked)}/> В анкете нет личной информации игроков, кроме имени, фамилии, возраста и Discord никнейма (а также контактов капитана выше). Я согласен(на) на проверку заявки администратором.</label>
 ${err&&html`<div class="ap-fail" role="alert">${err}</div>`}
 <div class="ap-act"><button type="button" class="btn" disabled=${bz||pend>0} onClick=${send}>${bz?'Отправка…':pend>0?'Загрузка картинок…':'Отправить заявку'}</button><a class="btn gh" href="#/">Отмена</a></div></div><//>
 ${mine.length>0&&html`<${Mine} list=${mine}/>`}</div>`};

@@ -94,7 +94,7 @@ export const removeBg=file=>new Promise(res=>{
 /* ---- вся заявка ---- */
 export const emptyPlayer=sub=>({nick:'',discord:'',role:'',cc:'',name:'',age:'',elo:'',steam:'',photo:null,sub:!!sub});
 export const NMAIN={'5x5':5,'2x2':2},NSUB={'5x5':LIM.subs,'2x2':3};
-export const emptyApp=(mode='5x5')=>({mode,name:'',tag:'',cc:'',coach:'',logo:null,col:'',col2:'',elo:'',about:'',players:Array.from({length:NMAIN[mode]},()=>emptyPlayer(false))});
+export const emptyApp=(mode='5x5')=>({mode,tg:'',ds:'',name:'',tag:'',cc:'',coach:'',logo:null,col:'',col2:'',elo:'',about:'',players:Array.from({length:NMAIN[mode]},()=>emptyPlayer(false))});
 /* возвращает {поле: ошибка}; пустой объект — всё в порядке */
 export const validateApp=a=>{
   const E={},set=(k,m)=>{if(m)E[k]=m};
@@ -110,8 +110,10 @@ export const validateApp=a=>{
     const dc=String(p.discord||'').trim();if(dc){if(seenD.has(dc))E[k+'discord']='Этот Discord уже указан у другого игрока';seenD.add(dc)}
     const n=String(p.nick||'').trim().toLowerCase();if(n){if(seen.has(n))E[k+'nick']='Этот ник уже указан';seen.add(n)}
     const s64=toSteam64(p.steam);if(s64){if(seenS.has(s64))E[k+'steam']='Этот Steam ID уже указан у другого игрока';seenS.add(s64)}});
+  if(!/^[A-Za-z0-9_]{5,32}$/.test(a.tg||''))E.tg='Telegram: 5–32 символа, латиница, цифры и _';
+  if(!/^(?!.*\.\.)[a-z0-9_.]{2,32}$/.test(a.ds||''))E.ds='Discord: 2–32 символа, латиница, цифры, _ и точка';
   const ms=NSUB[a.mode]!=null?NSUB[a.mode]:LIM.subs;if(a.players.filter(p=>p.sub).length>ms)E.players='Запасных — не больше '+ms;
   return E};
 /* данные для отправки в базу */
-export const toPayload=(a,key)=>({key,mode:a.mode==='2x2'?'2x2':'5x5',name:a.name.trim(),tag:a.tag.trim().toUpperCase(),cc:(a.cc||'').trim().toUpperCase()||'EU',coach:(a.coach||'').trim(),logo:a.logo,col:a.col||'',col2:a.col2||'',elo:String(a.elo||'').trim(),about:(a.about||'').trim(),
+export const toPayload=(a,key)=>({key,tg:(a.tg||'').trim(),ds:(a.ds||'').trim(),mode:a.mode==='2x2'?'2x2':'5x5',name:a.name.trim(),tag:a.tag.trim().toUpperCase(),cc:(a.cc||'').trim().toUpperCase()||'EU',coach:(a.coach||'').trim(),logo:a.logo,col:a.col||'',col2:a.col2||'',elo:String(a.elo||'').trim(),about:(a.about||'').trim(),
   players:a.players.map(p=>({nick:p.nick.trim(),discord:(p.discord||'').trim(),role:p.role.trim(),cc:(p.cc||'').trim().toUpperCase()||'EU',name:(p.name||'').trim(),age:String(p.age||'').trim(),elo:String(p.elo||'').trim(),steam:toSteam64(p.steam),photo:p.photo,sub:!!p.sub}))});

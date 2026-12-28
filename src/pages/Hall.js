@@ -102,32 +102,30 @@ export const Hall=({id})=>{
   const teams=useMemo(()=>{const m=new Map();E.forEach((e,k)=>{const r=m.get(e.w.id)||{w:e.w,n:0,ys:[],last:k};r.n++;if(D[k].year)r.ys.push(D[k].year);r.last=Math.min(r.last,k);m.set(e.w.id,r)});return [...m.values()].sort((a,b)=>b.n-a.n||a.last-b.last)},[E,D]);
   const players=useMemo(()=>{const m=new Map(),g=p=>m.get(p.id)||(m.set(p.id,{p,t:0,mvp:0}),m.get(p.id));E.forEach((e,k)=>{D[k].roster.forEach(p=>{g(p).t++});if(D[k].mvp)g(D[k].mvp).mvp++});return [...m.values()].filter(x=>x.t>0||x.mvp>0).sort((a,b)=>b.t-a.t||b.mvp-a.mvp||a.p.nick.localeCompare(b.p.nick)).slice(0,3)},[E,D]);
   const prize=E.reduce((s,e)=>s+money(e.o.pr),0);
-  const head=html`<header class="hl-top"><div><span class="hl-kick"><b>★</b> CSTT</span><h1 class="hl-title">${ru?'Зал славы':'Hall of Fame'}</h1></div>${E.length>0&&html`<p class="hl-meta"><span><b>${E.length}</b> ${ru?'турниров':'events'}</span><span><b>${teams.length}</b> ${ru?'чемпионов':'champions'}</span>${prize>0&&html`<span><b>$${prize.toLocaleString('en-US')}</b> ${ru?'призовых':'prize money'}</span>`}</p>`}</header>`;
+  const head=html`<header class="hof-top"><div><h1>${ru?'Зал славы':'Hall of Fame'}</h1></div>${E.length>0&&html`<p><span><b>${E.length}</b> ${ru?'турниров':'events'}</span><span><b>${teams.length}</b> ${ru?'чемпионов':'champions'}</span>${prize>0&&html`<span><b>$${prize.toLocaleString('en-US')}</b> ${ru?'призовых':'prize money'}</span>`}</p>`}</header>`;
 
-  if(!E.length)return html`<div class="hall"><div class="hl-bg"></div><${Sparks}/><div class="hl-in">${head}<section class="hl-stage hl-empty"><div class="hl-ped"><div class="hl-cup"><${Cup} big=${1}/></div></div><div class="hl-info"><span class="hl-badge">${ru?'Пьедестал свободен':'The pedestal is empty'}</span><h2 class="hl-team">${ru?'Первый чемпион ещё не определён':'No champion yet'}</h2><p class="hl-lead">${ru?'Как только завершится первый турнир, здесь появятся кубок, победитель и состав.':'Once the first event ends, the cup, the winner and the squad will appear here.'}</p></div></section></div></div>`;
+  if(!E.length)return html`<div class="hof">${head}<section class="hl-stage hl-empty"><div class="hl-ped"><div class="hl-cup"><${Cup} big=${1}/></div></div><div class="hl-info"><span class="hl-badge">${ru?'Пьедестал свободен':'The pedestal is empty'}</span><h2 class="hl-team">${ru?'Первый чемпион ещё не определён':'No champion yet'}</h2><p class="hl-lead">${ru?'Как только завершится первый турнир, здесь появятся кубок, победитель и состав.':'Once the first event ends, the cup, the winner and the squad will appear here.'}</p></div></section></div>`;
 
   const e=E[i],d=D[i],o=e.o,w=e.w,fl=d.f,swipe={onTouchStart:ev=>{tx.current=ev.touches[0].clientX},onTouchEnd:ev=>{if(tx.current==null)return;const dx=ev.changedTouches[0].clientX-tx.current;tx.current=null;if(Math.abs(dx)>50)go(i+(dx<0?1:-1))}};
   const facts=[o.d&&[ru?'Даты':'Dates',o.d],d.prize&&[ru?'Награда':'Prize',d.prize,'g'],!d.prize&&o.pr&&[ru?'Призовой фонд':'Prize pool',o.pr],fl&&[ru?'Финал':'Final',html`<span><a href=${'#/match/'+fl.id}>${fl.my}:${fl.op}</a>${fl.opp&&!fl.opp.tbd?html`<span class="hl-vs">${'\u00a0'+(ru?'против ':'vs ')+fl.opp.name}</span>`:null}</span>`],d.W>0&&[ru?'Путь':'Road',d.W+' '+wins(d.W,ru)+(d.L===0?' · '+(ru?'без поражений':'undefeated'):' · '+d.L+' '+(ru?'пор.':'losses')),d.L===0?'r':'']].filter(Boolean);
-  return html`<div class="hall" style=${o.col?{'--tc':o.col}:null}>
-<div class="hl-bg" aria-hidden="true"><i class="hl-yr" key=${'y'+i}>${d.bgyear||''}</i><i class="hl-glow a"></i><i class="hl-glow b"></i><i class="hl-slash"></i></div>
-<${Sparks} burst=${tick} anchor=${ped}/>
-<div class="hl-in" ...${swipe}>
+  return html`<div class="hof" ...${swipe}>
 ${head}
-${E.length>1&&html`<div class="hl-tabs"><nav ref=${tl} aria-label=${ru?'Все чемпионы':'All champions'}>${E.map((x,k)=>html`<button type="button" key=${x.o.id} class=${k===i?'on':''} onClick=${()=>go(k)}><small>${D[k].year||'—'}</small><b>${x.o.n}</b></button>`)}</nav><div class="hl-nv"><button type="button" onClick=${()=>go(i-1)} aria-label=${ru?'Предыдущий':'Previous'}>‹</button><span>${String(i+1).padStart(2,'0')}<em>/${String(E.length).padStart(2,'0')}</em></span><button type="button" onClick=${()=>go(i+1)} aria-label=${ru?'Следующий':'Next'}>›</button></div></div>`}
-<section class="hl-stage" aria-live="polite"><div class="hl-flash" key=${'f'+tick}></div>
-<div class=${'hl-slide '+(dir>0?'fw':'bw')} key=${'s'+i}>
-<div class="hl-ped" ref=${ped}><div class="hl-beam"></div><div class="hl-cup">${o.trophy?html`<img class="hl-cupimg" src=${o.trophy} alt=""/>`:html`<${Cup} big=${1}/>`}</div><div class="hl-plate"><span>${o.n}</span></div></div>
-<div class="hl-info">
-<span class="hl-badge"><b>★</b>${ru?'Чемпион':'Champion'}${d.year?' · '+d.year:''}</span>
-<a class="hl-tm" href=${'#/team/'+w.id}><span class="hl-med"><${TeamLogo} x=${w} s=${84}/></span><h2 class="hl-team">${w.name}</h2></a>
-<a class="hl-tn" href=${'#/tournament/'+o.id}>${o.n}${o.tier?html`<em>${o.tier}</em>`:null}</a>
-<div class="hl-facts">${facts.map((f,k)=>html`<div key=${k} class=${f[2]||''}><small>${f[0]}</small><b>${f[1]}</b></div>`)}</div>
-${ed?html`<${SquadEditor} key=${'e'+o.id} e=${e} d=${d} onDone=${c=>{sed(false);if(!c)sv(x=>x+1)}}/>`:html`<div class="hl-sq">
-${d.roster.length>0&&html`<div class="hl-rs"><div class="hl-sqh"><small>${ru?'Состав-победитель':'Winning roster'}</small>${canEdit&&html`<button type="button" class="hl-edit" onClick=${()=>sed(true)}>✎ ${ru?'Редактировать состав':'Edit squad'}</button>`}</div><div class="hl-main">${d.roster.map(p=>html`<a class="hl-pc" key=${p.id} href=${'#/player/'+p.id}><span class="hl-pcp"><${PlayerPic} p=${p}/></span><span class="hl-pcn"><${Flag} x=${p}/>${p.nick}</span>${p.role&&html`<small>${p.role}</small>`}</a>`)}</div></div>`}
-${!d.roster.length&&canEdit&&html`<div class="hl-sqh"><small>${ru?'Состав не указан':'No squad set'}</small><button type="button" class="hl-edit" onClick=${()=>sed(true)}>✎ ${ru?'Указать состав':'Set squad'}</button></div>`}
-${(d.subs.length>0||d.coach)&&html`<div class="hl-bn">${d.subs.length>0&&html`<div><small>${ru?'Запасные':'Substitutes'}</small><div class="hl-sb">${d.subs.map(p=>html`<a class="hl-pl" key=${p.id} href=${'#/player/'+p.id}><span class="hl-ph"><${PlayerPic} p=${p}/></span><b>${p.nick}</b></a>`)}</div></div>`}${d.coach&&html`<div><small>${ru?'Тренер':'Coach'}</small><div class="hl-co"><span>🎙</span><b>${d.coach}</b></div></div>`}</div>`}
-${d.mvp&&html`<a class="hl-mvp" href=${'#/player/'+d.mvp.id}><span class="hl-ph"><${PlayerPic} p=${d.mvp}/></span><span><small>MVP ${ru?'турнира':'of the event'}</small><b><${Flag} x=${d.mvp}/>${d.mvp.nick}</b></span></a>`}</div>`}
-</div></div></section>
-<section class="hl-rank"><div><small>${ru?'Больше всего титулов · команды':'Most titles · teams'}</small><ol>${teams.slice(0,3).map((x,k)=>html`<li key=${x.w.id} class=${'r'+(k+1)}><span class="hl-rk">${k+1}</span><a href=${'#/team/'+x.w.id}><${TeamLogo} x=${x.w} s=${24}/><b>${x.w.name}</b></a><span class="hl-cups" title=${x.ys.join(', ')}>${x.n<=5?Array.from({length:x.n},(_,j)=>html`<${MiniCup} key=${j}/>`):html`<span class="hl-xn"><${MiniCup}/><b>×${x.n}</b></span>`}</span></li>`)}</ol></div>
-<div><small>${ru?'Больше всего титулов · игроки':'Most titles · players'}</small><ol>${players.map((x,k)=>html`<li key=${x.p.id} class=${'r'+(k+1)}><span class="hl-rk">${k+1}</span><a href=${'#/player/'+x.p.id}><span class="hl-ph s"><${PlayerPic} p=${x.p}/></span><b>${x.p.nick}</b>${x.mvp>0&&html`<em class="hl-mv">MVP ×${x.mvp}</em>`}</a><span class="hl-cups">${x.t>0?(x.t<=5?Array.from({length:x.t},(_,j)=>html`<${MiniCup} key=${j}/>`):html`<span class="hl-xn"><${MiniCup}/><b>×${x.t}</b></span>`):null}</span></li>`)}</ol></div></section>
-</div></div>`};
+${E.length>1&&html`<nav class="hof-tabs" ref=${tl} aria-label=${ru?'Все чемпионы':'All champions'}>${E.map((x,k)=>html`<button type="button" key=${x.o.id} class=${k===i?'on':''} onClick=${()=>go(k)}><b>${x.o.n}</b><small>${D[k].year||''}</small></button>`)}</nav>`}
+<section class="hof-hero" aria-live="polite">
+<div class="hof-main">
+<span class="hof-lbl">${ru?'Чемпион':'Champion'} ${d.year||''}</span>
+<a class="hof-team" href=${'#/team/'+w.id}><${TeamLogo} x=${w} s=${96}/><h2>${w.name}</h2></a>
+<a class="hof-tour" href=${'#/tournament/'+o.id}>${o.n}${o.tier?', '+o.tier:''}</a>
+<dl>${facts.map((f,k)=>html`<div key=${k}><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`)}</dl></div>
+<div class="hof-cup">${o.trophy?html`<img src=${o.trophy} alt=""/>`:html`<${Cup} big=${1}/>`}</div></section>
+${ed?html`<${SquadEditor} key=${'e'+o.id} e=${e} d=${d} onDone=${c=>{sed(false);if(!c)sv(x=>x+1)}}/>`:html`<section class="hof-sec">
+<div class="hof-h"><h3>${d.roster.length?(ru?'Состав-победитель':'Winning roster'):(ru?'Состав не указан':'No squad set')}</h3>${canEdit&&html`<button type="button" class="hof-btn" onClick=${()=>sed(true)}>${ru?'Редактировать состав':'Edit squad'}</button>`}</div>
+<div class="hof-five">${d.roster.map(p=>html`<a key=${p.id} href=${'#/player/'+p.id}><span class="hof-pic"><${PlayerPic} p=${p}/></span><b><${Flag} x=${p}/>${p.nick}</b>${p.role&&html`<small>${p.role}</small>`}</a>`)}</div>
+${(d.mvp||d.coach||d.subs.length>0)&&html`<div class="hof-extra">
+${d.mvp&&html`<div><small>MVP ${ru?'турнира':'of the event'}</small><a href=${'#/player/'+d.mvp.id}>${d.mvp.nick}</a></div>`}
+${d.coach&&html`<div><small>${ru?'Тренер':'Coach'}</small><span>${d.coach}</span></div>`}
+${d.subs.length>0&&html`<div><small>${ru?'Запасные':'Substitutes'}</small><span>${d.subs.map(p=>html`<a key=${p.id} href=${'#/player/'+p.id}>${p.nick}</a>`)}</span></div>`}</div>`}</section>`}
+<section class="hof-rank">
+<div><h3>${ru?'Титулы команд':'Team titles'}</h3><ol>${teams.slice(0,3).map((x,k)=>html`<li key=${x.w.id}><i>${k+1}</i><a href=${'#/team/'+x.w.id}><${TeamLogo} x=${x.w} s=${28}/>${x.w.name}</a><b>${x.n}</b></li>`)}</ol></div>
+<div><h3>${ru?'Титулы игроков':'Player titles'}</h3><ol>${players.map((x,k)=>html`<li key=${x.p.id}><i>${k+1}</i><a href=${'#/player/'+x.p.id}>${x.p.nick}</a><b>${x.t}</b></li>`)}</ol></div></section>
+</div>`};

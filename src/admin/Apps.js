@@ -104,6 +104,7 @@ const AppView=({a,nick,prof,rows,ids,go,back,reload,load,note,D})=>{
 ${a.status==='rejected'&&a.reason&&html`<div class="warn">Причина отклонения: ${a.reason}</div>`}
 ${wc>0&&html`<div class="warn">Замечания к данным (${wc}): ${Object.entries(warn).slice(0,6).map(([k,m])=>k+' — '+m).join('; ')}${wc>6?'…':''}</div>`}
 <div class="apv-grid"><div class="apv-main">
+<div class="apv-card"><h4>Связь с капитаном</h4><div class="apv-kvs">${D1('Telegram',a.contact&&a.contact.tg?'@'+a.contact.tg:'')}${D1('Discord',a.contact&&a.contact.discord)}</div></div>
 <div class="apv-card"><h4>Команда</h4>${!ed?html`<div class="apv-team"><div class="chk apv-logo">${x.logo?html`<img src=${x.logo} alt="logo"/>`:html`<span class="mu">нет логотипа</span>`}</div>
 <div class="apv-kvs">${D1('Название',html`${x.name} <span class="hint">[${x.tag}]</span>`)}${D1('Страна',html`<${Flag} cc=${x.cc}/> ${x.cc}`)}${D1('Тренер',x.coach)}${D1('AVG ELO',x.elo)}${D1('Основной цвет',sw2(x.col))}${D1('Доп. цвет',sw2(x.col2))}</div></div>
 <div class="apv-ab"><span>Описание команды</span><p>${x.about||'— не заполнено —'}</p></div><div class="apv-lg"><${ImgLinks} url=${x.logo} name=${a.tag+'-logo'}/></div>`

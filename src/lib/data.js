@@ -133,7 +133,7 @@ export const rosterFor=(m,side)=>{
   const base=baseFive(T.pl,T.subs,T.mode),all=[...T.pl,...T.subs];
   return base.map(p=>{const s=sub[p.id]?all.find(x=>x.id===sub[p.id]&&!base.includes(x)):null;return s?{...s,subOf:p}:p})};
 
-export const mainT=()=>TR.find(o=>o.s==='live')||TR.find(o=>o.s==='up')||TR[0];
+export const mainT=()=>TR.find(o=>String(o.id)===String(SITE.s_main))||TR.find(o=>o.s==='live')||TR.find(o=>o.s==='up')||TR[0];
 
 /* ---- оформление сайта из настроек (accent, тема, фон, ширина …) ---- */
 export const THEMES=[['hltv','Тёмный графит (как HLTV)'],['graphite','Серый'],['black','Чёрный (OLED)'],['midnight','Глубокий синий'],['light','Светлый']];
