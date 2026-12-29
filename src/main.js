@@ -5,17 +5,7 @@ import {fetchAll,load} from './lib/data.js';
 import {lang} from './lib/i18n.js';
 import {refreshAuth} from './lib/auth.js';
 import {App} from './App.js';
-import './styles/style.css';
-import './styles/admin.css';
-import './styles/v7.css';
-import './styles/mobile.css';
-import './styles/v8.css';
-import './styles/hall.css';
-import './styles/v11.css';
-import './styles/v12.css';
-import './styles/v13.css';
-import './styles/matchhead.css';
-import './styles/light.css';
+import './styles/app.css';
 
 const Root=()=>{
   const [s,ss]=useState('load'),[e,se]=useState('');

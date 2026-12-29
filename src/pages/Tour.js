@@ -3,7 +3,7 @@ import {html,F} from '../lib/html.js';
 import {MS,NEWS,tour,team,pteam,player,TT,MAPS,regOpen,safeUrl} from '../lib/data.js';
 import {t,L,lang} from '../lib/i18n.js';
 import {tourTeams,playerAgg,mapStats,byTime,byRecent,f2,f1,phases} from '../lib/calc.js';
-import {Box,Rows,Row,TeamLogo,TeamLink,Bm,Empty,Tabs,Rt,Flag,MapTile,Chip,TourLogo,tourStyle,stLabel,Ico,NewsRow,mapInfo,ccCode,FlowRows,mapBg} from '../components/common.js';
+import {Box,Rows,Row,TeamLogo,TeamLink,Bm,Empty,Tabs,Rt,Flag,MapTile,Chip,TourLogo,tourStyle,stLabel,Ico,NewsRow,mapInfo,ccCode,flagUrl,FlowRows,mapBg} from '../components/common.js';
 import {Bracket} from '../components/Brackets.js';
 import {Md} from '../components/Md.js';
 import {Winner} from '../components/Winner.js';
@@ -39,7 +39,7 @@ const RegPlate=({o})=>{
 ${o.regUntil>0&&html`<div class="rgp-c rgp-u"><span class="rgp-l">${open?t('regUntil'):t('regClosed')}</span><b class="rgp-d">${fdt(o.regUntil)}</b>${open&&html`<small class="mu">${left(o.regUntil)}</small>`}</div>`}
 <div class="rgp-a">${open?html`<a class="btn" href=${'#/tourreg/'+o.id}>${t('regTeam')}</a>`:html`<span class="rgp-x">${t('regClosed')}</span>`}</div></section>`};
 
-const ServerList=({list})=>html`<span class="srv">${list.map((x,i)=>{const k=ccCode(x.cc);return html`<span class="srv-i" key=${i}>${k&&html`<img src=${'https://flagcdn.com/w20/'+k+'.png'} alt=""/>`}${x.n}${x.note&&html`<small class="mu"> · ${x.note}</small>`}</span>`})}</span>`;
+const ServerList=({list})=>html`<span class="srv">${list.map((x,i)=>{const k=ccCode(x.cc);return html`<span class="srv-i" key=${i}>${k&&html`<img src=${flagUrl(k)} alt=""/>`}${x.n}${x.note&&html`<small class="mu"> · ${x.note}</small>`}</span>`})}</span>`;
 
 const Overview=({o,ms})=>{
   const teams=tourTeams(o.id),mvp=o.s==='fin'?player(o.mvp):null,win=o.s==='fin'&&o.winner!=null?team(o.winner):null,top=playerAgg(o.id).slice(0,5);

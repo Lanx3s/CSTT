@@ -1,6 +1,6 @@
 /* Специальные редакторы полей админки */
 import {COUNTRIES} from '../lib/countries.js';
-import {ccCode} from '../components/common.js';
+import {ccCode,flagUrl} from '../components/common.js';
 import {useState,useRef} from 'react';
 import {html} from '../lib/html.js';
 import {sb} from '../lib/supabase.js';
@@ -20,7 +20,7 @@ export const MapSel=({v,set,D})=>{
 /* ---- страна по коду (RU, EU …) с флагом ---- */
 export const CcSel=({v,set})=>{
   const cur=(v||'').trim().toUpperCase(),known=COUNTRIES.some(c=>c[0]===cur),k=ccCode(cur);
-  return html`<div class="ccsel">${k?html`<img class="ccimg" src=${'https://flagcdn.com/w40/'+k+'.png'} alt=""/>`:cur?html`<span class="ccbad" title="Неизвестный код — флага не будет">?</span>`:null}<select value=${cur} onChange=${e=>set(e.target.value)}><option value="">— не выбрана —</option>${!known&&cur&&html`<option value=${cur}>${cur}${k?'':' (неизвестный код)'}</option>`}${COUNTRIES.map(c=>html`<option key=${c[0]} value=${c[0]}>${c[0]} — ${c[1]}</option>`)}</select></div>`};
+  return html`<div class="ccsel">${k?html`<img class="ccimg" src=${flagUrl(k)} alt=""/>`:cur?html`<span class="ccbad" title="Неизвестный код — флага не будет">?</span>`:null}<select value=${cur} onChange=${e=>set(e.target.value)}><option value="">— не выбрана —</option>${!known&&cur&&html`<option value=${cur}>${cur}${k?'':' (неизвестный код)'}</option>`}${COUNTRIES.map(c=>html`<option key=${c[0]} value=${c[0]}>${c[0]} — ${c[1]}</option>`)}</select></div>`};
 
 /* ---- выбор игроков (id через запятую) ---- */
 export const PlSel=({v,set,D})=>{

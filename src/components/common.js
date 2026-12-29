@@ -30,10 +30,11 @@ export const artBg=(col,seed='',style='')=>{
 
 /* ---------- флаги ---------- */
 const ALIAS={en:'gb-eng',eng:'gb-eng',uk:'gb',sco:'gb-sct',wal:'gb-wls',world:'un',int:'un',intl:'un'};
-/* код страны -> код для flagcdn (RU -> ru, EN -> gb-eng, EU -> eu); неизвестное -> null */
+/* код страны -> имя файла в public/flags (RU -> ru, EN -> gb-eng, EU -> eu); неизвестное -> null */
 export const ccCode=v=>{const s=String(v||'').trim().toLowerCase().replace(/[_\s]+/g,'-');if(!s)return null;const a=s in ALIAS?ALIAS[s]:s;return a&&/^[a-z]{2}(-[a-z]{3})?$/.test(a)?a:null};
 export const ccLabel=v=>String(v||'').trim().toUpperCase();
-export const flagSrc=(x,w=40)=>{if(!x)return null;if(x.flag)return x.flag;const k=ccCode(x.cc);return k?'https://flagcdn.com/w'+w+'/'+k+'.png':null};
+export const flagUrl=k=>'flags/'+k+'.svg';
+export const flagSrc=x=>{if(!x)return null;if(x.flag)return x.flag;const k=ccCode(x.cc);return k?flagUrl(k):null};
 export const Flag=({x,cc,s})=>{
   const e=x||{cc},src=flagSrc(e),lb=ccLabel(e.cc);
   if(!src)return lb?html`<span class="flag txt">${lb}</span>`:null;

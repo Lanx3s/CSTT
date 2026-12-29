@@ -96,7 +96,7 @@ ${same.length>0&&html`<${Box} h=${t('sameEvent')} href=${'#/tournament/'+m.tour}
 
 
 /* шапка матча: на странице матча и внутри новостей */
-const MhBg=({c,A,B})=>{const u=T=>c.bg==='flag'?flagSrc(T,640):c.bg==='logo'?T.logo:null,st=T=>u(T)?{backgroundImage:'url("'+u(T)+'")'}:{};
+const MhBg=({c,A,B})=>{const u=T=>c.bg==='flag'?flagSrc(T):c.bg==='logo'?T.logo:null,st=T=>u(T)?{backgroundImage:'url("'+u(T)+'")'}:{};
   return html`<div class="mh-bg" aria-hidden="true" style=${c.bg==='image'&&c.img?{backgroundImage:'url("'+c.img+'")'}:{}}><i style=${st(A)}></i><i style=${st(B)}></i></div>`};
 export const MatchHead=({m,cfg})=>{const c=parseMh(cfg!=null?cfg:SITE.mh),A=team(m.a),B=team(m.b),la=useLogoColor(A.logo,!!c&&c.src==='logo'),lb=useLogoColor(B.logo,!!c&&c.src==='logo'),
   col=(T,l,own)=>c&&c.src==='custom'?own:(l||T.col||'#4f4f50'),show=c||{},f=m.st==='fin',w=f&&m.s1!==m.s2?(m.s1>m.s2?m.a:m.b):null,R=tour(m.tour);return html`<section class=${'mhd'+(c?' mhx box-'+c.box+' bg-'+c.bg+' lay-'+c.layout+' st-'+c.stripe:'')} style=${{'--ca':col(A,la,c&&c.ca),'--cb':col(B,lb,c&&c.cb),...(c?{'--mh':c.h+'px','--mpad':c.pad+'px','--mrad':c.rad+'px','--mbw':c.bw+'px','--mop':c.op/100,'--msz':c.size+'%','--mfade':c.fade+'%','--mlg':c.logo+'px','--mnm':c.name+'px','--mtm':c.time+'px','--msc':c.score+'px','--mfl':c.flag+'px'}:{})}}>
