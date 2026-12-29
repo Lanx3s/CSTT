@@ -124,15 +124,6 @@ export const Bm=({m,tag})=>{
   const f=m.st==='fin',w=winner(m),sl=(id,sc,win)=>{const T=team(id);return html`<div class=${'bt'+(f&&win?' w':f&&w!=null?' l':'')}><${TeamLogo} x=${T} s=${18}/><span class="tn">${tag?T.tag:T.name}</span><b>${m.st==='up'?'':sc}</b></div>`};
   return html`<a class=${'bm '+m.st} href=${'#/match/'+m.id}>${sl(m.a,m.s1,w===m.a&&m.a!=null)}${sl(m.b,m.s2,w===m.b&&m.b!=null)}<small>${m.st==='live'?html`<span class="live">LIVE</span>`:[m.d,m.tm].filter(Boolean).join(' ')||'BO'+m.bo}<em>BO${m.bo}</em></small></a>`};
 
-/* ---------- таймер до матча ---------- */
-export const Countdown=({m})=>{
-  const [n,sn]=useState(Date.now());
-  useEffect(()=>{const i=setInterval(()=>sn(Date.now()),1000);return()=>clearInterval(i)},[]);
-  const d=when(m);if(!d)return html`<span class="mu">${m.tm||''}</span>`;
-  let s=Math.floor((d-n)/1000);if(s<=0)return html`<span class="mu">${t('startSoon')}</span>`;
-  const dd=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60),ss=s%60,p=v=>String(v).padStart(2,'0');
-  return html`<span class="cd">${dd>0?html`<${F}><b>${dd}</b><i>${t('d')}</i><//>`:null}<b>${p(hh)}</b><i>${t('h')}</i><b>${p(mm)}</b><i>${t('m')}</i>${dd===0&&html`<${F}><b>${p(ss)}</b><i>${t('s')}</i><//>`}</span>`};
-
 /* ---------- новости ---------- */
 export const NewsThumb=({n,cls=''})=>n.img?html`<img class=${'nth '+cls} src=${n.img} alt="" loading="lazy"/>`:html`<span class=${'nth ph '+cls} style=${{backgroundImage:artBg(n.c,n.id,n.bgs),backgroundSize:'cover'}}>${n.tag}</span>`;
 export const NewsRow=({n})=>html`<a class="nrow" href=${'#/news/'+n.id}><${NewsThumb} n=${n}/><span class="nbody"><b>${L(n.ti)}</b>${L(n.sub)&&html`<span class="nsub">${L(n.sub)}</span>`}<small><span class="ntag" style=${{background:n.c}}>${n.tag}</span>${n.pin>0&&html`<span class="pin">${t('pinned')}</span>`}${n.d}${n.author&&' · '+n.author}</small></span></a>`;

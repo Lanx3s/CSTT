@@ -66,7 +66,7 @@ export const when=m=>{
   else if(x=d.match(/^(\d{4})-(\d{2})-(\d{2})$/)){y=+x[1];mo=+x[2];da=+x[3]}
   else return null;
   let hh=0,mm=0;const tx=(m.tm||'').match(/(\d{1,2}):(\d{2})/);if(tx){hh=+tx[1];mm=+tx[2]}
-  const dt=new Date(y,mo-1,da,hh,mm);return isNaN(dt)?null:dt};
+  let dt=new Date(y,mo-1,da,hh,mm);if(x[3]===undefined&&Date.now()-dt>180*864e5)dt=new Date(y+1,mo-1,da,hh,mm);return isNaN(dt)?null:dt};
 
 export const load=d=>{
   TEAMS=(d.teams||[]).map(x=>({id:x.id,name:x.name||'',tag:x.tag||(x.name||'').slice(0,3).toUpperCase(),cc:(x.cc||'').trim().toUpperCase(),col:x.col||'#4f4f50',mode:x.mode==='2x2'?'2x2':'5x5',logo:x.logo,pts:num(x.pts),ch:num(x.ch),coach:x.coach||'',about:x.about||'',region:x.region||'',flag:x.flag,weeks:x.weeks==null||x.weeks===''?null:num(x.weeks),banner:x.banner,founded:x.founded||'',slogan:x.slogan||'',web:x.web||'',tw:x.tw||'',tg:x.tg||'',col2:x.col2||'',elo:num(x.elo),stk:parseStk(x.stickers),pl:[],subs:[]}));
@@ -136,12 +136,9 @@ export const rosterFor=(m,side)=>{
 export const mainT=()=>TR.find(o=>String(o.id)===String(SITE.s_main))||TR.find(o=>o.s==='live')||TR.find(o=>o.s==='up')||TR[0];
 
 /* ---- оформление сайта из настроек (accent, тема, фон, ширина …) ---- */
-export const THEMES=[['hltv','Тёмный графит (как HLTV)'],['graphite','Серый'],['black','Чёрный (OLED)'],['midnight','Глубокий синий'],['light','Светлый']];
+export const THEMES=[['hltv','Тёмный графит (как HLTV)'],['graphite','Серый'],['black','Чёрный (OLED)'],['midnight','Глубокий синий']];
 let siteTheme='hltv';
-const userMode=()=>{try{return localStorage.getItem('cstt-mode')}catch(e){return null}};
-let mode=userMode();
-const paintTheme=()=>{const t=mode==='light'?'light':mode==='dark'?(siteTheme==='light'?'hltv':siteTheme):siteTheme;document.documentElement.dataset.theme=t;return t};
-export const toggleMode=()=>{mode=document.documentElement.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('cstt-mode',mode)}catch(e){}return paintTheme()};
+const paintTheme=()=>{const t=siteTheme==='light'?'hltv':siteTheme;document.documentElement.dataset.theme=t;return t};
 export const applyTheme=S=>{
   if(typeof document==='undefined')return;
   const r=document.documentElement.style,set=(k,v)=>v?r.setProperty(k,v):r.removeProperty(k);

@@ -24,9 +24,10 @@ export const MyTeam=()=>{const au=useAuth(),a=useMyTeam(au),[d,sd]=useState(null
     sd({name:T.name||'',tag:T.tag||'',cc:T.cc||'',logo:T.logo||'',col:T.col||'',col2:T.col2||'',coach:T.coach||'',about:T.about||'',tg:c.tg||'',ds:c.discord||'',comment:'',
       players:p.data.map(x=>{const o=old(x.nick);return {id:x.id,nick:x.nick||'',name:x.name||'',cc:x.cc||'',age:x.age??'',elo:x.elo??'',role:x.role||'',sub:!!x.sub,photo:x.photo||'',discord:o.discord||'',steam:o.steam||''}})})})()},[a&&a.id]);
   if(!au.ready||(au.user&&a===undefined))return html`<p class="mu">Загрузка…</p>`;
-  if(!au.user||!a)return html`<div class="my"><h1>Моя команда</h1><section><h3>У вас пока нет команды</h3>
-<p class="mu">Зарегистрируйте команду. После одобрения администратором здесь появятся вся информация и изменение состава.</p>
-<a class="btn" href="#/apply">Зарегистрировать команду</a>${!au.user&&html`<p><a href="#/login">Уже есть команда? Войдите в аккаунт</a></p>`}</section></div>`;
+  if(!au.user||!a)return html`<div class="my"><h1>Моя команда</h1><section class="my-empty">
+<div class="my-lead"><h2>У вас пока нет команды</h2><p>Зарегистрируйте состав, чтобы участвовать в турнирах и управлять командой на этой странице.</p>
+<div class="my-act"><a class="btn" href="#/apply">Зарегистрировать команду</a>${!au.user&&html`<a class="my-login" href="#/login">Уже есть команда? Войти</a>`}</div></div>
+<ol>${[['Заполните заявку','Название, тег, логотип, состав и контакты капитана.'],['Дождитесь проверки','Администратор посмотрит заявку и одобрит её.'],['Управляйте командой','Меняйте состав, ники, логотип и другие данные прямо здесь.']].map(([h,p],i)=>html`<li key=${i}><i>${i+1}</i><h3>${h}</h3><p>${p}</p></li>`)}</ol></section></div>`;
   if(!d)return html`<p class="mu">${msg||'Загрузка…'}</p>`;
   const set=k=>v=>sd(x=>({...x,[k]:v})),setP=(i,k)=>v=>sd(x=>({...x,players:x.players.map((p,j)=>j===i?{...p,[k]:v}:p)})),wait=last&&last.status==='pending';
   const send=async()=>{sb_(true);sm('');const r=await sb.rpc('submit_team_edit',{p_team:a.team_id,p:d});sb_(false);if(r.error)return sm(r.error.message);sl({status:'pending'});sm('Отправлено на проверку администратору')};

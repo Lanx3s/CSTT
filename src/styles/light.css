@@ -115,3 +115,27 @@ html[data-theme=light] .mhd .mteam .nm{text-shadow:none}
 .mnt li{border:0;border-top:1px solid var(--ln);padding:14px 0}.mnt li b{color:var(--tx);margin-bottom:4px}
 .mnt a{margin-bottom:28px}
 @media(max-width:640px){.mnt-box{grid-template-columns:minmax(0,1fr);padding:0}.mnt-box>img{grid-row:auto;height:160px;padding:32px}.mnt-box>h1,.mnt-box>p,.mnt-box>ul,.mnt-box>a{grid-column:1;padding-left:22px;padding-right:22px}}
+
+/* v38: «Моя команда» свободнее */
+.my{gap:28px;padding:12px 0 24px}.my h1{margin:0}
+.my section{padding:28px}.my section h3{margin:0 0 20px}
+.my-g{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin-bottom:18px}
+.my-f{gap:8px}.my-p{padding:24px 0}
+.my section.my-empty{padding:0}
+.my-lead{padding:56px 40px;border-bottom:3px solid var(--r)}
+.my-lead h2{margin:0 0 14px;font-size:clamp(24px,3.5vw,36px);line-height:1.2}
+.my-lead p{margin:0;max-width:520px;color:var(--mu);font-size:16px;line-height:1.6}
+.my-act{display:flex;flex-wrap:wrap;align-items:center;gap:24px;margin-top:32px}
+.my-act .btn{padding:16px 28px}.my-login{color:var(--mu)}
+.my-empty ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.my-empty li{padding:32px 40px;border-right:1px solid var(--ln)}.my-empty li:last-child{border:0}
+.my-empty li i{font-style:normal;font-size:32px;font-weight:800;color:var(--r)}
+.my-empty li h3{margin:12px 0 8px!important;font-size:17px}.my-empty li p{margin:0;color:var(--mu);line-height:1.6}
+@media(max-width:700px){.my-lead,.my-empty li{padding:28px 22px}.my-empty li{border-right:0;border-bottom:1px solid var(--ln)}}
+
+/* v39: таймер до матча, без фона */
+.cd{display:block;background:none;border:0;padding:0;color:var(--r);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}
+.mcenter .cd{font-size:22px;margin-top:8px}
+
+/* v40: таймер только в плашке матча, как время, но мельче */
+.mcenter .cd{color:#cfd5de;font-family:var(--fonth);font-weight:700;font-size:22px;letter-spacing:.01em;margin-top:6px}

@@ -1,4 +1,3 @@
-import {toggleMode} from './lib/data.js';
 import {useState,useEffect} from 'react';
 import {html} from './lib/html.js';
 import {SITE,MS,DEMO,team,refreshMatch,match as matchById} from './lib/data.js';
@@ -65,7 +64,6 @@ const ToTop=()=>{const [v,sv]=useState(false);useEffect(()=>{const h=()=>sv(scro
 
 export const App=()=>{
   const au=useAuth(),[,f]=useState(0),[r,sr]=useState(parse()),[menu,setMenu]=useState(false),supN=useSupportBadge(au);
-  const [,sThm]=useState('');
   useEffect(()=>{initFx()},[]);
   useEffect(()=>{const h=()=>{sr(parse());setMenu(false);scrollTo(0,0)};addEventListener('hashchange',h);return()=>removeEventListener('hashchange',h)},[]);
   useEffect(()=>{document.title=(SITE.nm||'CSTT')+' — Counter-Strike 2'},[]);
@@ -95,7 +93,6 @@ export const App=()=>{
 <a class="rs" href="#/search" title=${t('search')} aria-label=${t('search')}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></a>
 <a class=${'sup-ic'+(supN>0?' has':'')} href=${au.admin?'#/admin/support':'#/support'} title=${ru?'Поддержка':'Support'} aria-label=${ru?'Поддержка':'Support'}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.2" fill="currentColor"/><circle cx="12" cy="11" r="1.2" fill="currentColor"/><circle cx="16" cy="11" r="1.2" fill="currentColor"/></svg>${supN>0&&html`<b>${supN>9?'9+':supN}</b>`}</a>
 <${MailBell} au=${au}/>
-<button type="button" class="thm" onClick=${()=>sThm(toggleMode())} title=${lang==='ru'?'Светлая / тёмная тема':'Light / dark theme'} aria-label=${lang==='ru'?'Переключить тему':'Toggle theme'}>${document.documentElement.dataset.theme==='light'?'☾':'☀'}</button>
 ${au.user?html`<a class="usr" href="#/profile">${au.profile&&au.profile.avatar?html`<img src=${au.profile.avatar} alt=""/>`:html`<i>${((au.profile&&au.profile.nick)||'?')[0]}</i>`}<span>${(au.profile&&au.profile.nick)||''}</span></a>`:html`<a class="btn" href="#/login">${t('signin')}</a>`}</div></div></header>
 <div class="menu-veil" onClick=${()=>setMenu(false)}></div>
 <div class="stage">
