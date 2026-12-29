@@ -1,4 +1,4 @@
-/* Настройки плашки матча: хранятся строкой JSON в site.mh (админка → Настройки сайта) */
+/* Настройки плашки матча: хранятся строкой JSON в site.mh (админка → Плашка матча) */
 import {useState,useEffect} from 'react';
 /* [ключ, подпись, по умолчанию, варианты | [мин,макс] | 'color' | 'img' | 'bool'] ; строка — заголовок раздела */
 export const MH=[
@@ -17,7 +17,33 @@ export const MH=[
  ['layout','Расположение команды','column',[['column','Лого над названием'],['row','Лого сбоку от названия']]],
  'Что показывать',
  ['sflag','Флаг внизу',true,'bool'],['srank','Место в рейтинге',true,'bool'],['slogo','Логотипы',true,'bool'],['sname','Названия команд',true,'bool'],['sdate','Дата',true,'bool'],['stour','Название турнира',true,'bool'],['sbo','Формат BO',true,'bool'],
+ 'Цвета и фон плашки',
+ ['bgc','Цвет плашки','','color',v=>`{background:${v}!important}`],
+ ['bc','Цвет рамки','','color',v=>`{border-color:${v}!important}`],
+ ['cnm','Названия команд','','color',v=>` .mteam .nm{color:${v}}`],
+ ['ctm','Время матча','','color',v=>` .hx-time{color:${v}}`],
+ ['cev','Название турнира','','color',v=>` .hx-ev{color:${v}}`],
+ ['ccd','Обратный отсчёт','','color',v=>` .mcenter .cd{color:${v}}`],
+ ['crk','Место в рейтинге','','color',v=>` .mteam .sb em{color:${v}}`],
+ ['blur','Размытие фона, px',0,[0,30],v=>` .mh-bg i{filter:blur(${v}px)}`],
+ ['gray','Фон в чёрно-белом, %',0,[0,100],v=>` .mh-bg{filter:grayscale(${v}%)}`],
+ 'Текст и отступы',
+ ['cw','Ширина центра, px',300,[140,520],v=>` .mh-main{grid-template-columns:1fr ${v}px 1fr!important}`],
+ ['top','Сдвиг содержимого вниз, px',0,[0,120],v=>` .mh-main{padding-top:${v}px!important}`],
+ ['gap','Отступы у команд, px',7,[0,40],v=>` .mteam{gap:${v}px}`],
+ ['cgap','Отступы в центре, px',6,[0,30],v=>` .mcenter{gap:${v}px}`],
+ ['fdt','Дата, px',12,[8,28],v=>` .hx-date{font-size:${v}px}`],
+ ['fev','Турнир, px',13,[8,32],v=>` .hx-ev{font-size:${v}px}`],
+ ['fbo','Формат BO, px',15,[8,36],v=>` .hx-st,HEAD .bo{font-size:${v}px}`],
+ ['fcd','Отсчёт, px',22,[10,56],v=>` .mcenter .cd{font-size:${v}px}`],
+ ['frk','Рейтинг, px',12,[8,32],v=>` .mteam .sb em{font-size:${v}px}`],
+ ['wnm','Жирность названий',700,[300,800],v=>` .mteam .nm{font-weight:${Math.round(v/100)*100}}`],
+ ['up','Названия заглавными',false,'bool',()=>` .mteam .nm{text-transform:uppercase}`],
+ ['lsh','Тень под логотипами',18,[0,60],v=>` .mteam .tlg{filter:drop-shadow(0 ${v}px ${v*1.3}px #0009)}`],
+ ['frad','Скругление флага, px',2,[0,24],v=>` .mteam .sb .flag{border-radius:${v}px!important}`],
+ ['scd','Обратный отсчёт',true,'bool',()=>` .mcenter .cd{display:none}`],
 ];
+export const mhCss=c=>c?MH.filter(f=>Array.isArray(f)&&f[4]&&c[f[0]]!==f[2]&&/^(#[0-9a-f]{6}|true|false|\d+)$/i.test(String(c[f[0]]))).map(f=>('HEAD'+f[4](c[f[0]])).replace(/HEAD/g,'.mhd.mhx')).join('\n'):'';
 export const PRESETS=[
  ['Как было',null],
  ['Флаги вместо свечения',{bg:'flag',sflag:false,op:35,size:50}],

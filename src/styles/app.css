@@ -2564,12 +2564,6 @@ main .orgban .btn{border-radius:999px!important}
 .mhx.st-bottom::after{background-position:bottom;background-size:100% 4px}
 .mhx.st-sides::after{background:linear-gradient(var(--ca),var(--ca)) left/4px 100% no-repeat,linear-gradient(var(--cb),var(--cb)) right/4px 100% no-repeat}
 @media(max-width:760px){.mhd.mhx{padding:14px 10px!important}.mhd.mhx .mteam .tlg{width:min(var(--mlg),60px)!important;height:min(var(--mlg),60px)!important}.mhd.mhx .mteam .nm{font-size:min(var(--mnm),13px)!important}.mhd.mhx .hx-time{font-size:min(var(--mtm),28px)!important}.mhd.mhx .hx-sc{font-size:min(var(--msc),26px)!important}}
-.mhe{width:100%}.mhe-p{margin-bottom:10px;pointer-events:none}
-.mhe-t{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.mhe-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.mhe-g h5{grid-column:1/-1;margin:8px 0 0;font-size:13px}
-.mhe-g label{display:flex;flex-direction:column;gap:4px}.mhe-g label.mhe-b{flex-direction:row;align-items:center}
-.mhe-i{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 /* без подсветки под курсором */
 .tk::before,.bx::after,.regbtn::after,.fsm::after,.fbig::after,.evhero::after,.tcard::after,.rcard::after,.card::after,.gf2::after,.thd::after{display:none!important}
 /* ===== light.css ===== */
@@ -2714,3 +2708,20 @@ html[data-theme=light] .mhd .mteam .nm{text-shadow:none}
 
 /* v40: таймер только в плашке матча, как время, но мельче */
 .mcenter .cd{color:#cfd5de;font-family:var(--fonth);font-weight:700;font-size:22px;letter-spacing:.01em;margin-top:6px}
+/* ===== админка: раздел «Плашка матча» ===== */
+.adm .mteam .sb{width:auto;background:none;border:0;padding:0;display:flex;overflow:visible}
+.mhp{flex:1;min-width:0;padding:18px}
+.mhp-top,.mhp-bar,.mhp-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.mhp-top h1{margin:0}.mhp-top em{color:var(--r);font-style:normal}.mhp-s{flex:1}
+.mhp-view{position:sticky;top:0;z-index:20;overflow:auto;max-height:55vh;background:var(--bg,#121213);padding:8px 0;margin-bottom:10px}
+.mhp-view a{pointer-events:none}
+.mhp-my{display:inline-flex;gap:2px}
+.mhp-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:inherit;padding:8px 10px;font:inherit;cursor:pointer}
+.mhp-tabs button.on{border-bottom-color:var(--r);font-weight:700}
+.mhp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:16px}
+.mhp-f{display:flex;flex-direction:column;gap:6px;min-width:0}.mhp-f.ch .mhp-l span{color:var(--r)}
+.mhp-f input[type=checkbox]{align-self:flex-start;width:18px;height:18px}
+.mhp-l{display:flex;justify-content:space-between;min-height:22px}.mhp-l button{background:none;border:0;color:inherit;cursor:pointer}
+.mhp-r{display:flex;gap:8px}.mhp-r input[type=range]{flex:1;min-width:0}.mhp-r input[type=number]{width:72px}
+.mhp-code{flex:1;min-width:180px}
+@media(max-height:700px){.mhp-view{position:static}}

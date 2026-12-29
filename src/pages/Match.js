@@ -1,5 +1,5 @@
 import {Countdown} from '../components/Countdown.js';
-import {parseMh,useLogoColor} from '../lib/matchhead.js';
+import {parseMh,useLogoColor,mhCss} from '../lib/matchhead.js';
 import {useState} from 'react';
 import {Comments} from '../components/Comments.js';
 import {html,F} from '../lib/html.js';
@@ -100,6 +100,7 @@ const MhBg=({c,A,B})=>{const u=T=>c.bg==='flag'?flagSrc(T):c.bg==='logo'?T.logo:
   return html`<div class="mh-bg" aria-hidden="true" style=${c.bg==='image'&&c.img?{backgroundImage:'url("'+c.img+'")'}:{}}><i style=${st(A)}></i><i style=${st(B)}></i></div>`};
 export const MatchHead=({m,cfg})=>{const c=parseMh(cfg!=null?cfg:SITE.mh),A=team(m.a),B=team(m.b),la=useLogoColor(A.logo,!!c&&c.src==='logo'),lb=useLogoColor(B.logo,!!c&&c.src==='logo'),
   col=(T,l,own)=>c&&c.src==='custom'?own:(l||T.col||'#4f4f50'),show=c||{},f=m.st==='fin',w=f&&m.s1!==m.s2?(m.s1>m.s2?m.a:m.b):null,R=tour(m.tour);return html`<section class=${'mhd'+(c?' mhx box-'+c.box+' bg-'+c.bg+' lay-'+c.layout+' st-'+c.stripe:'')} style=${{'--ca':col(A,la,c&&c.ca),'--cb':col(B,lb,c&&c.cb),...(c?{'--mh':c.h+'px','--mpad':c.pad+'px','--mrad':c.rad+'px','--mbw':c.bw+'px','--mop':c.op/100,'--msz':c.size+'%','--mfade':c.fade+'%','--mlg':c.logo+'px','--mnm':c.name+'px','--mtm':c.time+'px','--msc':c.score+'px','--mfl':c.flag+'px'}:{})}}>
+${c&&html`<style>${mhCss(c)}</style>`}
 ${c&&c.bg!=='plain'&&html`<${MhBg} c=${c} A=${A} B=${B}/>`}
 <div class="mh-main"><${Side} show=${show} id=${m.a} sc=${m.st==='up'?null:m.s1} cl=${f?(w===m.a?'w':w===m.b?'l':''):''}/>
 <div class="mcenter"><div class=${'hx-time'+(m.tm?'':' nd')}>${m.tm||m.d||'—'}</div>${show.sdate!==false&&m.tm&&m.d&&html`<div class="hx-date">${m.d}</div>`}${show.stour!==false&&R&&html`<a class="hx-ev" href=${'#/tournament/'+R.id}>${R.n}</a>`}<div class=${'hx-st '+m.st}>${m.st==='live'?'● LIVE':f?t('finished'):show.sbo!==false?'BO'+m.bo:''}</div>${show.sbo!==false&&m.st!=='up'&&html`<span class="bo">BO${m.bo}</span>`}<${Countdown} m=${m}/></div>
