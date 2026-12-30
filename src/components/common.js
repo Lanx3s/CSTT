@@ -10,6 +10,7 @@ import {t,L} from '../lib/i18n.js';
 const hash=s=>{let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 export const BG_STYLES=[['tri','Треугольники'],['stripes','Полосы'],['grid','Сетка'],['hex','Соты'],['rings','Круги'],['waves','Волны'],['dots','Точки'],['beams','Лучи'],['cross','Кресты'],['mesh','Свечение']];
 export const artBg=(col,seed='',style='')=>{
+  if(document.documentElement.classList.contains('ui-classic'))return 'linear-gradient(135deg,'+(col||'#d4141c')+',#0c1117 120%)';
   let h=hash(col+'|'+seed);const r=()=>{h=(h+0x6d2b79f5)>>>0;let z=Math.imul(h^h>>>15,1|h);z=z+Math.imul(z^z>>>7,61|z)^z;return((z^z>>>14)>>>0)/4294967296};
   const c=/^#[0-9a-fA-F]{3,8}$/.test(col||'')?col:'#d4141c',W=1200,H=320,n=v=>v.toFixed(0);
   const st=BG_STYLES.some(x=>x[0]===style)?style:(BG_STYLES.some(x=>x[0]===SITE.bgstyle)?SITE.bgstyle:'tri');
