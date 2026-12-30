@@ -2,6 +2,10 @@
 import {useState,useEffect} from 'react';
 /* [ключ, подпись, по умолчанию, варианты | [мин,макс] | 'color' | 'img' | 'bool'] ; строка — заголовок раздела */
 export const MH=[
+ 'Дизайн',
+ ['design','Дизайн плашки','std',[['std','Обычная'],['glass','Стекло (вариант 10)']]],
+ ['gcol','Стекло: цвет свечения','','color'],['gop','Стекло: яркость свечения, %',28,[0,80]],['gfh','Стекло: высота флага, px',170,[90,230]],
+ ['gblur','Стекло: размытие, px',22,[0,40]],['grad','Стекло: скругление, px',8,[0,32]],['gmaps','Стекло: счёт по картам',true,'bool'],
  'Плашка',
  ['box','Вид','card',[['card','Карточка'],['flat','Только фон, без рамки и тени'],['none','Убрать плашку совсем']]],
  ['h','Высота, px',236,[160,460]],['pad','Внутренний отступ, px',24,[0,60]],['rad','Скругление, px',30,[0,60]],['bw','Рамка, px',1,[0,6]],
@@ -44,7 +48,7 @@ export const MH=[
  ['scd','Обратный отсчёт',true,'bool',()=>` .mcenter .cd{display:none}`],
 ];
 export const mhCss=c=>c?MH.filter(f=>Array.isArray(f)&&f[4]&&c[f[0]]!==f[2]&&/^(#[0-9a-f]{6}|true|false|\d+)$/i.test(String(c[f[0]]))).map(f=>('HEAD'+f[4](c[f[0]])).replace(/HEAD/g,'.mhd.mhx')).join('\n'):'';
-export const PRESETS=[
+export const PRESETS=[['Вариант 10 (стекло)',{design:'glass'}],
  ['Как было',null],
  ['Флаги вместо свечения',{bg:'flag',sflag:false,op:35,size:50}],
  ['Крупные лого',{bg:'logo',op:14,size:45,rad:8}],

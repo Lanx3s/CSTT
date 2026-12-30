@@ -98,7 +98,23 @@ ${same.length>0&&html`<${Box} h=${t('sameEvent')} href=${'#/tournament/'+m.tour}
 /* шапка матча: на странице матча и внутри новостей */
 const MhBg=({c,A,B})=>{const u=T=>c.bg==='flag'?flagSrc(T):c.bg==='logo'?T.logo:null,st=T=>u(T)?{backgroundImage:'url("'+u(T)+'")'}:{};
   return html`<div class="mh-bg" aria-hidden="true" style=${c.bg==='image'&&c.img?{backgroundImage:'url("'+c.img+'")'}:{}}><i style=${st(A)}></i><i style=${st(B)}></i></div>`};
-export const MatchHead=({m,cfg})=>{const c=parseMh(cfg!=null?cfg:SITE.mh),A=team(m.a),B=team(m.b),la=useLogoColor(A.logo,!!c&&c.src==='logo'),lb=useLogoColor(B.logo,!!c&&c.src==='logo'),
+/* вариант 10: стеклянные карточки команд с ровными флагами */
+const GlassHead=({m,c})=>{const A=team(m.a),B=team(m.b),R=tour(m.tour),f=m.st==='fin',up=m.st==='up',maps=(m.maps||[]).filter(x=>x&&x.m);
+  const card=T=>{const u=flagSrc(T);return html`<a class="gl-card" href=${'#/team/'+T.id}>
+${c.sflag!==false&&html`<span class="gl-flag" style=${u?{backgroundImage:'url("'+u+'")'}:{}}></span>`}
+${c.slogo!==false&&html`<span class=${'gl-logo'+(c.sflag===false?' solo':'')}><${TeamLogo} x=${T} s=${c.logo}/></span>`}
+${c.sname!==false&&html`<b class="gl-nm">${T.name}</b>`}${c.srank!==false&&T.rank?html`<small>#${T.rank}</small>`:null}</a>`};
+  return html`<section class="gl" style=${{'--gc':c.gcol||'#ff2d41','--go':c.gop/100,'--gfh':c.gfh+'px','--gb':c.gblur+'px','--gr':c.grad+'px','--mlg':c.logo+'px','--mnm':c.name+'px','--mtm':c.time+'px','--msc':c.score+'px'}}>
+<div class="gl-row">${card(A)}<div class="gl-mid">
+${c.stour!==false&&R&&html`<a class="gl-chip" href=${'#/tournament/'+R.id}>${R.n}</a>`}
+${up?html`<b class="gl-time">${m.tm||m.d||'—'}</b>`:html`<span class=${'gl-st '+m.st}>${f?t('finished'):'LIVE'}</span><b class="gl-score">${m.s1} : ${m.s2}</b>`}
+${up&&m.tm&&html`<small>МСК</small>`}${c.sdate!==false&&m.d&&(m.tm||!up)&&html`<strong>${m.d}</strong>`}${c.sbo!==false&&html`<small>BO${m.bo}</small>`}
+${c.scd!==false&&html`<${Countdown} m=${m} cols=${true}/>`}</div>${card(B)}</div>
+${c.gmaps&&!up&&maps.length>0&&html`<div class="gl-maps">${maps.map((x,i)=>html`<div key=${i}><b>${x.m}</b><strong>${x.s1??x.a??'–'} : ${x.s2??x.b??'–'}</strong></div>`)}</div>`}
+${m.note&&html`<div class="mh-note">${m.note}</div>`}</section>`};
+
+export const MatchHead=({m,cfg})=>{const cf=parseMh(cfg!=null?cfg:SITE.mh);return cf&&cf.design==='glass'?html`<${GlassHead} m=${m} c=${cf}/>`:html`<${StdHead} m=${m} cfg=${cfg}/>`};
+const StdHead=({m,cfg})=>{const c=parseMh(cfg!=null?cfg:SITE.mh),A=team(m.a),B=team(m.b),la=useLogoColor(A.logo,!!c&&c.src==='logo'),lb=useLogoColor(B.logo,!!c&&c.src==='logo'),
   col=(T,l,own)=>c&&c.src==='custom'?own:(l||T.col||'#4f4f50'),show=c||{},f=m.st==='fin',w=f&&m.s1!==m.s2?(m.s1>m.s2?m.a:m.b):null,R=tour(m.tour);return html`<section class=${'mhd'+(c?' mhx box-'+c.box+' bg-'+c.bg+' lay-'+c.layout+' st-'+c.stripe:'')} style=${{'--ca':col(A,la,c&&c.ca),'--cb':col(B,lb,c&&c.cb),...(c?{'--mh':c.h+'px','--mpad':c.pad+'px','--mrad':c.rad+'px','--mbw':c.bw+'px','--mop':c.op/100,'--msz':c.size+'%','--mfade':c.fade+'%','--mlg':c.logo+'px','--mnm':c.name+'px','--mtm':c.time+'px','--msc':c.score+'px','--mfl':c.flag+'px'}:{})}}>
 ${c&&html`<style>${mhCss(c)}</style>`}
 ${c&&c.bg!=='plain'&&html`<${MhBg} c=${c} A=${A} B=${B}/>`}
