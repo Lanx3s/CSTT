@@ -2789,27 +2789,9 @@ section.mhd.mhx .sb .flag{width:28px!important;height:21px!important}}
 .hub-in{display:flex;gap:8px;align-items:stretch}.hub textarea,.hub input{background:var(--p3);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font:inherit;min-width:0}.hub-in textarea,.hub-ed textarea{flex:1;width:100%;min-height:46px;resize:vertical}.hub-err{color:var(--r);margin:0;padding:4px 14px}
 @media(max-width:760px){.hub{grid-template-columns:minmax(0,1fr)}.hub-rooms{flex-direction:row;overflow-x:auto}.hub-rooms a{flex:none;padding:8px 12px}.hub-rooms small{display:none}.hub textarea,.hub input{font-size:16px}.hub-av{width:32px;height:32px;font-size:11px}}
 /* ===== новый год ===== */
-.ny-garland{position:fixed;top:0;left:0;right:0;z-index:300;display:flex;justify-content:space-between;pointer-events:none;border-top:2px solid #2c4a35;height:18px;overflow:hidden}
-.ny-garland i{width:8px;height:13px;flex:none;border-radius:50%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:nyb 1.8s var(--d) infinite alternate}
-.ny-snow{position:fixed;inset:0;z-index:250;pointer-events:none;overflow:hidden}.ny-snow i{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.55;animation:nys var(--t) var(--d) linear infinite}
-.ny-btn{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:400;width:42px;height:42px;border-radius:50%;border:1px solid var(--ln);background:var(--p2);color:var(--tx);font-size:20px;cursor:pointer}
-html.ny .bx>h3:after{content:"❄";margin-left:auto;padding-left:8px;opacity:.45}
-html.ny header.top .logo{position:relative}html.ny header.top .logo:after{content:"🎅";position:absolute;left:20px;top:-7px;font-size:17px;transform:rotate(20deg)}
 @keyframes nyb{to{opacity:.3;box-shadow:none}}@keyframes nys{to{transform:translate3d(40px,105vh,0)}}
 /* ===== итоги года ===== */
-.yr-ban{display:flex;align-items:center;gap:14px;margin:12px 0;padding:16px 20px;border-radius:14px;color:#fff;border:1px solid #ffd34d66;background:linear-gradient(100deg,#3a0b14,#10224a,#3a0b14);background-size:250% 100%;animation:yrg 8s ease-in-out infinite alternate}
-.yr-ban span:nth-child(2){display:flex;flex-direction:column;flex:1;min-width:0}.yr-ban b{font:800 22px Unbounded,sans-serif;color:#ffd34d}.yr-ball{font-size:34px}.yr-ban em{font-size:26px;font-style:normal}
-.yr{padding-top:12px}.yr-hero{position:relative;overflow:hidden;text-align:center;padding:56px 16px;border-radius:18px;color:#fff;background:linear-gradient(120deg,#0b1026,#3a0b14,#0b2a2a,#0b1026);background-size:300% 100%;animation:yrg 14s ease-in-out infinite alternate}
-.yr-hero h1{font:900 clamp(28px,7vw,64px)/1.1 Unbounded,sans-serif;margin:0 0 10px;background:linear-gradient(90deg,#ffd34d,#fff,#ff6b7a,#ffd34d);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:yrt 4s linear infinite;overflow-wrap:anywhere}.yr-hero p{max-width:640px;margin:0 auto 16px;white-space:pre-wrap}.yr-hero>*:not(.yr-fw){position:relative;z-index:1}
-.yr-fw span{position:absolute;width:0;height:0}.yr-fw .f0{left:15%;top:35%}.yr-fw .f1{left:82%;top:28%}.yr-fw .f2{left:65%;top:75%}.yr-fw i{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffd34d;opacity:0;animation:yrf 1.6s ease-out 3}.yr-fw .f1 i{background:#4da3ff;animation-delay:.5s}.yr-fw .f2 i{background:#ff2d41;animation-delay:1s}
-.yr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:14px 0}
-.yr-grid article{--x:50%;--y:0;display:flex;flex-direction:column;gap:6px;min-width:0;padding:20px;border-radius:14px;border:1px solid var(--ln);background:radial-gradient(220px at var(--x) var(--y),#ffd34d26,transparent),var(--p);animation:yrin .7s var(--d) both;transition:transform .25s,border-color .25s}
-.yr-grid article:hover{transform:translateY(-5px);border-color:#ffd34d88}.yr-grid article.wide{grid-column:span 2}.yr-grid i{font-style:normal;font-size:28px}.yr-grid strong{font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}.yr-grid strong.num{font:900 40px Unbounded,sans-serif;color:#ffd34d}.yr-grid span{color:var(--mu)}
-.yr-adm{display:flex;flex-direction:column;gap:10px;min-width:0;padding:16px;flex:1}.yr-adm label{display:flex;flex-direction:column;gap:4px}.yr-adm label.chk{flex-direction:row;align-items:center}.yr-adm input:not([type=checkbox]),.yr-adm textarea{width:100%;min-width:0;box-sizing:border-box}
-.yr-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.yr-x{display:flex;gap:6px}.yr-x input{flex:1}
-@media(max-width:600px){.yr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.yr-grid article{padding:12px}.yr-grid article.wide{grid-column:1/-1}.yr-grid strong.num{font-size:28px}.yr-ban{padding:12px}.yr-ban b{font-size:16px}}
 @keyframes yrg{to{background-position:100% 0}}@keyframes yrt{to{background-position:200% 0}}@keyframes yrin{from{opacity:0;transform:translateY(24px) scale(.95)}}
 @keyframes yrf{0%{opacity:1;transform:rotate(var(--a)) translateX(0)}100%{opacity:0;transform:rotate(var(--a)) translateX(110px)}}
-@media(prefers-reduced-motion:reduce){.ny-snow{display:none}.ny-garland i,.yr-ban,.yr-hero,.yr-hero h1,.yr-grid article{animation:none}}
 .hub-det summary{cursor:pointer;color:var(--mu);min-height:28px}.hub-f{margin-top:4px}
 @media(max-width:760px){.hub-main{height:82vh;height:82dvh}.hub-main header{padding:6px 10px}.hub-main h1{font-size:15px}.hub-list{padding:10px}}
