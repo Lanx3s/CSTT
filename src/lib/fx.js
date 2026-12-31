@@ -147,9 +147,9 @@ export const trophy=el=>{let dead=false,end=()=>{};
   }).catch(e=>console.warn('3D недоступно',e));
   return()=>{dead=true;end()}};
 /* Объёмный новогодний декор: хвоя, стеклянные шары, гирлянда. Координаты в пикселях экрана */
-export const decor3d=el=>{let dead=false,end=()=>{};
+export const decor3d=(el,parts={},size=1)=>{let dead=false,end=()=>{};
   Promise.all([import('three'),import('three/examples/jsm/environments/RoomEnvironment.js')]).then(([T,{RoomEnvironment}])=>{if(dead)return;
-  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,R=new T.WebGLRenderer({antialias:true,alpha:true}),H=260;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,R=new T.WebGLRenderer({antialias:true,alpha:true}),H=Math.round(300*size);
   R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=T.ACESFilmicToneMapping;el.appendChild(R.domElement);
   const S=new T.Scene(),C=new T.PerspectiveCamera(30,1,10,3000),pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.03).texture;S.environmentIntensity=.55;
   const sun=new T.DirectionalLight(0xfff0dd,1.6);sun.position.set(-1,1,2);S.add(sun);
@@ -180,8 +180,8 @@ export const decor3d=el=>{let dead=false,end=()=>{};
   const free=()=>root&&root.traverse(o=>{if(o.geometry&&o.geometry!==needle&&!o.isSprite)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()});
   const build=()=>{const W=el.clientWidth;free();root&&S.remove(root);root=new T.Group();S.add(root);balls=[];lights=[];
     R.setSize(W,H);C.aspect=W/H;C.position.z=H/2/Math.tan(15*Math.PI/180);C.updateProjectionMatrix();
-    const s=Math.max(.3,Math.min(.62,W/2200)),top=H/2,L=-W/2,Rt=W/2;garland(W);branch(L-10,top+14,1,s);branch(Rt+10,top+14,-1,s);
-    [[40,70,26,0x8e0f14,.12],[105,35,20,0xc99a45,.22],[170,55,17,0xb9c4cc,.35],[235,20,13,0x8e0f14,.1]].forEach(([dx,len,r,c,q])=>{
+    const s=Math.max(.42,Math.min(.9,W/1550))*size,top=H/2,L=-W/2,Rt=W/2;parts.lights&&garland(W);if(parts.branches){branch(L-10,top-8,1,s);branch(Rt+10,top-8,-1,s)};
+    parts.balls&&[[40,70,26,0x8e0f14,.12],[105,35,20,0xc99a45,.22],[170,55,17,0xb9c4cc,.35],[235,20,13,0x8e0f14,.1]].forEach(([dx,len,r,c,q])=>{
       ball(L+dx*s,top-8,len*s*.5+6,r*s,c,q);ball(Rt-dx*s,top-8,(95-len)*s*.5+8,r*s,c,q)})};
   let mx=1e9,f,last=0;const sc=()=>{el.style.opacity=scrollY>60?0:''};addEventListener('scroll',sc,{passive:true});sc();const mv=e=>{mx=e.clientY<H?e.clientX-el.clientWidth/2:1e9};
   const run=t=>{f=requestAnimationFrame(run);if(t-last<32||document.hidden)return;const dt=Math.min(.05,(t-last)/1000);last=t;
@@ -191,4 +191,23 @@ export const decor3d=el=>{let dead=false,end=()=>{};
   if(calm){lights.forEach(l=>l.sp.scale.setScalar(40));R.render(S,C)}else f=requestAnimationFrame(run);
   end=()=>{cancelAnimationFrame(f);removeEventListener('resize',build);removeEventListener('scroll',sc);removeEventListener('pointermove',mv);free();pm.dispose();R.dispose();R.forceContextLoss();R.domElement.remove()};
   }).catch(e=>console.warn('декор недоступен',e));
+  return()=>{dead=true;end()}};
+
+/* парящие 3D-объекты на фоне шоу итогов */
+export const objects3d=(el,kind='mix',count=26,accent='#d7191f')=>{let dead=false,end=()=>{};
+  Promise.all([import('three'),import('three/examples/jsm/environments/RoomEnvironment.js')]).then(([T,{RoomEnvironment}])=>{if(dead)return;
+    const still=matchMedia('(prefers-reduced-motion:reduce)').matches,R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.toneMapping=T.ACESFilmicToneMapping;el.appendChild(R.domElement);
+    const S=new T.Scene(),C=new T.PerspectiveCamera(45,1,.1,100),pm=new T.PMREMGenerator(R);C.position.z=14;S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+    const M=c=>new T.MeshStandardMaterial({color:c,metalness:.9,roughness:.22}),mats=[M(accent),M(0xd8a94f),M(0xc5ced8)];
+    const star=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.22:.5;star[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+    const geo={box:new T.BoxGeometry(.7,.7,.7),rx:new T.BoxGeometry(.73,.73,.12),ry:new T.BoxGeometry(.12,.73,.73),ball:new T.SphereGeometry(.42,32,24),star:new T.ExtrudeGeometry(star,{depth:.14,bevelSize:.04,bevelThickness:.05}),cry:new T.OctahedronGeometry(.5),disc:new T.CylinderGeometry(.42,.42,.09,40),rim:new T.TorusGeometry(.42,.06,12,48)};
+    const make={gifts:(g,m,m2)=>g.add(new T.Mesh(geo.box,m),new T.Mesh(geo.rx,m2),new T.Mesh(geo.ry,m2)),balls:(g,m)=>g.add(new T.Mesh(geo.ball,m)),stars:(g,m)=>g.add(new T.Mesh(geo.star,m)),crystals:(g,m)=>{const o=new T.Mesh(geo.cry,m);o.scale.y=1.5;g.add(o)},medals:(g,m,m2)=>{const d=new T.Mesh(geo.disc,m);d.rotation.x=Math.PI/2;g.add(d,new T.Mesh(geo.rim,m2))}},keys=Object.keys(make);
+    const items=Array.from({length:count},(_,i)=>{const g=new T.Group();make[kind==='mix'?keys[i%keys.length]:kind]?.(g,mats[i%3],mats[(i+1)%3]);
+      const side=i%2?1:-1;g.position.set(side*(5+Math.random()*7),Math.random()*16-8,Math.random()*7-5);g.rotation.set(Math.random()*6,Math.random()*6,0);S.add(g);return {g,v:.3+Math.random()*.6,side,x:Math.abs(g.position.x)}});
+    let f,last=performance.now(),mx=0;const mv=e=>{mx=e.clientX/innerWidth-.5};
+    const size=()=>{const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()};
+    const run=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;items.forEach(o=>{o.g.position.y+=o.v*dt;if(o.g.position.y>8.5)o.g.position.y=-8.5;o.g.position.x=o.side*o.x*Math.min(1,C.aspect/1.7);o.g.rotation.x+=dt*o.v*.6;o.g.rotation.y+=dt*o.v});C.position.x+=(mx*2-C.position.x)*.03;R.render(S,C);if(!still)f=requestAnimationFrame(run)};
+    size();addEventListener('resize',size);addEventListener('pointermove',mv);f=requestAnimationFrame(run);
+    end=()=>{cancelAnimationFrame(f);removeEventListener('resize',size);removeEventListener('pointermove',mv);Object.values(geo).forEach(o=>o.dispose());mats.forEach(o=>o.dispose());pm.dispose();R.dispose();R.forceContextLoss();R.domElement.remove()};
+  }).catch(e=>console.warn('объекты недоступны',e));
   return()=>{dead=true;end()}};
