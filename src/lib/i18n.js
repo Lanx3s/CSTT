@@ -13,6 +13,7 @@ export const X={
   soonT:['Скоро','Upcoming'],goingT:['Идёт','Ongoing'],finished:['Завершён','Finished'],Finished:['Завершён','Finished'],Playoffs:['Плей-офф','Playoffs'],Registration:['Регистрация','Registration'],
   'Group stage':['Групповой этап','Group stage'],Swiss:['Швейцарская система','Swiss stage'],GSL:['Группы GSL','GSL groups'],'Round of 32':['1/16 финала','Round of 32'],'Round of 16':['1/8 финала','Round of 16'],Quarterfinal:['Четвертьфинал','Quarterfinal'],Semifinal:['Полуфинал','Semifinal'],'Third place':['Матч за 3 место','Third place'],'Grand Final':['Гранд-финал','Grand final'],'Upper bracket':['Верхняя сетка','Upper bracket'],'Lower bracket':['Нижняя сетка','Lower bracket'],'Upper final':['Финал верхней','Upper final'],'Lower final':['Финал нижней','Lower final'],'Upper semifinal':['Полуфинал верхней','Upper semifinal'],'Upper round':['Верхняя, раунд','Upper round'],'Lower round':['Нижняя, раунд','Lower round'],
   round:['Раунд','Round'],group:['Группа','Group'],swissRec:['рекорд','record'],record:['Рекорд','Record'],qualified:['Прошли дальше','Qualified'],eliminated:['Выбыли','Eliminated'],inPlay:['В игре','In play'],played:['И','P'],mapDiff:['+/- карты','Map diff'],pts:['Очки','Pts'],gslOpen:['Стартовые матчи','Opening matches'],gslMid:['Верхний / нижний','Winners / elimination'],gslDec:['Решающий матч','Decider'],gslWin:['Победители','Winners'],gslElim:['На вылет','Elimination'],
+  hub:['Лобби','Lobby'],
   prevTeams:['Прошлые команды','Previous teams'],noTeam:['Без команды','Free agent'],socT:['Мы в соцсетях','Follow CSTT'],matchPage:['Страница матча','Match page'],lineups:['Составы','Lineups'],plCmp:['Сравнение игроков','Player comparison'],fmtM:['Формат','Format'],forum:['Форум','Forum'],
   /* матч */
   maps:['Карты','Maps'],map:['Карта','Map'],pick:['Выбор','Pick'],ban:['Бан','Ban'],left:['Осталась','Left over'],decider:['Решающая','Decider'],vetoT:['Выбор карт','Map veto'],pickedBy:['выбрала','picked by'],removed:['убрала','removed'],pickedM:['выбрала','picked'],leftM:['осталась','left over'],
@@ -32,4 +33,4 @@ export let lang='ru';
 export const setLang=v=>{lang=v;try{localStorage.lang=v}catch(e){}document.documentElement.lang=v};
 export const t=k=>X[k]?X[k][lang==='ru'?0:1]:k;
 export const L=a=>a?a[lang==='ru'?0:1]:'';
-export const NAV=[['news','news'],['tournaments','tournaments'],['hall','hall'],['matches','matches'],['rankings','rankings'],['teams','teams'],['players','players'],['stats','stats'],['forum','forum']];
+export const NAV=[['news','news'],['tournaments','tournaments'],['hall','hall'],['matches','matches'],['hub','hub'],['rankings','rankings'],['teams','teams'],['players','players'],['stats','stats'],['forum','forum']];

@@ -1680,3 +1680,52 @@ begin
   end if;
   update team_edits set status=case when p_ok then 'approved' else 'rejected' end,reason=p_reason where id=p_id;
 end $$;
+
+-- ===== v48: новогоднее оформление, итоги года, лобби =====
+alter table site add column if not exists season text;
+create table if not exists hub_msgs(id bigserial primary key,uid uuid not null default auth.uid() references auth.users(id) on delete cascade,room text not null check(room in('chat','lfp','lft','scrim','help')),body text not null check(char_length(body) between 1 and 1000),meta jsonb not null default '{}' check(octet_length(meta::text)<1500),reply bigint references hub_msgs(id) on delete set null,nick text,avatar text,badge text,tag text,pinned boolean not null default false,edited timestamptz,created_at timestamptz not null default now());
+create table if not exists hub_likes(msg bigint references hub_msgs(id) on delete cascade,uid uuid default auth.uid() references auth.users(id) on delete cascade,primary key(msg,uid));
+create table if not exists hub_titles(uid uuid primary key references auth.users(id) on delete cascade,title text not null);
+create or replace function public.hub_guard() returns trigger language plpgsql security definer set search_path=public as $$
+begin
+  if tg_op='UPDATE' then
+    -- служебные поля не меняются; приписку и закрепление меняет только админ
+    new.uid:=old.uid; new.room:=old.room; new.nick:=old.nick; new.avatar:=old.avatar; new.badge:=old.badge; new.created_at:=old.created_at;
+    if not public.is_admin() then new.pinned:=old.pinned; new.tag:=old.tag; end if;
+    if new.body is distinct from old.body then
+      if public.cstt_bad(new.body) then raise exception 'Сообщение содержит запрещённые слова'; end if;
+      new.edited:=now();
+    end if;
+    return new;
+  end if;
+  new.uid:=auth.uid(); new.pinned:=false; new.edited:=null; new.created_at:=now();
+  if exists(select 1 from profiles where id=new.uid and coalesce(banned,0)<>0) then raise exception 'Ваш аккаунт заблокирован'; end if;
+  if exists(select 1 from hub_msgs where uid=new.uid and created_at>now()-interval '3 seconds') then raise exception 'Не так быстро: подождите пару секунд'; end if;
+  if public.cstt_bad(new.body||' '||new.meta::text) then raise exception 'Сообщение содержит запрещённые слова'; end if;
+  select nick,avatar into new.nick,new.avatar from profiles where id=new.uid;
+  new.nick:=coalesce(nullif(new.nick,''),'Игрок');
+  new.badge:=case when public.is_admin() then 'admin'
+    when exists(select 1 from org_members where uid=new.uid and status='active') then 'org'
+    when exists(select 1 from team_apps where uid=new.uid and status='approved') then 'cap'
+    when exists(select 1 from profiles where id=new.uid and pid is not null) then 'player' end;
+  select title into new.tag from hub_titles where uid=new.uid;
+  if not found then new.tag:=null; end if;
+  return new;
+end $$;
+drop trigger if exists hub_guard on hub_msgs;
+create trigger hub_guard before insert or update on hub_msgs for each row execute function public.hub_guard();
+create or replace function public.hub_set_title(p_uid uuid,p_title text) returns void language plpgsql security definer set search_path=public as $$
+begin
+  if not public.is_admin() then raise exception 'Только администратор'; end if;
+  if btrim(coalesce(p_title,''))='' then delete from hub_titles where uid=p_uid;
+  else insert into hub_titles values(p_uid,left(btrim(p_title),24)) on conflict(uid) do update set title=excluded.title; end if;
+  update hub_msgs set tag=nullif(left(btrim(coalesce(p_title,'')),24),'') where uid=p_uid;
+end $$;
+alter table hub_msgs enable row level security; alter table hub_likes enable row level security; alter table hub_titles enable row level security;
+drop policy if exists hm_r on hub_msgs; create policy hm_r on hub_msgs for select using(true);
+drop policy if exists hm_i on hub_msgs; create policy hm_i on hub_msgs for insert to authenticated with check(uid=auth.uid());
+drop policy if exists hm_u on hub_msgs; create policy hm_u on hub_msgs for update to authenticated using(uid=auth.uid() or public.is_admin());
+drop policy if exists hm_d on hub_msgs; create policy hm_d on hub_msgs for delete to authenticated using(uid=auth.uid() or public.is_admin());
+drop policy if exists hl_r on hub_likes; create policy hl_r on hub_likes for select using(true);
+drop policy if exists hl_i on hub_likes; create policy hl_i on hub_likes for insert to authenticated with check(uid=auth.uid());
+drop policy if exists hl_d on hub_likes; create policy hl_d on hub_likes for delete to authenticated using(uid=auth.uid());

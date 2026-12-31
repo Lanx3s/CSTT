@@ -32,6 +32,8 @@ import {Support} from './pages/Support.js';
 import {useSupportBadge} from './lib/support.js';
 import {TourReg} from './pages/TourReg.js';
 import {Hall} from './pages/Hall.js';
+import {Hub} from './pages/Hub.js';
+import {Year,YearBanner,Decor} from './pages/Year.js';
 import {GrandFinal,Socials} from './components/Extra.js';
 import {Admin} from './admin/Admin.js';
 import {initFx} from './lib/fx.js';
@@ -46,6 +48,7 @@ const NI={
   teams:'M9 5a3.2 3.2 0 1 0 0 6.4A3.2 3.2 0 0 0 9 5zM3 20c0-3.3 2.7-6 6-6s6 2.700 6 6M17 7.500a2.500 2.500 0 1 1 0 5M16.500 14.200c2.700.3 4.500 2.500 4.500 5.300',
   players:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-4.400 3.600-8 8-8s8 3.600 8 8',
   stats:'M3 20h18M5 16l4-5 4 3 6-8M16 6h3v3',
+  hub:'M3 5h13v9H8l-5 4V5zM9 17h8l4 3V9h-2',
   forum:'M4 5h16v11H9.500L4 20.500V5zM8 9h8M8 12h5'};
 const NavIc=({k})=>NI[k]?html`<svg class="ni" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d=${NI[k]}/></svg>`:null;
 
@@ -53,7 +56,7 @@ import {Inbox,MailBell} from './pages/Inbox.js';
 import {MyTeam} from './pages/MyTeam.js';
 import {Maintenance} from './pages/Maintenance.js';
 const parse=()=>location.hash.replace(/^#\/?/,'').split('/');
-const ROUTES={'':Home,news:News,matches:Matches,match:Match,tournaments:Tours,tournament:Tour,rankings:Rank,teams:Teams,team:Team,players:Players,player:Player,stats:Stats,search:Search,forum:Forum,apply:TeamApply,organizer:OrgApply,pcard:PlayerStats,reset:Reset,support:Support,tourreg:TourReg,login:Login,profile:Profile,user:User,users:Users,hall:Hall,inbox:Inbox,myteam:MyTeam};
+const ROUTES={hub:Hub,year:Year,'':Home,news:News,matches:Matches,match:Match,tournaments:Tours,tournament:Tour,rankings:Rank,teams:Teams,team:Team,players:Players,player:Player,stats:Stats,search:Search,forum:Forum,apply:TeamApply,organizer:OrgApply,pcard:PlayerStats,reset:Reset,support:Support,tourreg:TourReg,login:Login,profile:Profile,user:User,users:Users,hall:Hall,inbox:Inbox,myteam:MyTeam};
 
 const Ticker=()=>{
   const live=MS.filter(m=>m.st==='live'),up=MS.filter(m=>m.st==='up').sort(byTime).slice(0,8),fin=MS.filter(m=>m.st==='fin').sort(byRecent).slice(0,6);
@@ -99,7 +102,7 @@ ${au.user?html`<a class="usr" href="#/profile">${au.profile&&au.profile.avatar?h
 ${SITE.ann_text&&html`<div class="annbar" style=${SITE.ann_col?{background:SITE.ann_col}:{}}>${SITE.ann_url?html`<a href=${SITE.ann_url}>${SITE.ann_text}</a>`:SITE.ann_text}</div>`}
 ${DEMO&&html`<div class="annbar demo">${t('demo')}</div>`}
 ${SITE.s_strip!=='0'&&html`<${Ticker}/>`}
-<main class="wrap"><div class="pg" key=${r.join('/')}><${P} id=${r[1]} q=${r[1]} tab=${r[2]}/></div></main>
+<${Decor}/><main class="wrap">${!r[0]&&html`<${YearBanner}/>`}<div class="pg" key=${r.join('/')}><${P} id=${r[1]} q=${r[1]} tab=${r[2]}/></div></main>
 <footer><div class="wrap"><div class="fl0"><img src=${SITE.logo||LOGO} alt=""/><b>${SITE.nm||'CSTT'}</b></div>${SITE.about&&html`<p class="fa">${SITE.about}</p>`}
 <${Socials}/><div class="fl"><a href="#/support">${ru?'Поддержка':'Support'}</a><a href="#/apply">${ru?'Изменить состав команды':'Edit team roster'}</a><a href="#/organizer">${ru?'Стать организатором':'Become an organizer'}</a>${au.org&&au.org.length>0&&html`<a href="#/org">${ru?'Кабинет организатора':'Organizer panel'}</a>`}${SITE.email&&html`<a href=${'mailto:'+SITE.email}>${SITE.email}</a>`}</div>
 <div class="mu">${SITE.ft||'© 2026 CSTT · Counter-Strike 2'}</div></div></footer></div></div><${ToTop}/></div>`};
