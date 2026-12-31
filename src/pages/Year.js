@@ -5,10 +5,8 @@ import {html} from '../lib/html.js';
 import {sb} from '../lib/supabase.js';
 import {SITE,TEAMS,PL,MS,TR,team,player,match,tour} from '../lib/data.js';
 import {TeamLogo} from '../components/common.js';
-import {snow,fireworks,trophy} from '../lib/nyfx.js';
-import {decor3d} from '../lib/decor3d.js';
+import {snow,fireworks,trophy,decor3d} from '../lib/fx.js';
 import LOGO from '../assets/logo.png';
-import '../styles/year.css';
 
 const CARDS=[['teams','Команд на платформе'],['players','Игроков'],['matches','Матчей сыграно'],['tours','Турниров проведено'],['maps','Карт сыграно'],['prize','Разыграно призовых'],['champ','Чемпион года'],['mvp','MVP года'],['sniper','Лучший снайпер'],['rookie','Открытие года'],['team','Команда года'],['match','Матч года'],['map','Самая популярная карта'],['clutch','Клатч года'],['rating','Лучший рейтинг'],['growth','Прорыв года'],['views','Зрителей на трансляциях'],['community','Участников сообщества'],['new','Что нового на платформе'],['moment','Момент года'],['org','Организатор года'],['thanks','Благодарности'],['plans','Планы на следующий год']];
 export const season=()=>{let s={};try{s=JSON.parse(SITE.season||'{}')||{}}catch(e){}return {decor:s.decor!==false,year:s.year!==false,y:{title:'Итоги года 2026',intro:'',vals:{},notes:{},extra:[],...s.y}}};
