@@ -33,7 +33,7 @@ export const Hero=()=>{
 </div>
 <div class="hero-fig">
 <div class="fig-halo"></div><div class="fig-ring r1"></div><div class="fig-ring r2"></div><div class="fig-ring r3"></div>
-<div class="fig-wrap"><img class="fig-img" src=${HERO} alt="" draggable="false"/><img class="fig-img sh" src=${HERO} alt="" aria-hidden="true" draggable="false"/></div>
+<div class="fig-wrap"><img class="fig-img" src=${HERO} alt="" draggable="false"/></div>
 ${top&&html`<a class="hero-chip c1" href=${'#/team/'+top.id}><${TeamLogo} x=${top} s=${34}/><span><small>${ru?'№1 в рейтинге':'Ranked #1'}</small><b>${top.name}</b></span></a>`}
 ${nxt&&A&&B&&html`<a class=${'hero-chip c2'+(nxt.st==='live'?' live':'')} href=${'#/match/'+nxt.id}><span class="hc-t"><small>${nxt.st==='live'?'● LIVE':(ru?'Ближайший матч':'Next match')}</small><b><${TeamLogo} x=${A} s=${20}/>${A.tag}<em>${nxt.st==='live'?nxt.s1+' : '+nxt.s2:'vs'}</em>${B.tag}<${TeamLogo} x=${B} s=${20}/></b></span></a>`}
 ${mt&&html`<a class="hero-chip c3" href=${'#/tournament/'+mt.id}><${TourLogo} o=${mt} s=${34}/><span><small>${SITE.s_mainlbl||(ru?'Главный турнир':'Main event')}</small><b>${mt.n}</b></span></a>`}

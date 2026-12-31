@@ -151,7 +151,7 @@ export const decor3d=(el,parts={},size=1)=>{let dead=false,end=()=>{};
   Promise.all([import('three'),import('three/examples/jsm/environments/RoomEnvironment.js')]).then(([T,{RoomEnvironment}])=>{if(dead)return;
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,R=new T.WebGLRenderer({antialias:true,alpha:true}),H=Math.round(300*size);
   R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=T.ACESFilmicToneMapping;el.appendChild(R.domElement);
-  const S=new T.Scene(),C=new T.PerspectiveCamera(30,1,10,3000),pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.03).texture;S.environmentIntensity=.55;
+  const S=new T.Scene(),C=new T.OrthographicCamera(-1,1,1,-1,1,3000),pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.03).texture;S.environmentIntensity=.55;
   const sun=new T.DirectionalLight(0xfff0dd,1.6);sun.position.set(-1,1,2);S.add(sun);
   const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff');gr.addColorStop(.25,'#ffffff66');gr.addColorStop(1,'#fff0');g.fillStyle=gr;g.fillRect(0,0,64,64);const glowTex=new T.CanvasTexture(cv);
   const needle=new T.ConeGeometry(1.1,1,4);needle.translate(0,.5,0);
@@ -179,7 +179,7 @@ export const decor3d=(el,parts={},size=1)=>{let dead=false,end=()=>{};
         const cap=new T.Mesh(new T.CylinderGeometry(3,3,5,8),wire);cap.position.set(p.x,p.y-1,0);root.add(b,cap,sp);lights.push({sp,p:rnd(0,6)})}}};
   const free=()=>root&&root.traverse(o=>{if(o.geometry&&o.geometry!==needle&&!o.isSprite)o.geometry.dispose();if(o.isInstancedMesh)o.dispose()});
   const build=()=>{const W=el.clientWidth;free();root&&S.remove(root);root=new T.Group();S.add(root);balls=[];lights=[];
-    R.setSize(W,H);C.aspect=W/H;C.position.z=H/2/Math.tan(15*Math.PI/180);C.updateProjectionMatrix();
+    R.setSize(W,H);C.left=-W/2;C.right=W/2;C.top=H/2;C.bottom=-H/2;C.position.z=1000;C.updateProjectionMatrix();
     const s=Math.max(.42,Math.min(.9,W/1550))*size,top=H/2,L=-W/2,Rt=W/2;parts.lights&&garland(W);if(parts.branches){branch(L-10,top-8,1,s);branch(Rt+10,top-8,-1,s)};
     parts.balls&&[[40,70,26,0x8e0f14,.12],[105,35,20,0xc99a45,.22],[170,55,17,0xb9c4cc,.35],[235,20,13,0x8e0f14,.1]].forEach(([dx,len,r,c,q])=>{
       ball(L+dx*s,top-8,len*s*.5+6,r*s,c,q);ball(Rt-dx*s,top-8,(95-len)*s*.5+8,r*s,c,q)})};
