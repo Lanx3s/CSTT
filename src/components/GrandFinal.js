@@ -58,11 +58,14 @@ export const GfView=({m,cfg,edit,sel})=>{
   const players=(T,side)=>{if(!g('players.show'))return null;
     const R=side==='b',list=rosterFor(m,side).slice(0,g('players.count')).filter(p=>edit||!g('p'+p.id+'.hide'));
     const n=list.length;if(!n)return null;
-    const ov=g('players.overlap')/100,k=Math.max(n,4),w=100/(k-(k-1)*ov),step=w*(1-ov),start=(100-w-(n-1)*step)/2,order=g('players.order');
-    return html`<div class="gf3-pl" style=${{'--x':px(g(R?'players.rx':'players.lx')),'--y':px(g(R?'players.ry':'players.ly'))}}>${list.map((p,i)=>{
+    const ov=g('players.overlap')/100,order=g('players.order');
+    /* рамка получает пропорции самого широкого фото пятёрки, чтобы бока не обрезались */
+    const fitW=e=>{const im=e.currentTarget,box=im.closest('.gf3-pl'),r=im.naturalWidth/im.naturalHeight;
+      if(r&&r>(+box.dataset.ar||0)){box.dataset.ar=r;box.style.setProperty('--ar',Math.min(r,1.2))}};
+    return html`<div class="gf3-pl" style=${{'--n1':Math.max(1,n-1),'--gaps':n-1,'--ov':ov,'--x':px(g(R?'players.rx':'players.lx')),'--y':px(g(R?'players.ry':'players.ly'))}}>${list.map((p,i)=>{
       const q='p'+p.id+'.',z=order==='center'?(R?n-i:i):order==='edge'?(R?i:n-i):10-Math.round(Math.abs(i-(n-1)/2)*2),src=g(q+'img')||p.photo,flip=g(q+'flip')!==(R&&g('players.mirror'));
-      return html`<div class=${'gf3-p'+(g(q+'hide')?' is-off':'')} key=${p.id} style=${{'--l':(start+i*step)+'%','--w':w+'%','--ov':ov,'--s':g(q+'s')/100,'--x':px(g(q+'x')),'--y':px(g(q+'y')),zIndex:z+1+g(q+'z')*20}}>
-<span class="gf3-ph" ...${obj('p:'+p.id)} style=${{transform:flip?'scaleX(-1)':null}}>${src?html`<img src=${src} alt=${p.nick} draggable="false"/>`:html`<${Sil} col=${T.col||'#4f4f50'}/>`}</span>
+      return html`<div class=${'gf3-p'+(g(q+'hide')?' is-off':'')} key=${p.id} style=${{'--i':i,'--s':g(q+'s')/100,'--x':px(g(q+'x')),'--y':px(g(q+'y')),zIndex:z+1+g(q+'z')*20}}>
+<span class="gf3-ph" ...${obj('p:'+p.id)} style=${{transform:flip?'scaleX(-1)':null}}>${src?html`<img src=${src} alt=${p.nick} draggable="false" onLoad=${fitW}/>`:html`<${Sil} col=${T.col||'#4f4f50'}/>`}</span>
 ${g('nicks.show')&&html`<span class="gf3-nk">${p.nick}</span>`}</div>`})}</div>`};
 
   const side=(T,k,R)=>{const n='name'+k,on=g(n+'.show'),top=g(n+'.pos')==='top',size=g(n+'.size'),plate=g(n+'.style')==='plate',bg=g(n+'.bg')||T.col||'#4f4f50';
@@ -82,7 +85,7 @@ ${on&&html`<div class=${'gf3-nm '+(plate?'is-plate':'is-text')+(top?' is-top':''
   const title=g('title.text')||t('Grand Final'),ev=g('tour.text')||(o&&o.n);
   const nk=g('nicks.show')?Math.round(g('nicks.size')*1.9):0;
   const root={'--h':px(g('box.h')),'--cw':px(g('box.cw')),'--cg':px(g('box.gap')),'--line':px(g('box.line')),'--bw':px(g('box.bw')),'--rad3':px(g('box.rad')),'--tint':g('box.tint')+'%',
-    '--ca':A.col||'#b3261e','--cb':B.col||'#2a6df4','--phd':px(g('players.h')),'--phm':px(g('players.mh')),'--pad':px(g('players.pad')),'--bot':px(g('players.bottom')),'--fit':g('players.fit'),'--op':g('players.fit')==='cover'?'center top':'center bottom',
+    '--ca':A.col||'#b3261e','--cb':B.col||'#2a6df4','--phd':px(g('players.h')),'--phm':px(g('players.mh')),'--pad':px(g('players.pad')),'--bot':px(g('players.bottom')),
     '--fade':(100-g('players.fade'))+'%','--nk':px(nk),'--nks':px(g('nicks.size')),'--dw':g('dots.win'),...(g('dots.loss')?{'--dl':g('dots.loss')}:{}),'--ds':px(g('dots.size')),'--dgap':px(g('dots.gap')),
     '--bgc':g('box.bg'),'--bg2':g('box.bg2'),'--sp':g('box.split')+'%',...(g('box.lc')?{'--lc':g('box.lc')}:{}),...(g('box.bc')?{'--bc':g('box.bc')}:{}),...(g('dots.empty')?{'--de':g('dots.empty')}:{}),...(g('nicks.color')?{'--nkc':g('nicks.color')}:{})};
   const cls='gf3'+(edit?' is-edit':'')+(g('players.shadow')?' is-shadow':'')+(g('players.gray')?' is-gray':'');

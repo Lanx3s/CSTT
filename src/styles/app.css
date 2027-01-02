@@ -2663,6 +2663,12 @@ html[data-theme=light] .mhd .mteam .nm{text-shadow:none}
 .mnt ul{grid-template-columns:minmax(0,1fr);gap:0;margin:24px 0 16px}
 .mnt li{border:0;border-top:1px solid var(--ln);padding:14px 0}.mnt li b{color:var(--tx);margin-bottom:4px}
 .mnt a{margin-bottom:28px}
+.mnt-box>a.mnt-in{justify-self:start;color:#fff;font-size:14px}
+.mnt-box>.mnt-acc{grid-column:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:28px;color:var(--mu)}
+.mnt-auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;box-sizing:border-box;background:var(--bg);color:var(--tx)}
+.mnt-auth>.auth2{width:100%;margin:0}
+.mnt-back{color:var(--mu);font-size:13px}
+@media(max-width:640px){.mnt-box>.mnt-acc,.mnt-box>a.mnt-in{grid-column:1;margin-left:22px;margin-right:22px}}
 @media(max-width:640px){.mnt-box{grid-template-columns:minmax(0,1fr);padding:0}.mnt-box>img{grid-row:auto;height:160px;padding:32px}.mnt-box>h1,.mnt-box>p,.mnt-box>ul,.mnt-box>a{grid-column:1;padding-left:22px;padding-right:22px}}
 
 /* v38: «Моя команда» свободнее */
@@ -2877,10 +2883,11 @@ html.ny .bx,html.ny .yr-ban{box-shadow:inset 0 14px 18px -14px #dcefff99,inset 0
 .gf3-nm.is-plate::before{content:"";position:absolute;inset:0;border-radius:3px;background:var(--tc)}
 .gf3-nm.is-plate span{text-shadow:0 2px 6px #0004}
 .gf3-pl{position:absolute;z-index:1;left:calc(var(--pad) + var(--x));right:calc(var(--pad) - var(--x));bottom:calc(var(--bot) + var(--np) - var(--y));height:calc(var(--ph) + var(--nk))}
-.gf3-p{position:absolute;bottom:0;left:calc(var(--l) + var(--x));width:var(--w);height:100%;pointer-events:none}
+/* --pw — ширина фото целиком; --st — шаг между игроками: крайние всегда остаются внутри своей половины */
+.gf3-p{--pw:min(calc(var(--ph) * var(--ar,.75)),100%);--st:min(calc(var(--pw) * (1 - var(--ov))),calc((100% - var(--pw)) / var(--n1)));position:absolute;bottom:0;left:calc(50% - (var(--pw) + var(--gaps) * var(--st)) / 2 + var(--i) * var(--st) + var(--x));width:var(--pw);height:100%;pointer-events:none}
 .gf3-ph{position:absolute;left:50%;bottom:calc(var(--nk) - var(--y));width:calc(100% * var(--s));margin-left:calc(-50% * var(--s));height:calc(var(--ph) * var(--s));pointer-events:auto;
   -webkit-mask-image:linear-gradient(180deg,#000 var(--fade),transparent);mask-image:linear-gradient(180deg,#000 var(--fade),transparent)}
-.gf3-ph img,.gf3-sil{display:block;width:100%;height:100%;max-width:none;object-fit:var(--fit);object-position:var(--op)}
+.gf3-ph img,.gf3-sil{display:block;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center bottom}
 .gf3.is-shadow .gf3-ph>*{filter:drop-shadow(0 0 9px #000b)}
 .gf3.is-gray .gf3-ph{filter:grayscale(1)}
 .gf3-p.is-off{opacity:.25}
@@ -2901,7 +2908,7 @@ html.ny .bx,html.ny .yr-ban{box-shadow:inset 0 14px 18px -14px #dcefff99,inset 0
   .gf3-nm{left:4px;right:4px;bottom:6px;font-size:min(var(--nsz),calc(50cqw / var(--len) * 1.05))}.gf3-nm.is-top{top:6px}
   .gf3-nm span{padding:.1em 6px}
   .gf3-pl{left:4px;right:4px;bottom:var(--np)}
-  .gf3-p{left:var(--l)}.gf3-ph{bottom:var(--nk)}
+  .gf3-ph{bottom:var(--nk)}
 }
 /* редактор в админке */
 .gf3.is-edit{user-select:none}

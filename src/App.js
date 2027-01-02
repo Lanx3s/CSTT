@@ -54,7 +54,7 @@ const NavIc=({k})=>NI[k]?html`<svg class="ni" viewBox="0 0 24 24" width="20" hei
 
 import {Inbox,MailBell} from './pages/Inbox.js';
 import {MyTeam} from './pages/MyTeam.js';
-import {Maintenance} from './pages/Maintenance.js';
+import {Maintenance,MaintAuth} from './pages/Maintenance.js';
 const parse=()=>location.hash.replace(/^#\/?/,'').split('/');
 const ROUTES={hub:Hub,year:Year,'':Home,news:News,matches:Matches,match:Match,tournaments:Tours,tournament:Tour,rankings:Rank,teams:Teams,team:Team,players:Players,player:Player,stats:Stats,search:Search,forum:Forum,apply:TeamApply,organizer:OrgApply,pcard:PlayerStats,reset:Reset,support:Support,tourreg:TourReg,login:Login,profile:Profile,user:User,users:Users,hall:Hall,inbox:Inbox,myteam:MyTeam};
 
@@ -82,7 +82,9 @@ export const App=()=>{
   const setL=v=>{setLang(v);f(x=>x+1)};
   if(r[0]==='admin')return html`<${Admin}/>`;
   if(r[0]==='org'&&!(SITE.s_maint==='on'&&!myA.admin))return html`<${OrgCabinet}/>`;
-  if(SITE.s_maint==='on'&&!myA.admin&&!['profile','login','auth','reset'].includes(r[0])){return myA.ready?html`<${Maintenance}/>`:null}
+  if(SITE.s_maint==='on'&&!myA.admin){if(!myA.ready)return null;
+    /* вошедшему (не админу) форма входа не нужна; восстановление пароля само входит в аккаунт на середине пути, поэтому показываем его всегда */
+    return r[0]==='reset'||(r[0]==='login'&&!myA.user)?html`<${MaintAuth} page=${r[0]}/>`:html`<${Maintenance}/>`}
   const P=(r[0]==='news'&&r[1])?NewsPost:ROUTES[r[0]]||Home,hide=(SITE.nav_hide||'').split(',').map(x=>x.trim());
     const act=h=>r[0]===h||(h==='tournaments'&&r[0]==='tournament')||(h==='matches'&&r[0]==='match')||(h==='teams'&&r[0]==='team')||(h==='players'&&r[0]==='player');
     const ru=lang==='ru';
