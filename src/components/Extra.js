@@ -3,7 +3,7 @@ import {html,F} from '../lib/html.js';
 import {useState} from 'react';
 import {MS,SITE,team,tour,pteam,PH,TROPH,TT,extSrc,rosterFor} from '../lib/data.js';
 import {t,lang} from '../lib/i18n.js';
-import {byTime,f2,f1} from '../lib/calc.js';
+import {f2,f1} from '../lib/calc.js';
 import {Box,TeamLogo,Flag,PlayerPic,Rt,Empty,Hex,Ico} from './common.js';
 
 /* ---------- соцсети CSTT ---------- */
@@ -22,18 +22,8 @@ export const Socials=({mode='pills'})=>{
   const pills=html`<div class=${'spills '+mode}>${l.map(k=>html`<a key=${k} class=${'spl '+k} href=${SITE[k]} target="_blank" rel="noreferrer"><${Ic} k=${k} s=${20}/><span>${IC[k][0]}</span></a>`)}</div>`;
   return mode==='box'?html`<${Box} h=${t('socT')}>${pills}<//>`:pills};
 
-/* ---------- плашка гранд-финала ---------- */
-export const grandFinal=()=>{
-  const c=MS.filter(m=>m.stage==='Grand Final'&&m.st!=='fin'&&m.a!=null&&m.b!=null&&(tour(m.tour)||{}).s!=='fin');
-  return c.find(m=>m.st==='live')||c.sort(byTime)[0]||null};
-export const GrandFinal=()=>{
-  if(SITE.s_gf==='0')return null;
-  const m=grandFinal();if(!m)return null;
-  const A=team(m.a),B=team(m.b),o=tour(m.tour),live=m.st==='live';
-  const side=(T,r)=>html`<div class=${'gf2-t'+(r?' r':'')}><${TeamLogo} x=${T} s=${64}/><b>${T.name}</b></div>`;
-  return html`<a class="gf2" href=${'#/match/'+m.id} style=${{'--ca':A.col||'#b3261e','--cb':B.col||'#2a6df4'}}>
-<div class="gf2-title">${t('Grand Final').toUpperCase()}</div>${o&&html`<div class="gf2-ev">${o.n}</div>`}
-<div class="gf2-row">${side(A)}<div class="gf2-mid">${live?html`<${F}><div class="gf2-sc"><b>${m.s1}</b><i>:</i><b>${m.s2}</b></div><div class="gf2-live">● LIVE</div><//>`:html`<${F}><div class="gf2-tm">${m.tm||'VS'}</div>${m.d&&html`<div class="gf2-dt">${m.d}</div>`}<//>`}<div class="gf2-bo">BO${m.bo}</div></div>${side(B,1)}</div></a>`};
+/* ---------- плашка гранд-финала — в отдельном файле ---------- */
+export {GrandFinal,grandFinal} from './GrandFinal.js';
 
 /* ---------- составы и сравнение игроков ---------- */
 const rosterOf=id=>{const T=team(id);return T.tbd?[]:[...T.pl].sort((a,b)=>b.rt-a.rt).slice(0,7)};
