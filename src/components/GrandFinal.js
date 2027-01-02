@@ -51,7 +51,7 @@ export const GfView=({m,cfg,edit,sel})=>{
   /* выступ за командой и волна по центру — фигуры фона */
   const slabEl=k=>{if(!g(k+'.show'))return null;const top=g(k+'.top');
     return html`<span class="gf3-slab" ...${obj(k)} style=${{'--sw':g(k+'.w'),'--t':top+'%','--i':Math.max(0,Math.min(100,top-g(k+'.rise')))+'%',opacity:g(k+'.op')/100,...(g(k+'.color')?{'--sc':g(k+'.color')}:{})}}></span>`};
-  const back=()=>html`<div class="gf3-bg" aria-hidden="true">${g('box.glow')>0&&html`<i class="gf3-glow" style=${{opacity:g('box.glow')/100}}></i>`}${g('wave.show')&&html`<div class="gf3-wave" style=${{...mv('wave'),...(g('wave.color')?{'--wc':g('wave.color')}:{})}}>
+  const back=()=>html`<div class="gf3-bg" aria-hidden="true">${g('box.flag')>0&&html`<i class="gf3-flag" style=${{opacity:g('box.flag')/100,...(g('box.fc')?{'--fc':g('box.fc')}:{})}}></i>`}${g('box.glow')>0&&html`<i class="gf3-glow" style=${{opacity:g('box.glow')/100}}></i>`}${g('wave.show')&&html`<div class="gf3-wave" style=${{...mv('wave'),...(g('wave.color')?{'--wc':g('wave.color')}:{})}}>
 <svg class="gf3-wbody" viewBox="0 0 1000 300" preserveAspectRatio="none" style=${{opacity:g('wave.op')/100}}><path d="M360 340C470 292 545 232 650 198C760 164 880 172 1040 120L1040 208C900 246 780 222 690 250C610 276 575 318 545 345Z"/></svg>
 <svg class="gf3-wedge" viewBox="0 0 1000 300" preserveAspectRatio="none" style=${{opacity:g('wave.hl')/100}}><path d="M360 338C470 290 545 230 650 196C760 162 880 170 1040 118"/></svg></div>`}</div>`;
 
@@ -85,7 +85,7 @@ ${on&&html`<div class=${'gf3-nm '+(plate?'is-plate':'is-text')+(top?' is-top':''
   const title=g('title.text')||t('Grand Final'),ev=g('tour.text')||(o&&o.n);
   const nk=g('nicks.show')?Math.round(g('nicks.size')*1.9):0;
   const root={'--h':px(g('box.h')),'--cw':px(g('box.cw')),'--cg':px(g('box.gap')),'--line':px(g('box.line')),'--bw':px(g('box.bw')),'--rad3':px(g('box.rad')),'--tint':g('box.tint')+'%',
-    '--ca':A.col||'#b3261e','--cb':B.col||'#2a6df4','--phd':px(g('players.h')),'--phm':px(g('players.mh')),'--pad':px(g('players.pad')),'--bot':px(g('players.bottom')),
+    '--ca':A.col||'#b3261e','--cb':B.col||'#2a6df4','--phd':px(g('players.h')),'--phm':px(g('players.mh')),'--pad':px(g('players.pad')),'--pgap':px(g('players.space')),'--bot':px(g('players.bottom')),
     '--fade':(100-g('players.fade'))+'%','--nk':px(nk),'--nks':px(g('nicks.size')),'--dw':g('dots.win'),...(g('dots.loss')?{'--dl':g('dots.loss')}:{}),'--ds':px(g('dots.size')),'--dgap':px(g('dots.gap')),
     '--bgc':g('box.bg'),'--bg2':g('box.bg2'),'--sp':g('box.split')+'%',...(g('box.lc')?{'--lc':g('box.lc')}:{}),...(g('box.bc')?{'--bc':g('box.bc')}:{}),...(g('dots.empty')?{'--de':g('dots.empty')}:{}),...(g('nicks.color')?{'--nkc':g('nicks.color')}:{})};
   const cls='gf3'+(edit?' is-edit':'')+(g('players.shadow')?' is-shadow':'')+(g('players.gray')?' is-gray':'');

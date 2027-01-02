@@ -12,7 +12,8 @@ export const cmpMaps=(list=MAPS,all=false)=>{
 /* статистика одной команды: по каждой карте — сыграно, выиграно, выборы (pick) и баны; + сколько матчей содержали данные о пиках/банах */
 export const teamMapStats=(teamId,use=()=>true)=>{
   const by={},seen={pick:0,ban:0,matches:0},g=k=>by[k]||(by[k]={played:0,won:0,picks:0,bans:0});
-  MS.filter(m=>m.st==='fin'&&(m.a===teamId||m.b===teamId)&&use(m)).forEach(m=>{
+  /* баны и пики учитываются сразу, как внесены (в том числе у будущих и идущих матчей), победы — по доигранным картам */
+  MS.filter(m=>(m.a===teamId||m.b===teamId)&&use(m)&&(m.veto.length>0||m.maps.length>0)).forEach(m=>{
     const sd=m.a===teamId?'a':'b';seen.matches++;
     const picks=new Set(),bans=new Set();
     m.maps.forEach(x=>{
@@ -27,7 +28,7 @@ export const teamMapStats=(teamId,use=()=>true)=>{
 const pct=(n,d)=>d>0?Math.round(n/d*100):null;
 /* строки сравнения для страницы матча */
 export const compareMaps=m=>{
-  const use=x=>x.id!==m.id&&(!(m.ts&&x.ts)||x.ts<m.ts),A=teamMapStats(m.a,use),B=teamMapStats(m.b,use);
+  const A=teamMapStats(m.a),B=teamMapStats(m.b);
   const cell=(S,k)=>{const r=S.by[k]||{played:0,won:0,picks:0,bans:0};
     return {win:pct(r.won,r.played),played:r.played,pick:pct(r.picks,S.seen.pick),picks:r.picks,ban:pct(r.bans,S.seen.ban),bans:r.bans}};
   return {rows:cmpMaps().map(x=>{const k=mapKey(x.name);return {name:x.name,key:k,a:cell(A,k),b:cell(B,k)}}),seenA:A.seen,seenB:B.seen}};

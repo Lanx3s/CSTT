@@ -9,6 +9,7 @@ import {t,L,lang} from '../lib/i18n.js';
 import {Compare} from '../components/Fx.js';
 import {Lineups,MatchInfo} from '../components/Extra.js';
 import {MapCompare} from '../components/MapCompare.js';
+import {mapKey} from '../lib/mapcmp.js';
 import {winner,h2h,byRecent,byTime,f2} from '../lib/calc.js';
 import {Box,Empty,TeamLogo,Flag,Bm,Rt,mapBg,flagSrc,MapTile,TourLogo,Chip,Row,PlayerPic,Tabs,FlowRows} from '../components/common.js';
 
@@ -69,7 +70,7 @@ const Stats=({m})=>{
 export const Match=({id})=>{
   const m=MS.find(x=>x.id==id);if(!m)return html`<div class="bx"><${Empty} text="404"/></div>`;
   const A=team(m.a),B=team(m.b),R=tour(m.tour),f=m.st==='fin',w=winner(m),H=h2h(m.a,m.b);
-  const pickFromVeto=x=>{const v=m.veto.find(v=>v.k==='pick'&&v.m.toLowerCase()===x.m.toLowerCase());if(v)return v.t;const l=m.veto.find(v=>v.k==='left'&&v.m.toLowerCase()===x.m.toLowerCase());return l?'d':null};
+  const pickFromVeto=x=>{const v=m.veto.find(v=>v.k==='pick'&&mapKey(v.m)===mapKey(x.m));if(v)return v.t;const l=m.veto.find(v=>v.k==='left'&&mapKey(v.m)===mapKey(x.m));return l?'d':null};
   const pk=x=>x.pick||pickFromVeto(x)||'';
   const n=f?m.maps.length:Math.max(m.bo,m.maps.length),slots=Array.from({length:n},(_,i)=>m.maps[i]||null);
   const filled=slots.map((x,i)=>[x,i]).filter(z=>z[0]),free=slots.map((x,i)=>x?null:i).filter(i=>i!=null);

@@ -49,7 +49,7 @@ export const MapCompare=({m})=>{
   const ca='var(--r)',cb='#c9d1dc';
   const unit=x=>f==='win'?x+(ru?' карт':' maps'):f==='pick'?x+(ru?' пиков':' picks'):x+(ru?' банов':' bans');
   const note=f==='win'?(ru?'Процент побед на карте среди сыгранных на сайте':'Win rate over maps played on this site'):f==='pick'?(ru?'Как часто команда выбирает карту (из матчей с данными о вето)':'How often the team picks the map (matches with veto data)'):(ru?'Как часто команда банит карту (из матчей с данными о вето)':'How often the team bans the map (matches with veto data)');
-  return html`<${Box} h=${ru?'Статистика карт':'Map stats'} cls="mc2b" right=${html`<span class="hint">${ru?'По матчам сайта · без этого матча':'Site matches · excl. this one'}</span>`}>
+  return html`<${Box} h=${ru?'Статистика карт':'Map stats'} cls="mc2b" right=${html`<span class="hint">${ru?'По всем матчам сайта':'All site matches'}</span>`}>
 ${rows.length===0?html`<${Empty} text=${ru?'Карты для сравнения не выбраны в админке':'No maps enabled for comparison'} icon="🗺"/>`:html`<div class="mc2">
 <div class="mc2-l"><div class="mc2-tabs" role="tablist">${MODES.map(([k,l,l2])=>html`<button key=${k} role="tab" aria-selected=${mode===k} class=${mode===k?'on':''} onClick=${()=>sm(k)}>${l2}</button>`)}</div>
 ${rows.length>=3?html`<${Radar} names=${rows.map(r=>r.name)} a=${ta} b=${tb} ca=${ca} cb=${cb}/>`:null}

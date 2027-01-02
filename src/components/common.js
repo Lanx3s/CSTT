@@ -123,7 +123,7 @@ export const Rows=({l,ev,empty})=>l.length?l.map(m=>html`<${Row} key=${m.id} m=$
 /* ---------- блок матча для сеток ---------- */
 export const Bm=({m,tag})=>{
   const f=m.st==='fin',w=winner(m),sl=(id,sc,win)=>{const T=team(id);return html`<div class=${'bt'+(f&&win?' w':f&&w!=null?' l':'')}><${TeamLogo} x=${T} s=${18}/><span class="tn">${tag?T.tag:T.name}</span><b>${m.st==='up'?'':sc}</b></div>`};
-  return html`<a class=${'bm '+m.st} href=${'#/match/'+m.id}>${sl(m.a,m.s1,w===m.a&&m.a!=null)}${sl(m.b,m.s2,w===m.b&&m.b!=null)}<small>${m.st==='live'?html`<span class="live">LIVE</span>`:[m.d,m.tm].filter(Boolean).join(' ')||'BO'+m.bo}<em>BO${m.bo}</em></small></a>`};
+  return html`<a class=${'bm '+m.st} href=${'#/match/'+m.id}>${m.st==='live'&&html`<span class="bm-lh"><b>● LIVE</b><span>WATCH ▶</span></span>`}${sl(m.a,m.s1,w===m.a&&m.a!=null)}${sl(m.b,m.s2,w===m.b&&m.b!=null)}<small>${m.st==='live'?html`<span class="live">LIVE</span>`:[m.d,m.tm].filter(Boolean).join(' ')||'BO'+m.bo}<em>BO${m.bo}</em></small></a>`};
 
 /* ---------- новости ---------- */
 export const NewsThumb=({n,cls=''})=>n.img?html`<img class=${'nth '+cls} src=${n.img} alt="" loading="lazy"/>`:html`<span class=${'nth ph '+cls} style=${{backgroundImage:artBg(n.c,n.id,n.bgs),backgroundSize:'cover'}}>${n.tag}</span>`;

@@ -19,7 +19,7 @@ export const poolGrid=n=>{if(n<=5)return [Math.max(1,n),0];let best=null;for(con
 const MapPool=({o})=>{
   const ru=lang==='ru',S=mapStats(o.id),names=(o.pool.length?o.pool:[...MAPS.filter(m=>m.active).map(m=>m.name)]).filter((n,i,a)=>a.findIndex(x=>mapKey(x)===mapKey(n))===i);
   if(!names.length)return html`<${Empty} text=${t('none')} icon="🗺"/>`;
-  const st=n=>S[n]||Object.values(S).find(x=>x.name.toLowerCase()===n.toLowerCase())||{played:0,picked:0,banned:0,rounds:0};
+  const st=n=>S[mapKey(n)]||{played:0,picked:0,banned:0,rounds:0};
   const L=ru?['Сыграно','Выбрано','Забанено','Ср. раундов']:['Played','Picked','Banned','Avg rounds'];
   const rows=names.map(n=>({n,s:st(n)})),[cols,fill]=poolGrid(rows.length),total=rows.reduce((a,x)=>a+x.s.played,0),top=rows.slice().sort((a,b)=>b.s.played-a.s.played)[0],odd=rows.length%2===1;
   const card=({n,s})=>html`<div class="mpt" key=${n} style=${mapBg(n,.25)}><b class="mpt-n">${n}</b><div class="mpt-s"><span><b>${s.played}</b><em>${L[0]}</em></span><span><b>${s.picked}</b><em>${L[1]}</em></span><span><b>${s.banned}</b><em>${L[2]}</em></span><span><b>${s.played?Math.round(s.rounds/s.played):'–'}</b><em>${L[3]}</em></span></div></div>`;
@@ -74,7 +74,7 @@ export const Tour=({id,tab:tab0})=>{
     matches:html`<div class="col"><${Box} h=${t('live')+' / '+t('upc')}><${ByDate} list=${ms.filter(m=>m.st!=='fin').sort(byTime)}/><//><${Box} h=${t('res')}><${ByDate} list=${ms.filter(m=>m.st==='fin').sort(byRecent)}/><//></div>`,
     part:html`<${TeamsAttending} o=${o} teams=${teams}/>`,
     mappool:html`<${Box} h=${t('mappool')}><div class="in"><${MapPool} o=${o}/></div><//>`,
-    stats:html`<${Box} h=${t('stats')}>${lb.length?html`<table class="tbl"><thead><tr><th class="num">#</th><th>${t('players')}</th><th>${t('team')}</th><th class="num">${t('maps')}</th><th class="num">K-D</th><th class="num">ADR</th><th class="num">KAST</th><th class="num">Rating</th></tr></thead><tbody>${lb.map((r,i)=>html`<tr key=${r.p.id}><td class="num mu">${i+1}</td><td><a class="plk" href=${'#/player/'+r.p.id}><${Flag} x=${r.p}/><b>${r.p.nick}</b></a></td><td><${TeamLink} id=${r.p.team} s=${18}/></td><td class="num">${r.n}</td><td class="num">${r.k}-${r.d}</td><td class="num">${f1(r.adr)}</td><td class="num">${r.kast?Math.round(r.kast)+'%':'–'}</td><td class="num"><${Rt} v=${r.rt}/></td></tr>`)}</tbody></table>`:html`<${Empty}/>`}<//>`,
+    stats:html`<${Box} h=${t('stats')}>${lb.length?html`<table class="tbl"><thead><tr><th class="num">#</th><th>${t('players')}</th><th>${t('team')}</th><th class="num">${t('maps')}</th><th class="num">K-D</th><th class="num">ADR</th><th class="num">KAST</th><th class="num">Rating</th></tr></thead><tbody>${lb.map((r,i)=>html`<tr key=${r.p.id}><td class="num mu">${i+1}</td><td><a class="plk" href=${'#/player/'+r.p.id}><${Flag} x=${r.p}/><b>${r.p.nick}</b></a></td><td><${TeamLink} id=${r.p.team} s=${18}/></td><td class="num">${r.maps}</td><td class="num">${r.k}-${r.d}</td><td class="num">${f1(r.adr)}</td><td class="num">${r.kast?Math.round(r.kast)+'%':'–'}</td><td class="num"><${Rt} v=${r.rt}/></td></tr>`)}</tbody></table>`:html`<${Empty}/>`}<//>`,
     news:html`<${Box} h=${t('news')}>${nw.map(n=>html`<${NewsRow} key=${n.id} n=${n}/>`)}<//>`,
     rules:html`<${Box} h=${t('rules')}><div class="in"><${Md} text=${o.rules}/></div><//>`};
   return html`<div class="col tpage">

@@ -16,7 +16,7 @@ ${r.map(p=>html`<a class="stc-r" key=${p.id} href=${'#/player/'+p.id}><span clas
 
 export const Stats=()=>{
   const [ev,se]=useState('');
-  const base=ev?playerAgg(+ev).map(r=>({...r.p,rt:r.rt,kd:r.d?r.k/r.d:r.k,adr:r.adr,kast:r.kast,hs:r.hs,kpr:0,dpr:0,maps:r.n})):PL;
+  const base=ev?playerAgg(+ev).map(r=>({...r.p,rt:r.rt,kd:r.d?r.k/r.d:r.k,adr:r.adr,kast:r.kast,hs:r.hs,kpr:r.kpr,dpr:r.dpr,maps:r.maps})):PL;
   const by=k=>[...base].sort((a,b)=>b[k]-a[k]),S=mapStats(ev?+ev:null),rows=Object.values(S).sort((a,b)=>b.played-a.played);
   return html`<div class="col"><div class="toolbar"><select value=${ev} onChange=${e=>se(e.target.value)}><option value="">${t('tournaments')}: ${t('all')}</option>${TR.map(o=>html`<option key=${o.id} value=${o.id}>${o.n}</option>`)}</select></div>
 ${!base.length?html`<${Empty}/>`:html`<div class="stg2"><${Top} title="Rating" list=${base} get=${p=>p.rt} fmt=${f2}/><${Top} title=${lang==='ru'?'Убийства / смерти (K/D)':'K/D ratio'} list=${base} get=${p=>p.kd} fmt=${f2}/><${Top} title=${lang==='ru'?'Урон за раунд (ADR)':'Damage per round'} list=${base} get=${p=>p.adr} fmt=${f1}/><${Top} title="KAST" list=${base} get=${p=>p.kast} fmt=${v=>Math.round(v)+'%'}/><${Top} title=${lang==='ru'?'Убийств за раунд':'Kills per round'} list=${base} get=${p=>p.kpr} fmt=${f2}/><${Top} title=${lang==='ru'?'Смертей за раунд (меньше — лучше)':'Deaths per round (lower is better)'} list=${base} get=${p=>p.dpr} fmt=${f2} asc=${1}/><${Top} title=${lang==='ru'?'Процент хедшотов':'Headshot %'} list=${base} get=${p=>p.hs} fmt=${v=>Math.round(v)+'%'}/><${Top} title=${lang==='ru'?'Сыграно карт':'Maps played'} list=${base} get=${p=>p.maps} fmt=${v=>Math.round(v)}/></div>`}

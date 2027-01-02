@@ -1,5 +1,7 @@
 /* Расчёты поверх данных: формы, H2H, таблицы групп, Swiss, плей-офф, статистика карт */
-import {MS,TT,PS,team,player,tour} from './data.js';
+import {MS,TT,PS,MAPS,team,player,tour} from './data.js';
+import {mapKey} from './mapcmp.js';
+import {applyAuto} from './agg.js';
 
 export const PLAYOFF=['Round of 32','Round of 16','Quarterfinal','Semifinal','Third place','Grand Final','Upper bracket','Lower bracket'];
 export const SINGLE=['Round of 32','Round of 16','Quarterfinal','Semifinal','Grand Final'];
@@ -104,25 +106,32 @@ export const phases=tid=>{
   return P};
 
 /* ---------- Карты ---------- */
+/* «Dust2», «Dust 2» и «de_dust2» — одна карта; ключ объекта — mapKey, название берётся из списка карт админки */
+const mapLabel=n=>(MAPS.find(x=>mapKey(x.name)===mapKey(n))||{}).name||n;
 export const mapStats=tid=>{
-  const S={},g=n=>S[n]||(S[n]={name:n,played:0,picked:0,banned:0,left:0,rounds:0});
+  const S={},g=n=>S[mapKey(n)]||(S[mapKey(n)]={name:mapLabel(n),played:0,picked:0,banned:0,left:0,rounds:0});
   MS.filter(m=>tid==null||m.tour==tid).forEach(m=>{
-    m.maps.forEach(x=>{const r=g(x.m);if(x.a!=null){r.played++;r.rounds+=x.a+x.b}if(!m.veto.length&&(x.pick==='a'||x.pick==='b'))r.picked++});
-    m.veto.forEach(v=>{const r=g(v.m);if(v.k==='ban')r.banned++;else if(v.k==='pick')r.picked++;else r.left++})});
+    const picks=new Set(),bans=new Set(),lefts=new Set();
+    m.maps.forEach(x=>{const r=g(x.m);if(x.a!=null&&x.b!=null&&!x.live){r.played++;r.rounds+=x.a+x.b}if(x.pick==='a'||x.pick==='b')picks.add(r)});
+    m.veto.forEach(v=>{const r=g(v.m);(v.k==='ban'?bans:v.k==='pick'?picks:lefts).add(r)});
+    picks.forEach(r=>r.picked++);bans.forEach(r=>r.banned++);lefts.forEach(r=>r.left++)});
   return S};
 
 /* ---------- Игроки турнира ---------- */
 export const playerAgg=tid=>{
   const ids=new Set(msOf(tid).map(m=>m.id)),agg={};
   PS.filter(x=>ids.has(x.m)).forEach(x=>{const r=agg[x.p]||(agg[x.p]={p:player(x.p),n:0,k:0,d:0,a:0,adr:0,rt:0,kast:0,hs:0});r.n++;r.k+=x.k;r.d+=x.d;r.a+=x.a;r.adr+=x.adr;r.rt+=x.rt;r.kast+=x.kast;r.hs+=x.hs});
-  return Object.values(agg).filter(r=>r.p).map(r=>({...r,adr:r.adr/r.n,rt:r.rt/r.n,kast:r.kast/r.n,hs:r.hs/r.n})).sort((a,b)=>b.rt-a.rt)};
+  /* средние и число карт считаются так же, как в профиле игрока (по раундам) */
+  return Object.values(agg).filter(r=>r.p).map(r=>{const q={...r.p,rt:0,kd:0,adr:0,kast:0,hs:0,kpr:0,dpr:0,imp:0,maps:0};
+    applyAuto([q],PS.filter(x=>x.p===r.p.id&&ids.has(x.m)),MS);
+    return {...r,adr:q.adr,rt:q.rt,kast:q.kast,hs:q.hs,kpr:q.kpr,dpr:q.dpr,maps:q.maps}}).sort((a,b)=>b.rt-a.rt)};
 
 export const playerForm=id=>PS.filter(x=>x.p==id).map(x=>({...x,mt:MS.find(m=>m.id==x.m)})).filter(x=>x.mt).sort((a,b)=>byRecent(a.mt,b.mt));
 
 /* карты команды: сколько сыграно / выиграно */
 export const teamMaps=id=>{
   const S={};
-  MS.filter(m=>m.st==='fin'&&(m.a===id||m.b===id)).forEach(m=>m.maps.forEach(x=>{if(x.a==null)return;const r=S[x.m]||(S[x.m]={name:x.m,p:0,w:0});r.p++;const mine=m.a===id?x.a:x.b,his=m.a===id?x.b:x.a;if(mine>his)r.w++}));
+  MS.filter(m=>m.a===id||m.b===id).forEach(m=>m.maps.forEach(x=>{if(x.a==null||x.b==null||x.live)return;const r=S[mapKey(x.m)]||(S[mapKey(x.m)]={name:mapLabel(x.m),p:0,w:0});r.p++;const mine=m.a===id?x.a:x.b,his=m.a===id?x.b:x.a;if(mine>his)r.w++}));
   return Object.values(S).sort((a,b)=>b.p-a.p)};
 export const teamEvents=id=>{
   const ids=[...new Set(teamMs(id).map(m=>m.tour))];return ids.map(tid=>tour(tid)).filter(Boolean)};

@@ -78,7 +78,8 @@ export const load=d=>{
   _R=new Map(TR.map(x=>[x.id,x]));
   MS=(d.matches||[]).map(m=>({id:m.id,tour:m.tour,ord:num(m.ord),rnd:num(m.rnd),grp:m.grp||'',a:_T.has(m.a)?m.a:null,b:_T.has(m.b)?m.b:null,s1:num(m.s1),s2:num(m.s2),st:m.st||'up',bo:num(m.bo)||3,d:m.d||'',tm:m.tm||'',stage:m.stage||'',note:m.note||'',blabel:(m.blabel||'').trim(),ext:(m.ext_url||'').trim(),ai:num(m.ai_watch),aiAt:m.ai_at?(Date.parse(m.ai_at)||0):0,aiErr:m.ai_err||'',stream:m.stream||'',mvp:ref(m.mvp),maps:parseMaps(m.maps),veto:parseVeto(m.veto),subst:parseSubst(m.subst),stars:Math.max(0,Math.min(5,Math.round(num(m.stars))))})).map(m=>{const w=when(m);return {...m,ts:w?+w:0}});
   /* если админ внёс счёт только по картам — считаем счёт серии и статус сами */
-  MS.forEach(m=>{const S=seriesOf(m.maps,m.bo);
+  MS.forEach(m=>{if(m.st==='fin')m.maps.forEach(x=>{x.live=false});   // забытая галочка live не должна прятать карту из статистики
+    const S=seriesOf(m.maps,m.bo);
     if(!S.played&&!m.maps.some(x=>x.live))return;
     if(m.s1===0&&m.s2===0&&(S.a||S.b)){m.s1=S.a;m.s2=S.b}
     if(m.st!=='fin'){if(S.done){m.st='fin'}else if(m.st==='up'&&(S.played||m.maps.some(x=>x.live)))m.st='live'}});
@@ -160,9 +161,14 @@ export const applyTheme=S=>{
   let st=document.getElementById('site-css');if(!st){st=document.createElement('style');st.id='site-css';document.head.appendChild(st)}
   st.textContent=S.css||''};
 
+/* Supabase отдаёт не больше 1000 строк за запрос: без дочитывания новые матчи и статистика «пропадали» */
+const readAll=async k=>{const out=[];
+  for(;;){const x=await sb.from(k).select('*',{count:'exact'}).order('id').range(out.length,out.length+999);
+    if(x.error)return x;out.push(...x.data);
+    if(!x.data.length||x.count==null||out.length>=x.count)return {data:out}}};
 export const fetchAll=async()=>{
   if(!sb){const d=demoData();load(d);MISSING=[];return d}
-  const r=await Promise.all(KEYS.map(k=>sb.from(k).select('*').order('id')));
+  const r=await Promise.all(KEYS.map(readAll));
   const o={};MISSING=[];
   r.forEach((x,i)=>{
     if(x.error){if(OPTIONAL.includes(KEYS[i])){MISSING.push(KEYS[i]);o[KEYS[i]]=[];return}throw new Error(KEYS[i]+': '+x.error.message)}
@@ -180,6 +186,7 @@ export const refreshMatch=async id=>{
   const maps=parseMaps(data.maps),S=seriesOf(maps,m.bo),live=maps.some(x=>x.live);
   let s1=num(data.s1),s2=num(data.s2),st=data.st||'up';
   if(S.played||live){if(s1===0&&s2===0&&(S.a||S.b)){s1=S.a;s2=S.b}if(st!=='fin'){if(S.done)st='fin';else if(st==='up'&&(S.played||live))st='live'}}
+  if(st==='fin')maps.forEach(x=>{x.live=false});
   const n={s1,s2,st,maps,veto:parseVeto(data.veto),ai:num(data.ai_watch),aiAt:data.ai_at?(Date.parse(data.ai_at)||0):0,aiErr:data.ai_err||''};
   const ch=JSON.stringify([m.s1,m.s2,m.st,m.maps,m.veto,m.ai,m.aiAt,m.aiErr])!==JSON.stringify([n.s1,n.s2,n.st,n.maps,n.veto,n.ai,n.aiAt,n.aiErr]);
   if(ch)Object.assign(m,n);

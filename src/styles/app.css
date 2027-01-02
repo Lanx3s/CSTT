@@ -2831,6 +2831,14 @@ html.ny .bx,html.ny .yr-ban{box-shadow:inset 0 14px 18px -14px #dcefff99,inset 0
     linear-gradient(180deg,transparent 30%,color-mix(in srgb,var(--bg2) 42%,transparent)),
     linear-gradient(100deg,var(--bgc) 0,color-mix(in srgb,var(--bgc) 70%,var(--bg2)) calc(var(--sp) - 30%),color-mix(in srgb,var(--bgc) 46%,var(--bg2)) calc(var(--sp) - 6%),color-mix(in srgb,var(--bgc) 22%,var(--bg2)) calc(var(--sp) + 12%),var(--bg2) calc(var(--sp) + 30%))}
 .gf3-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+/* переливы «флага» слева: складки (свет и тень по диагонали) и два пятна свечения; все цвета считаются от основного */
+.gf3-flag{position:absolute;top:0;bottom:0;left:0;width:52%;--fc:color-mix(in srgb,var(--bgc) 45%,#ff9d2e);--hi:color-mix(in srgb,var(--bgc) 62%,#fff);--lo:color-mix(in srgb,var(--bgc) 40%,#000);
+  background:radial-gradient(42% 60% at 14% 88%,color-mix(in srgb,var(--fc) 80%,transparent),transparent),
+    radial-gradient(30% 55% at 66% 12%,color-mix(in srgb,var(--hi) 70%,transparent),transparent),
+    radial-gradient(34% 75% at 40% 58%,color-mix(in srgb,var(--lo) 60%,transparent),transparent),
+    radial-gradient(85% 150% at -6% 118%,transparent 30%,color-mix(in srgb,var(--fc) 55%,transparent) 39%,transparent 46%,color-mix(in srgb,var(--lo) 85%,transparent) 55%,transparent 64%,color-mix(in srgb,var(--hi) 55%,transparent) 73%,transparent 80%,color-mix(in srgb,var(--lo) 65%,transparent) 89%,transparent 97%);
+  -webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+@container (max-width:760px){.gf3-flag{width:70%}}
 .gf3-glow{position:absolute;inset:0;background:radial-gradient(17% 62% at 38% 50%,var(--bgc),transparent),radial-gradient(15% 55% at 43% 104%,var(--bg2),transparent)}
 .gf3-wave{position:absolute;inset:0;translate:var(--x) var(--y);--wc:var(--bg2);-webkit-mask-image:linear-gradient(90deg,transparent 38%,#000 54%,#000 68%,transparent 86%);mask-image:linear-gradient(90deg,transparent 38%,#000 54%,#000 68%,transparent 86%)}
 .gf3-wave svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
@@ -2884,7 +2892,7 @@ html.ny .bx,html.ny .yr-ban{box-shadow:inset 0 14px 18px -14px #dcefff99,inset 0
 .gf3-nm.is-plate span{text-shadow:0 2px 6px #0004}
 .gf3-pl{position:absolute;z-index:1;left:calc(var(--pad) + var(--x));right:calc(var(--pad) - var(--x));bottom:calc(var(--bot) + var(--np) - var(--y));height:calc(var(--ph) + var(--nk))}
 /* --pw — ширина фото целиком; --st — шаг между игроками: крайние всегда остаются внутри своей половины */
-.gf3-p{--pw:min(calc(var(--ph) * var(--ar,.75)),100%);--st:min(calc(var(--pw) * (1 - var(--ov))),calc((100% - var(--pw)) / var(--n1)));position:absolute;bottom:0;left:calc(50% - (var(--pw) + var(--gaps) * var(--st)) / 2 + var(--i) * var(--st) + var(--x));width:var(--pw);height:100%;pointer-events:none}
+.gf3-p{--pw:min(calc(var(--ph) * var(--ar,.75)),100%);--st:calc(min(calc(var(--pw) * (1 - var(--ov))),calc((100% - var(--pw)) / var(--n1))) + var(--pgap,0px));position:absolute;bottom:0;left:calc(50% - (var(--pw) + var(--gaps) * var(--st)) / 2 + var(--i) * var(--st) + var(--x));width:var(--pw);height:100%;pointer-events:none}
 .gf3-ph{position:absolute;left:50%;bottom:calc(var(--nk) - var(--y));width:calc(100% * var(--s));margin-left:calc(-50% * var(--s));height:calc(var(--ph) * var(--s));pointer-events:auto;
   -webkit-mask-image:linear-gradient(180deg,#000 var(--fade),transparent);mask-image:linear-gradient(180deg,#000 var(--fade),transparent)}
 .gf3-ph img,.gf3-sil{display:block;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center bottom}
@@ -2908,7 +2916,7 @@ html.ny .bx,html.ny .yr-ban{box-shadow:inset 0 14px 18px -14px #dcefff99,inset 0
   .gf3-nm{left:4px;right:4px;bottom:6px;font-size:min(var(--nsz),calc(50cqw / var(--len) * 1.05))}.gf3-nm.is-top{top:6px}
   .gf3-nm span{padding:.1em 6px}
   .gf3-pl{left:4px;right:4px;bottom:var(--np)}
-  .gf3-ph{bottom:var(--nk)}
+  .gf3-p{--pgap:0px}.gf3-ph{bottom:var(--nk)}
 }
 /* редактор в админке */
 .gf3.is-edit{user-select:none}
@@ -2924,3 +2932,11 @@ html.ny .bx,html.ny .yr-ban{box-shadow:inset 0 14px 18px -14px #dcefff99,inset 0
 .gfp-chips button.on{background:var(--r);border-color:var(--r);color:#fff}
 .gfp-chips button.off{text-decoration:line-through;opacity:.6}
 .gfp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 10px;font-size:16px}
+
+/* ---------- идущий матч в сетке: красная рамка и полоса LIVE внутри карточки (занимает своё место, соседние не перекрывает) ---------- */
+.bm-lh{display:none}
+:is(.bracket,.brw,.swiss,.gsls,.xbr) .bm-lh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 8px;background:#e3161c;color:#fff;font-size:10px;font-weight:800;line-height:14px;letter-spacing:.06em}
+:is(.bracket,.brw,.swiss,.gsls,.xbr) .bm-lh>*{color:#fff}
+:is(.bracket,.brw,.swiss,.gsls,.xbr) .bm.live,:is(.bracket,.brw,.swiss,.gsls,.xbr) .bm.live:hover{border:2px solid #e3161c!important;box-shadow:none!important}
+:is(.bracket,.brw,.swiss,.gsls,.xbr) .bm.live>small>.live{visibility:hidden}
+.bracket .gms .mrow.live{box-shadow:inset 0 0 0 2px #e3161c!important}
