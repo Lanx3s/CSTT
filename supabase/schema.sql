@@ -1729,3 +1729,6 @@ drop policy if exists hm_d on hub_msgs; create policy hm_d on hub_msgs for delet
 drop policy if exists hl_r on hub_likes; create policy hl_r on hub_likes for select using(true);
 drop policy if exists hl_i on hub_likes; create policy hl_i on hub_likes for insert to authenticated with check(uid=auth.uid());
 drop policy if exists hl_d on hub_likes; create policy hl_d on hub_likes for delete to authenticated using(uid=auth.uid());
+
+/* ---------- настройки плашки гранд-финала ---------- */
+alter table site add column if not exists gf text;
